@@ -11,6 +11,8 @@ import { PHONE, PHONE_LINK, KAKAO_URL, SELF_ACTIVATION_URL } from '../consts';
 import { categoryOf } from '../data/blogCategories';
 import ShareButton from '../components/ShareButton.astro';
 import GlossTips from '../components/GlossTips.astro';
+import { existsSync } from 'node:fs';
+import { ogKey } from '../lib/ogKey';
 
 type Props = CollectionEntry<'blog'>['data'] & { id?: string; seoTitle?: string; hideDate?: boolean; headings?: { depth: number; slug: string; text: string }[] };
 
@@ -39,6 +41,9 @@ const toolCheck = { href: '/#check', t: '나는 셀프개통이 될까?', d: '4�
 const calcFirst = category === '요금제 비교·추천' || category === '알뜰폰 기초';
 const tools = calcFirst ? [toolCalc, toolCheck] : [toolCheck, toolCalc];
 const org = { '@type': 'Organization', name: '커넥트모바일 선후불개통센터', logo: { '@type': 'ImageObject', url: site + '/logo-512.png' } };
+// 2026-11-23: 글마다 만든 공유 그림(public/og/blog-<글>.jpg)이 있으면 검색엔진에 알리는 대표 그림도 그것으로 씁니다.
+const postOg = `/og/${ogKey(`/blog/${currentId ?? ''}/`)}.jpg`;
+const ldImage = site + (isPost && existsSync(`public${postOg}`) ? postOg : '/og-default.png');
 const ld = isPost
 	? [
 			{
@@ -46,7 +51,7 @@ const ld = isPost
 				'@type': 'Article',
 				headline: title,
 				description,
-				image: [site + '/og-default.png'],
+				image: [ldImage],
 				datePublished: pubDate.toISOString(),
 				dateModified: (updatedDate ?? pubDate).toISOString(),
 				inLanguage: 'ko',

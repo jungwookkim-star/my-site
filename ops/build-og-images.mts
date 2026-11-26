@@ -1,9 +1,11 @@
 // 링크 공유 미리보기(OG) 이미지를 페이지별로 만듭니다. 결과: public/og/<키>.jpg (1200x630)
-//   실행:  npx tsx ops/build-og-images.mts
+//   실행:  node ops/build-og-images.mts            (전부 다시 만들기)
+//          node ops/build-og-images.mts --missing  (아직 그림이 없는 페이지만 만들기, 2026-11-23 추가)
 // 한글 글꼴이 있는 이 컴퓨터에서 미리 만들어 둡니다. (배포 서버에는 한글 글꼴이 없어 빌드 때 만들면 글자가 깨질 수 있음)
-import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { REGIONS } from '../src/data/regions.ts';
+import { VISIT_AREAS } from '../src/data/visitAreas.ts';
 import { categoryOf } from '../src/data/blogCategories.ts';
 import { ogKey } from '../src/lib/ogKey.ts';
 
@@ -15,7 +17,8 @@ const NAVY = '#0e2150', BLUE = '#1356d6', DEEP = '#0e45b8', MUTED = '#4f6a99';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // 글자 폭 추정(한글·한자는 1em, 영문·숫자·기호는 0.58em)으로 줄바꿈합니다.
-const wide = (c: string) => /[ᄀ-ᇿ㄰-㆏가-힯一-鿿＀-￯]/.test(c);
+// 2026-11-23: 일본어 가나와 「。、」 같은 문장 부호(U+3000~U+30FF)도 1em으로 셉니다.
+const wide = (c: string) => /[ᄀ-ᇿ㄰-㆏가-힯一-鿿＀-￯　-ヿ]/.test(c);
 const textW = (s: string, size: number) => [...s].reduce((a, c) => a + (wide(c) ? size * 1.0 : c === ' ' ? size * 0.32 : size * 0.58), 0);
 
 // 줄바꿈 후보: 공백, '·' 뒤, ':' 뒤, '|'(직접 지정한 줄바꿈)
@@ -29,12 +32,16 @@ function tokenize(text: string): Tok[] {
 		cur = '';
 		sp = nextSp;
 	};
-	for (const ch of text) {
+	const chars = [...text];
+	for (let i = 0; i < chars.length; i++) {
+		const ch = chars[i];
 		if (ch === ' ') flush(true);
 		else if (ch === '|') flush(false, true);
 		else {
 			cur += ch;
-			if (ch === '·' || ch === ':' || ch === ',') flush(ch === ',' || ch === ':');
+			// 2026-11-26: 숫자 속 쉼표(12,100원)에서는 끊지 않는다. 끊으면 "12, 100원"처럼 빈칸이 생겼다.
+			const inNumber = ch === ',' && /\d/.test(chars[i - 1] ?? '') && /\d/.test(chars[i + 1] ?? '');
+			if (ch === '·' || ch === ':' || (ch === ',' && !inNumber)) flush(ch === ',' || ch === ':');
 		}
 	}
 	flush(false);
@@ -92,9 +99,16 @@ const mascot = await sharp('public/brand/mascot.png').resize({ height: 500 }).to
 const mascotW = (await sharp(mascot).metadata()).width ?? 290;
 const mark = await sharp('public/brand/mark.png').resize(64, 64).toBuffer();
 
-interface Card { key: string; title: string; sub?: string; chip?: string; lang?: 'en' }
+type Lang = 'en' | 'ja' | 'zh' | 'vi';
+interface Card { key: string; title: string; sub?: string; chip?: string; lang?: Lang }
+// 글자가 빠지지 않게 언어마다 그 언어 글꼴을 먼저 씁니다. (한 목록에 섞으면 베트남어 성조가 떨어질 수 있음)
+const LANG_FONT: Partial<Record<Lang, string>> = {
+	ja: "'Yu Gothic', Meiryo, 'MS Gothic', sans-serif",
+	zh: "'Microsoft YaHei', SimHei, sans-serif",
+	vi: "'Segoe UI', Arial, sans-serif",
+};
 const cards: Card[] = [];
-const add = (path: string, title: string, sub?: string, chip?: string, lang?: 'en') => cards.push({ key: ogKey(path), title, sub, chip, lang });
+const add = (path: string, title: string, sub?: string, chip?: string, lang?: Lang) => cards.push({ key: ogKey(path), title, sub, chip, lang });
 
 // 고정 페이지
 add('/', '선불·알뜰 개통,|한 번에 끝내세요', '약정 NO · 위약금 NO · 약 10분 셀프개통', 'KT망 · LG망 알뜰폰 개통센터');
@@ -109,10 +123,22 @@ add('/glossary/', '알뜰폰·선불폰 용어 설명', '처음 보는 말도 �
 add('/terms/', '이용·환불·해지 안내', '선불 요금 충전, 해지와 환불 기준', '이용 안내');
 add('/privacy/', '개인정보·방문 통계 안내', '수집 항목과 이용 목적', '개인정보 안내');
 add('/en/', 'Prepaid phone plans in Korea', 'For foreign residents · No contract · In-person activation', 'Connect Mobile', 'en');
+// 2026-11-23 추가: 외국어 페이지는 src/data/foreignLang.ts 의 제목과 설명 문장을 그대로 씁니다.
+add('/ja/', '韓国在住の外国人向け|プリペイドSIM', '契約の縛りも解約金もありません。事前予約が必要です。', 'Connect Mobile', 'ja');
+add('/zh/', '在韩国办理|预付费手机卡（外国人）', '无合约、无解约金，提供KT和LG网络套餐，需提前预约。', 'Connect Mobile', 'zh');
+add('/vi/', 'SIM điện thoại trả trước cho người nước ngoài tại Hàn Quốc', 'Không hợp đồng, không phí hủy. Cần đặt lịch trước.', 'Connect Mobile', 'vi');
+// 2026-11-23 추가: 카톡으로 자주 보내는 페이지
+add('/card/', '대신 챙겨 줄 분께|보내는 개통 카드', '부모님, 자녀, 외국인 가족 폰의 준비물과 순서', '개통 준비 카드');
+add('/visit/', '셀프개통이 안 될 때|방문 개통 안내', '외국인, 미성년자, 간편인증이 없을 때는 예약하고 방문해요', '방문 개통');
+add('/status/', '개통 진행 상황', '진행 단계를 한눈에 확인하세요', '진행 상황');
+add('/overage/', '선불폰 초과 요금 계산기', '내 사용량이면 추가 요금이 나올까요?', '계산기');
+add('/second-number/', '세컨드 번호 만들기', '폰 하나에 번호 두 개, 업무용과 인증용 두 번째 번호', '두 번째 번호');
 
 // 지역 페이지
 for (const r of REGIONS) add(`/region/${r.slug}/`, `${r.name} 선불폰 개통`, `${r.full} · 전국 비대면 셀프개통`, '지역별 안내');
 add('/region/seoul/gasan/', '가산 선불폰 개통', '서울 금천구 가산동 · 방문 개통은 사전 예약', '지역별 안내');
+// 2026-11-23 추가: 네이버 예약을 받는 동네 페이지(플레이스의 홈페이지 칸이 이곳으로 연결됨)
+for (const a of VISIT_AREAS) add(`/region/${a.region}/${a.slug}/`, `${a.name} 선불폰 개통`, '셀프개통과 네이버 예약 방문 개통', '지역별 안내');
 
 // 블로그 글
 const parse = (raw: string, k: string) => raw.match(new RegExp(`^${k}:\\s*['"]?(.+?)['"]?\\s*$`, 'm'))?.[1];
@@ -126,13 +152,40 @@ for (const f of readdirSync('src/content/blog').filter((x) => x.endsWith('.md'))
 
 const TEXT_X = 76;
 const MAX_W = W - TEXT_X - mascotW - 70;
+const ONLY_MISSING = process.argv.includes('--missing');
+// --report: 그림은 만들지 않고, 아래 겹침 때문에 제목 글자를 줄여야 하는 페이지만 보여 줍니다.
+const REPORT = process.argv.includes('--report');
+const TITLE_SIZES = [70, 62, 56, 50, 44];
+const TOP = 150;
+// 2026-11-23: 제목이 3줄이면 설명 줄이 아래 로고와 "커넥트모바일" 글자에 붙거나 겹쳤다.
+// 설명 줄의 아래 끝이 이 선을 넘지 않을 때까지 제목 글자를 한 단계씩 줄인다.
+const BOTTOM = H - 110;
+function fit(c: Card) {
+	const sub = c.sub ? layout(c.sub, MAX_W, 2, [32, 28, 26]) : null;
+	for (let k = 0; k < TITLE_SIZES.length; k++) {
+		const t = layout(c.title, MAX_W, 3, TITLE_SIZES.slice(k));
+		const lh = t.size * 1.28;
+		const subY = TOP + t.size + t.lines.length * lh + 18;
+		const end = sub
+			? subY + 30 + (sub.lines.length - 1) * sub.size * 1.3 + sub.size * 0.3
+			: TOP + t.size + (t.lines.length - 1) * lh + t.size * 0.3;
+		if (end <= BOTTOM || k === TITLE_SIZES.length - 1) return { ...t, sub };
+	}
+	throw new Error('글자 크기를 정하지 못했어요');
+}
 let n = 0;
 for (const c of cards) {
-	const { size, lines } = layout(c.title, MAX_W, 3, [70, 62, 56, 50, 44]);
-	const sub = c.sub ? layout(c.sub, MAX_W, 2, [32, 28, 26]) : null;
+	if (ONLY_MISSING && existsSync(`${OUT}/${c.key}.jpg`)) continue;
+	const F = (c.lang && LANG_FONT[c.lang]) || FONT;
+	const { size, lines, sub } = fit(c);
+	if (REPORT) {
+		const first = layout(c.title, MAX_W, 3, TITLE_SIZES).size;
+		if (size !== first) console.log(`제목 글자 줄임: ${c.key} (${first} → ${size})`);
+		continue;
+	}
 	const lh = size * 1.28;
 	const titleH = lines.length * lh;
-	const top = 150;
+	const top = TOP;
 	const titleY0 = top + size;
 	const subY = titleY0 + titleH + 18;
 	const chipW = Math.round(textW(c.chip ?? '', 26) + 56);
@@ -144,9 +197,9 @@ for (const c of cards) {
 <rect width="${W}" height="${H}" fill="url(#bg)"/>
 <circle cx="${W - 120}" cy="30" r="260" fill="#dbe9ff" opacity=".75"/><circle cx="40" cy="${H + 30}" r="200" fill="#e4efff" opacity=".9"/>
 <rect x="0" y="0" width="${W}" height="14" fill="url(#bar)"/>
-${c.chip ? `<rect x="${TEXT_X}" y="64" width="${chipW}" height="52" rx="26" fill="${NAVY}"/><text x="${TEXT_X + chipW / 2}" y="100" text-anchor="middle" font-family="${FONT}" font-size="26" font-weight="800" fill="#ffffff">${esc(c.chip)}</text>` : ''}
-${lines.map((l, i) => `<text x="${TEXT_X}" y="${titleY0 + i * lh}" font-family="${FONT}" font-size="${size}" font-weight="800" fill="${NAVY}">${esc(l)}</text>`).join('')}
-${sub ? sub.lines.map((l, i) => `<text x="${TEXT_X}" y="${subY + 30 + i * (sub.size * 1.3)}" font-family="${FONT}" font-size="${sub.size}" font-weight="600" fill="${DEEP}">${esc(l)}</text>`).join('') : ''}
+${c.chip ? `<rect x="${TEXT_X}" y="64" width="${chipW}" height="52" rx="26" fill="${NAVY}"/><text x="${TEXT_X + chipW / 2}" y="100" text-anchor="middle" font-family="${F}" font-size="26" font-weight="800" fill="#ffffff">${esc(c.chip)}</text>` : ''}
+${lines.map((l, i) => `<text x="${TEXT_X}" y="${titleY0 + i * lh}" font-family="${F}" font-size="${size}" font-weight="800" fill="${NAVY}">${esc(l)}</text>`).join('')}
+${sub ? sub.lines.map((l, i) => `<text x="${TEXT_X}" y="${subY + 30 + i * (sub.size * 1.3)}" font-family="${F}" font-size="${sub.size}" font-weight="600" fill="${DEEP}">${esc(l)}</text>`).join('') : ''}
 <text x="${TEXT_X + 78}" y="${H - 52}" font-family="${FONT}" font-size="34" font-weight="800" fill="${NAVY}">커넥트모바일</text>
 <text x="${TEXT_X + 78}" y="${H - 22}" font-family="${FONT}" font-size="20" font-weight="700" fill="${MUTED}">connectmobile.kr</text>
 </svg>`;
