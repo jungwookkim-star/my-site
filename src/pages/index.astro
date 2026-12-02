@@ -248,8 +248,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 			.final-in { position: relative; z-index: 1; padding-bottom: 2rem; }
 			.final .btn:not(.self):not(.alt) { background: #fff; color: #0b1d4d; }
 			.final-mascot { position: relative; z-index: 1; justify-self: center; width: 150px; margin-top: -0.5rem; line-height: 0; }
-			.final-mascot img { width: 100%; height: auto; margin: 0; display: block; filter: drop-shadow(0 12px 18px rgba(0, 10, 50, 0.45)); transition: transform 0.2s; }
-			.final-mascot:hover img { transform: translateY(-4px) scale(1.02); }
+			.final-mascot img { width: 100%; height: auto; margin: 0; display: block; filter: drop-shadow(0 12px 18px rgba(0, 10, 50, 0.45)); }
 			@media (min-width: 721px) {
 				.final { grid-template-columns: 1fr 240px; text-align: left; padding: 2.8rem 2.4rem 0 2.8rem; min-height: 340px; }
 				.final-in { padding-bottom: 2.8rem; }
@@ -379,18 +378,44 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 				.hb-who span { color: rgba(255, 255, 255, 0.82); }
 				.hb :global(.hours) { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
 				.hero-big { display: block; position: relative; justify-self: center; align-self: end; width: min(100%, 330px); text-decoration: none; margin-bottom: -5.2rem; z-index: 1; }
-				.hero-big img { width: 100%; height: auto; display: block; margin: 0; filter: drop-shadow(0 18px 28px rgba(0, 10, 50, 0.45)); animation: bigwave 5s ease-in-out infinite; transform-origin: 50% 90%; }
-				.hero-big:hover img { animation: none; transform: scale(1.03); }
+				.hero-big img { width: 100%; height: auto; display: block; margin: 0; filter: drop-shadow(0 18px 28px rgba(0, 10, 50, 0.45)); }
 				.hb-waves { position: absolute; left: -22%; top: -18%; width: 150%; height: auto; z-index: -1; pointer-events: none; }
 				.hb-bubble { position: absolute; left: -27%; top: 14%; animation: bubblebob 3.4s ease-in-out infinite; background: #fff; color: #0e2150; font-size: 0.86rem; font-weight: 800; line-height: 1.4; padding: 0.7rem 1rem; border-radius: 16px; box-shadow: 0 10px 26px rgba(0, 10, 50, 0.3); text-align: left; }
 				.hb-bubble::after { content: ''; position: absolute; right: -9px; bottom: 14px; width: 18px; height: 18px; background: var(--surface); border-radius: 3px; transform: rotate(45deg) skew(8deg, 8deg); }
 				.hero-big:hover .hb-bubble { animation-play-state: paused; }
 				
-				@keyframes bigwave { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1.5deg); } }
 				.statswrap { position: relative; z-index: 2; margin-top: -2.6rem; }
 				.statswrap :global(.stats) { margin-top: 0; }
 			}
 			@media (min-width: 721px) and (prefers-reduced-motion: reduce) { .hero-big img, .hb-bubble { animation: none; } }
+
+			/* 토끼 움직임 (2026-12-02 사장님 "토끼 좀더 활발하게"): 살랑살랑 흔들리다가 6.5초마다 콩콩 두 번 뛰고, 뛰기 전에 웅크리고 착지하면 살짝 눌렸다 펴져요.
+			   발끝을 축으로 움직이고, --hop은 뛰는 높이예요(큰 토끼일수록 높게). 마우스를 올리면 신나서 계속 뛰어요. 동작 줄이기 설정이면 모두 멈춥니다. */
+			.hero-big img, .mini-mascot img, .final-mascot img, .sec-mascot img { transform-origin: 50% 100%; animation: bunny 6.5s ease-in-out infinite; }
+			.hero-big img { --hop: -30px; }
+			.mini-mascot img { --hop: -11px; animation-delay: 0.6s; }
+			.final-mascot img { --hop: -20px; animation-delay: -2.4s; }
+			.sec-mascot img { --hop: -9px; animation-delay: -4.2s; }
+			.hero-big:hover img, .final-mascot:hover img { animation: bunny-yay 0.75s ease-in-out infinite; }
+			@keyframes bunny {
+				0%, 59%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+				8% { transform: translateY(0) rotate(-2deg) scale(1, 1); }
+				17% { transform: translateY(0) rotate(2deg) scale(1, 1); }
+				26% { transform: translateY(0) rotate(0deg) scale(1, 1); animation-timing-function: ease-in; }
+				30% { transform: translateY(0) rotate(0deg) scale(1.06, 0.92); animation-timing-function: ease-out; }
+				37% { transform: translateY(var(--hop)) rotate(-3deg) scale(0.96, 1.05); animation-timing-function: ease-in; }
+				44% { transform: translateY(0) rotate(0deg) scale(1.07, 0.91); animation-timing-function: ease-out; }
+				49% { transform: translateY(calc(var(--hop) * 0.45)) rotate(2deg) scale(0.98, 1.03); animation-timing-function: ease-in; }
+				54% { transform: translateY(0) rotate(0deg) scale(1.04, 0.95); }
+				72% { transform: translateY(0) rotate(-1.5deg) scale(1, 1); }
+				86% { transform: translateY(0) rotate(1.5deg) scale(1, 1); }
+			}
+			@keyframes bunny-yay {
+				0%, 100% { transform: translateY(0) rotate(0deg) scale(1.05, 0.94); animation-timing-function: ease-out; }
+				45% { transform: translateY(calc(var(--hop) * 0.7)) rotate(-2deg) scale(0.97, 1.04); animation-timing-function: ease-in; }
+				80% { transform: translateY(0) rotate(0deg) scale(1.02, 0.98); }
+			}
+			@media (prefers-reduced-motion: reduce) { .hero-big img, .mini-mascot img, .final-mascot img, .sec-mascot img { animation: none !important; } }
 
 			/* ① 접수 시간 분위기 (2026-12-02). html[data-phase]는 BaseHead가 한국 시간으로 붙입니다.
 			   낮 08:00~19:50 그대로, 저녁 19:50~21:50 노을, 밤 21:50~08:00 달과 토끼 + 셀프개통 버튼 대신 준비물 버튼 */
