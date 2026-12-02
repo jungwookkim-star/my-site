@@ -63,6 +63,30 @@ const faqSchema = {
 	'@type': 'FAQPage',
 	mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
+
+// 실물 사진 (사장님이 2026-11-16에 직접 찍은 사진을 잘라 public/real/에 넣었습니다. 2026-12-02 홈 꾸미기)
+// ring은 사진 위 손글씨 동그라미 자리입니다: [가로 가운데 %, 세로 가운데 %, 가로 반지름 %, 세로 반지름 %]
+// 포장 안쪽에 인쇄된 통신사 안내(개통 시간 등)는 우리 안내와 다를 수 있어 쓰지 않습니다.
+const REAL = [
+	{ f: 'sim-kt', t: 'KT망은 바로유심', d: '편의점에서 파는 KT 바로유심 포장이에요.', alt: 'KT 바로유심 포장 앞면 실물 사진', ring: [50, 36.5, 22, 6.5] },
+	{ f: 'sim-lg', t: 'LG망은 모두의 유심 원칩', d: '편의점에서 파는 LG 모두의 유심 원칩 포장이에요.', alt: 'LG 모두의 유심 원칩 포장 앞면 실물 사진', ring: [26, 48.5, 22, 9.5] },
+	{ f: 'pin', t: '옆 구멍에 핀을 꽂고', d: '트레이 핀으로 꾹 누르면 유심 칸이 나와요.', alt: '휴대폰 옆 구멍에 트레이 핀을 꽂는 손 사진', ring: [22, 46, 10, 8] },
+	{ f: 'tray', t: '나온 칸에 유심을 올려요', d: '유심을 올리고 칸을 다시 밀어 넣어요.', alt: '휴대폰에서 유심이 올라간 칸을 빼는 손 사진', ring: [25, 48, 10, 8] },
+];
+// 손으로 그린 듯한 동그라미: 한 바퀴를 조금 넘게 돌고, 반지름을 살짝 흔들어 끝이 겹치게 그립니다. (사진이 4:5라 세로는 1.25배)
+const ring = ([cx, cy, rx, ry]: number[]) => {
+	const n = 22;
+	const pts: [number, number][] = [];
+	for (let i = 0; i <= n + 2; i++) {
+		const a = -2.2 + (i / n) * Math.PI * 2.08;
+		const k = 1 + 0.05 * Math.sin(i * 2.3) + (i / n) * 0.07;
+		pts.push([cx + rx * k * Math.cos(a), (cy + ry * k * Math.sin(a)) * 1.25]);
+	}
+	const f = (v: number) => v.toFixed(1);
+	let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+	for (let i = 1; i < pts.length - 1; i++) d += ` Q${f(pts[i][0])} ${f(pts[i][1])} ${f((pts[i][0] + pts[i + 1][0]) / 2)} ${f((pts[i][1] + pts[i + 1][1]) / 2)}`;
+	return d;
+};
 ---
 
 <!doctype html>
@@ -121,9 +145,7 @@ const faqSchema = {
 			.way.visit .wtag { color: var(--teal); background: var(--tint-green); }
 			.way.app { border-top-color: #5a9a1f; }
 			.way.app .wtag { color: #3f7a12; background: var(--tint-green); }
-			#trustgroup { margin-top: 3rem; }
 			#trustgroup :global(.trust) { margin-top: 1.2rem; }
-			#promises-fold { margin-top: 1.2rem; }
 			.way h3 { margin: 0.7rem 0 0.5rem; font-size: 1.2rem; }
 			.way ul { margin: 0 0 1rem; padding-left: 1.1rem; font-size: 0.92rem; color: rgb(var(--gray-dark)); flex: 1; }
 			.way li { margin-bottom: 0.3rem; }
@@ -214,7 +236,7 @@ const faqSchema = {
 			.nf-btn { display: inline-flex; align-items: center; gap: 0.4rem; background: #03c75a; color: #fff; font-weight: 800; text-decoration: none; padding: 0.75rem 1.6rem; border-radius: 999px; box-shadow: 0 6px 16px rgba(3, 199, 90, 0.3); transition: transform 0.15s; }
 			.nf-btn:hover { transform: translateY(-2px); }
 			.nfollow p { margin: 0.7rem 0 0; font-size: 0.86rem; color: rgb(var(--gray)); }
-			.nposts :global(.nnew) { display: inline-block; margin-right: 0.4rem; padding: 0.05rem 0.45rem; border-radius: 6px; background: #ff5a36; color: #fff; font-size: 0.7rem; font-weight: 800; vertical-align: 0.1em; }
+			.nposts :global(.nnew) { display: inline-block; margin-right: 0.4rem; padding: 0.05rem 0.45rem; border-radius: 6px; background: var(--accent); color: #fff; font-size: 0.7rem; font-weight: 800; vertical-align: 0.1em; }
 			.nposts :global(time) { color: rgb(var(--gray)); font-size: 0.78rem; white-space: nowrap; flex: 0 0 auto; }
 			.final { position: relative; overflow: hidden; display: grid; align-items: center; text-align: center; color: #fff; border-radius: 22px; box-shadow: 0 16px 40px rgba(15, 40, 140, 0.28); padding: 2.4rem 1.2rem 0;
 				background: radial-gradient(700px 320px at 85% 0%, rgba(120, 190, 255, 0.4), transparent 60%), radial-gradient(500px 300px at 5% 100%, rgba(47, 123, 255, 0.45), transparent 65%), linear-gradient(135deg, #0b1d4d 0%, #123f9e 55%, #1c63e0 100%); }
@@ -304,13 +326,13 @@ const faqSchema = {
 				.hb-who { max-width: none; }
 				.mini-mascot { display: block; position: absolute; right: -2px; top: 1.5rem; width: 106px; text-decoration: none; }
 				.mini-mascot img { width: 100%; height: auto; margin: 0; display: block; filter: drop-shadow(0 6px 10px rgba(20, 40, 120, 0.22)); }
-				.mini-mascot span { position: absolute; right: 6px; top: -1.8rem; font-size: 0.72rem; background: #fff; color: #0e2150; font-size: 0.66rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(20, 40, 120, 0.18); white-space: nowrap; animation: bubblebob 3.4s ease-in-out infinite; }
-				.mini-mascot span::after { content: ''; position: absolute; right: 26px; bottom: -5px; width: 10px; height: 10px; background: var(--surface); border-radius: 2px; transform: rotate(45deg); }
+				.mini-mascot > span { position: absolute; right: 6px; top: -1.8rem; font-size: 0.72rem; background: #fff; color: #0e2150; font-size: 0.66rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(20, 40, 120, 0.18); white-space: nowrap; animation: bubblebob 3.4s ease-in-out infinite; }
+				.mini-mascot > span::after { content: ''; position: absolute; right: 26px; bottom: -5px; width: 10px; height: 10px; background: var(--surface); border-radius: 2px; transform: rotate(45deg); }
 				.hc .hb-note { text-align: left; }
 			}
 
 			@keyframes bubblebob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-			@media (prefers-reduced-motion: reduce) { .mini-mascot span { animation: none !important; } }
+			@media (prefers-reduced-motion: reduce) { .mini-mascot > span { animation: none !important; } }
 			.resume { display: block; width: fit-content; max-width: 100%; margin: 1rem auto 0; padding: 0.55rem 1.1rem; border-radius: 999px; background: var(--surface); color: var(--accent); font-size: 0.9rem; font-weight: 700; text-decoration: none; box-shadow: var(--box-shadow); box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 			.resume[hidden] { display: none; }
 			.stars { display: none; }
@@ -368,6 +390,113 @@ const faqSchema = {
 				.statswrap :global(.stats) { margin-top: 0; }
 			}
 			@media (min-width: 721px) and (prefers-reduced-motion: reduce) { .hero-big img, .hb-bubble { animation: none; } }
+
+			/* ① 접수 시간 분위기 (2026-12-02). html[data-phase]는 BaseHead가 한국 시간으로 붙입니다.
+			   낮 08:00~19:50 그대로, 저녁 19:50~21:50 노을, 밤 21:50~08:00 달과 토끼 + 셀프개통 버튼 대신 준비물 버튼 */
+			.ph-n { display: none; }
+			:global(html[data-phase='night']) .ph-n { display: inline; }
+			:global(html[data-phase='night']) .ph-d { display: none; }
+			.ph-d, .ph-n { font-style: normal; }
+			.orb, .nsky { display: none; }
+			.btn.night { background: var(--night-btn); color: #fff; }
+			.btn.night.lg { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.8rem 1.4rem; }
+			.nc-t { display: inline-flex; align-items: center; font-size: 1.08rem; }
+			.nc-s { font-size: 0.84rem; font-weight: 700; opacity: 0.86; }
+			.hb { --dusk-a: #fff2e2; --dusk-b: #ffe4ec; --dusk-c: #ece7ff; }
+			:global(html[data-theme='dark']) .hb { --dusk-a: #2e1c38; --dusk-b: #3a1f3b; --dusk-c: #22204a; }
+			@media (prefers-color-scheme: dark) { :global(html:not([data-theme='light'])) .hb { --dusk-a: #2e1c38; --dusk-b: #3a1f3b; --dusk-c: #22204a; } }
+			@media (max-width: 720px) {
+				.mini-mascot { z-index: 1; }
+				:global(html[data-phase='night']) .hb, :global(html[data-phase='evening']) .hb { margin: 0.5rem -0.55rem 0; padding: 1.1rem 0.85rem; border-radius: 22px; overflow: hidden; }
+				:global(html[data-phase='night']) .hc h1, :global(html[data-phase='evening']) .hc h1, :global(html[data-phase='night']) .hc p, :global(html[data-phase='evening']) .hc p { padding-right: 106px; }
+				:global(html[data-phase='evening']) .hb { background: linear-gradient(165deg, var(--dusk-a) 0%, var(--dusk-b) 55%, var(--dusk-c) 100%); }
+				:global(html[data-phase='night']) .hb { background: radial-gradient(260px 200px at 88% 6%, rgba(255, 236, 170, 0.2), transparent 70%), linear-gradient(170deg, #060c2a 0%, #0d1d52 58%, #1a3478 100%); box-shadow: 0 14px 34px rgba(6, 12, 42, 0.35); }
+				:global(html[data-phase='night']) .hb h1 { background: none; -webkit-text-fill-color: #fff; color: #fff; }
+				:global(html[data-phase='night']) .hb p { color: rgba(255, 255, 255, 0.86); }
+				:global(html[data-phase='night']) .hb .badge { background: rgba(255, 255, 255, 0.16); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+				:global(html[data-phase='night']) .hb-who a { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.26); color: #fff; }
+				:global(html[data-phase='night']) .hb-who span { color: rgba(255, 255, 255, 0.8); }
+				:global(html[data-phase='night']) .hb .hb-note { color: rgba(255, 255, 255, 0.78); }
+				:global(html[data-phase='night']) .hb .hb-note a { color: #fff; }
+				:global(html[data-phase='night']) .hb .btn.night { background: #fff; color: #0b1a4a; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3); }
+				:global(html[data-phase='night']) .orb-sm, :global(html[data-phase='evening']) .orb-sm { display: block; position: absolute; z-index: 0; right: 4px; top: 1.2rem; width: 100px; height: 100px; border-radius: 50%; }
+				:global(html[data-phase='night']) .orb-sm { background: radial-gradient(circle 9px at 34% 34%, rgba(160, 120, 40, 0.14) 70%, transparent 74%), radial-gradient(circle 13px at 64% 62%, rgba(160, 120, 40, 0.1) 70%, transparent 74%), radial-gradient(circle at 40% 36%, #fffdf2 0%, #fff0bf 48%, #f3d47e 100%); box-shadow: 0 0 34px 10px rgba(255, 233, 160, 0.3); }
+				:global(html[data-phase='evening']) .orb-sm { background: radial-gradient(circle at 50% 40%, #ffe3a3 0%, #ffb27a 55%, #ff8a6e 100%); box-shadow: 0 0 30px 8px rgba(255, 150, 100, 0.28); -webkit-mask-image: linear-gradient(#000 55%, transparent 96%); mask-image: linear-gradient(#000 55%, transparent 96%); }
+				:global(html[data-phase='night']) .nsky { display: block; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; overflow: hidden; }
+				.nsky::before, .nsky::after { content: ''; position: absolute; left: 0; top: 0; width: 2px; height: 2px; border-radius: 50%; }
+				.nsky::before { box-shadow: 22px 34px 0 rgba(255, 255, 255, 0.85), 64px 102px 0 rgba(255, 255, 255, 0.5), 132px 16px 0 rgba(255, 255, 255, 0.75), 178px 74px 0 rgba(255, 255, 255, 0.45), 212px 24px 0 rgba(255, 255, 255, 0.8), 36px 178px 0 rgba(255, 255, 255, 0.4), 150px 150px 0 rgba(255, 255, 255, 0.5), 236px 128px 0 rgba(255, 255, 255, 0.35), 98px 240px 0 rgba(255, 255, 255, 0.35); }
+				.nsky::after { box-shadow: 94px 46px 0 #fff, 196px 108px 0 #fff, 14px 124px 0 #fff, 120px 206px 0 #fff, 252px 58px 0 #fff; animation: twinkle 4.5s ease-in-out infinite; }
+			}
+			@media (min-width: 721px) {
+				:global(html[data-phase='evening']) .hb::before { background: radial-gradient(800px 420px at 82% 30%, rgba(255, 170, 110, 0.42), transparent 62%), radial-gradient(600px 360px at 8% 100%, rgba(110, 70, 190, 0.5), transparent 65%), linear-gradient(160deg, #15123f 0%, #3c2a78 52%, #9c4f7c 100%); }
+				:global(html[data-phase='night']) .hb::before { background: radial-gradient(700px 420px at 80% 18%, rgba(255, 236, 170, 0.14), transparent 62%), radial-gradient(600px 360px at 8% 100%, rgba(60, 80, 200, 0.32), transparent 65%), linear-gradient(160deg, #040a24 0%, #0a1846 55%, #142c6e 100%); }
+				:global(html[data-phase='night']) .hb-waves, :global(html[data-phase='evening']) .hb-waves { display: none; }
+				:global(html[data-phase='night']) .orb-lg, :global(html[data-phase='evening']) .orb-lg { display: block; position: absolute; z-index: -1; left: 50%; top: 2%; width: 116%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; }
+				:global(html[data-phase='night']) .orb-lg { background: radial-gradient(circle 26px at 30% 30%, rgba(160, 120, 40, 0.12) 70%, transparent 73%), radial-gradient(circle 38px at 66% 60%, rgba(160, 120, 40, 0.09) 70%, transparent 73%), radial-gradient(circle 16px at 72% 28%, rgba(160, 120, 40, 0.1) 70%, transparent 74%), radial-gradient(circle at 40% 36%, #fffdf2 0%, #fff1c4 45%, #f5d98c 80%, #ecc86a 100%); box-shadow: 0 0 70px 24px rgba(255, 233, 160, 0.26), 0 0 180px 70px rgba(255, 233, 160, 0.1); }
+				:global(html[data-phase='evening']) .orb-lg { background: radial-gradient(circle at 50% 42%, #ffe6ad 0%, #ffb67c 52%, #ff8d6c 100%); box-shadow: 0 0 90px 30px rgba(255, 150, 100, 0.3); -webkit-mask-image: linear-gradient(#000 52%, transparent 90%); mask-image: linear-gradient(#000 52%, transparent 90%); }
+				:global(html[data-phase='night']) .hb .btn.night { background: #fff; color: #0b1a4a; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28); }
+			}
+			@media (prefers-reduced-motion: reduce) { .nsky::after { animation: none; } }
+
+			/* ③ 실물 사진 (개통 절차 안) */
+			.real { max-width: 1000px; margin: 2.6rem auto 0; }
+			.real-h { text-align: center; font-size: 1.35rem; margin: 0 0 0.3rem; }
+			.rgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+			.rp { margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+			.rp-img { position: relative; aspect-ratio: 4 / 5; max-width: 100%; border-radius: 18px; overflow: hidden; background: var(--surface-2); box-shadow: var(--box-shadow); }
+			.rp-img img { display: block; width: 100%; height: 100%; object-fit: cover; margin: 0; border-radius: 0; }
+			.rp-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.5)); }
+			.rp-ring path { fill: none; stroke: #ffd400; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+			.real.arm .rp-ring path { stroke-dashoffset: 1; }
+			.real.arm.on .rp-ring path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.85s ease-out; transition-delay: calc(var(--i) * 0.22s + 0.15s); }
+			.rp-n { position: absolute; left: 10px; top: 10px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 0.85rem; font-weight: 800; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25); }
+			.rp figcaption { display: flex; flex-direction: column; gap: 0.1rem; padding: 0 0.2rem; }
+			.rp figcaption b { font-size: 0.98rem; color: rgb(var(--black)); line-height: 1.35; }
+			.rp figcaption span { font-size: 0.82rem; color: rgb(var(--gray-dark)); line-height: 1.5; }
+			.steps-cta { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-top: 1.8rem; }
+			@media (max-width: 720px) {
+				.rgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem 0.7rem; }
+				.rp-img { border-radius: 14px; }
+				.rp-n { width: 24px; height: 24px; font-size: 0.78rem; left: 8px; top: 8px; }
+				.rp figcaption b { font-size: 0.9rem; }
+				.rp figcaption span { font-size: 0.78rem; }
+			}
+
+			/* ④ 더 알아보기: 홈에서 뺀 칸을 서랍처럼 접어 둡니다. 주소(#faq, #regions, #app 등)로 오면 아래 스크립트가 펼칩니다. */
+			#featured :global(.pbadge) { background: var(--accent); }
+			.drawers { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.7rem; }
+			details.drawer { margin: 0; padding: 0; border-radius: 18px; background: var(--surface); box-shadow: var(--box-shadow), inset 0 0 0 1px var(--line); overflow: hidden; }
+			.drawer > summary, .drawer-link { display: flex; align-items: center; gap: 0.9rem; padding: 0.95rem 1.1rem; min-height: 0; list-style: none; cursor: pointer; }
+			.drawer > summary::-webkit-details-marker { display: none; }
+			.drawer > summary::after { content: '+'; flex: 0 0 auto; margin-left: auto; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); color: var(--accent); font-size: 1.3rem; font-weight: 500; line-height: 1; transition: transform 0.2s; }
+			.drawer[open] > summary::after { transform: rotate(45deg); }
+			.drawer > summary:hover .dr-t h2, .drawer-link:hover .dr-t b { color: var(--accent); }
+			.dr-ic { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); font-size: 1.25rem; }
+			.dr-ic :global(.ic) { margin: 0; width: 1em; height: 1em; }
+			.dr-t { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+			.dr-t h2, .dr-t b { margin: 0; font-size: 1.05rem; line-height: 1.35; color: rgb(var(--black)); font-weight: 800; }
+			.dr-t small { font-size: 0.8rem; color: rgb(var(--gray)); line-height: 1.45; }
+			.drawer[open] > summary { border-bottom: 1px solid var(--line); }
+			.dr-body { padding: 1.2rem 1.1rem 1.4rem; }
+			.dr-body > .sub:first-child { margin-top: 0; }
+			.dr-body details { box-shadow: none; border: 1px solid var(--line); }
+			.dr-body .fold { margin-top: 1.2rem; }
+			.drawer .statswrap { margin-top: 0; }
+			.dr-body .ways { grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); }
+			.dr-h3 { font-size: 1.05rem; margin: 1.6rem 0 0.6rem; text-align: center; }
+			.dr-body :global(.appi > .eyebrow), .dr-body :global(.appi > h2.sec) { display: none; }
+			.dr-body :global(#reviews) { margin-top: 1.6rem; }
+			.drawer-link { border-radius: 18px; background: linear-gradient(135deg, var(--surface-2), var(--surface)); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; color: inherit; }
+			.dr-go { margin-left: auto; flex: 0 0 auto; font-size: 0.85rem; font-weight: 800; color: var(--accent); white-space: nowrap; }
+			.dr-go :global(.ic) { margin: 0 0 0 0.3em; }
+			@media (max-width: 720px) {
+				.drawer > summary, .drawer-link { padding: 0.85rem 0.9rem; gap: 0.75rem; }
+				.dr-ic { width: 40px; height: 40px; border-radius: 12px; font-size: 1.1rem; }
+				.dr-t h2, .dr-t b { font-size: 0.98rem; }
+				.dr-body { padding: 1rem 0.8rem 1.2rem; }
+				.dr-go { display: none; }
+			}
+			@media (prefers-reduced-motion: reduce) { .drawer > summary::after { transition: none; } }
 		</style>
 	</head>
 	<body>
@@ -376,15 +505,18 @@ const faqSchema = {
 			<Welcome />
 			<div class="hero hb hc">
 				<div class="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+				<span class="nsky" aria-hidden="true"></span>
 				<WinterSnow />
 				<div class="hero-text">
-					<a class="mini-mascot" data-ask="mascot_mobile" href={KAKAO_URL} target="_blank" rel="noopener" aria-label="궁금한 점 고르고 상담하기"><span>뭐가 궁금하세요?</span><img src="/brand/mascot.webp" alt="" width="209" height="360" fetchpriority="high" /></a>
+					<span class="orb orb-sm" aria-hidden="true"></span>
+					<a class="mini-mascot" data-ask="mascot_mobile" href={KAKAO_URL} target="_blank" rel="noopener" aria-label="궁금한 점 고르고 상담하기"><span><em class="ph-d">뭐가 궁금하세요?</em><em class="ph-n">아침에 먼저 답해요</em></span><img src="/brand/mascot.webp" alt="" width="209" height="360" fetchpriority="high" /></a>
 					<span class="badge">약정 0원, 위약금 0원</span>
 					<span class="winter-chip" data-winter hidden>❄ 추운 날엔 집에서 10분 셀프개통</span>
 					<h1>월 {heroMinPrice}원부터,<br />약정 없이 시작하세요</h1>
 					<p>선불폰과 알뜰폰을 비대면으로, KT망과 LG망 중에 고르세요.</p>
 					<div class="hb-cta">
-						<a class="btn self lg" href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a>
+						<a class="btn self lg" data-self-cta href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a>
+						<a class="btn night lg" data-night-cta href="#prep"><span class="nc-t"><span class="mn" aria-hidden="true"></span>셀프개통은 아침 8시부터</span><span class="nc-s">지금은 준비물만 챙겨 두세요 ›</span></a>
 						<div class="hb-row">
 							<a class="btn sm alt" href={KAKAO_URL} target="_blank" rel="noopener"><Icon name="chat" />카카오톡 문의</a>
 							<a class="btn sm ghost" href={PHONE_LINK}><Icon name="phone" />전화 상담</a>
@@ -400,8 +532,9 @@ const faqSchema = {
 				</div>
 				<HeroArt />
 				<a class="hero-big" data-ask="mascot_pc" href={KAKAO_URL} target="_blank" rel="noopener" aria-label="궁금한 점 고르고 상담하기">
+					<span class="orb orb-lg" aria-hidden="true"></span>
 					<svg class="hb-waves" viewBox="0 0 400 400" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M70 150a190 190 0 0 1 260 0" stroke-width="10" opacity="0.18"/><path d="M105 190a135 135 0 0 1 190 0" stroke-width="10" opacity="0.28"/><path d="M140 230a80 80 0 0 1 120 0" stroke-width="10" opacity="0.4"/></g><circle cx="200" cy="270" r="10" fill="#fff" opacity="0.5"/></svg>
-					<span class="hb-bubble">어떤 게 궁금하세요?<br />저를 눌러 골라보세요!</span>
+					<span class="hb-bubble"><span class="ph-d">어떤 게 궁금하세요?<br />저를 눌러 골라보세요!</span><span class="ph-n">지금은 접수 쉬는 시간!<br />남겨 두면 아침에 먼저 답해요</span></span>
 					<img src="/brand/mascot-lg.webp" alt="" width="371" height="640" loading="eager" />
 				</a>
 			</div>
@@ -467,77 +600,6 @@ const faqSchema = {
 					<p class="sub" style="margin-top:1rem">어떤 게 맞는지 모르겠다면 <a href={KAKAO_URL} target="_blank" rel="noopener">카카오톡</a>이나 <a href={PHONE_LINK}>전화</a>로 물어보세요.</p>
 			</section>
 
-			<a class="svband" href="/saving/">
-				<span class="svb-t"><Icon name="wallet" />지금 통신비가 얼마예요?</span>
-				<span class="svb-d">알뜰폰으로 바꾸면 한 달에 얼마나 아끼는지 계산해 보세요</span>
-				<span class="svb-go">요금 절약 계산기<Icon name="arrow" /></span>
-			</a>
-
-			<section id="ways">
-				<h2 class="sec">나에게 맞는 개통 방법</h2>
-				<p class="sub">대부분은 셀프개통으로 끝나고, 일부는 방문 개통이 필요해요. 앤텔레콤 멤버십 앱으로도 개통할 수 있어요.</p>
-				<div class="ways">
-					<div class="way self">
-						<span class="wtag">셀프개통 (비대면)</span>
-						<h3>휴대폰으로 약 10분</h3>
-						<ul>
-							<li>만 19세 이상 내국인</li>
-							<li>간편인증 수단과 신분증 필요</li>
-							<li>신규가입 08:00~21:50, 번호이동 10:00~19:50</li>
-							<li>유심은 편의점 구매 또는 퀵 배송 (유심비 8,800원)</li>
-							<li>eSIM 개통도 가능 (선불은 LG망, 발급비 2,750원). <a href="/blog/esim-vs-usim/">eSIM 접수 순서 보기</a></li>
-						</ul>
-						<a class="btn self sm" href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a>
-					</div>
-					<div class="way visit">
-						<span class="wtag">방문 개통 (사전 예약)</span>
-						<h3>외국인, 미성년자 등</h3>
-						<ul>
-							<li>외국인과 미성년자는 대면 개통만 가능</li>
-							<li>간편인증 수단이 없거나 앤텔레콤 회선을 이미 쓰는 경우</li>
-							<li>준비물: 신분증, 유심비 1만원, 충전비, 휴대폰</li>
-							<li>방문 전 반드시 예약 (유심은 지점에서 준비)</li>
-						</ul>
-						<a class="btn ghost sm" href="/region/">지역별 방문 개통 확인<Icon name="arrow" /></a>
-					</div>
-					<div class="way app">
-						<span class="wtag">앱 개통 (멤버십 앱)</span>
-						<h3>앤텔레콤 앱으로 직접</h3>
-						<ul>
-							<li>앤텔레콤 멤버십 앱에서 신규개통과 번호이동 가능</li>
-							<li>개통할 때 태블릿번호 <b>{ACTIVATION_CODE}</b> 입력</li>
-							<li>충전과 잔액 조회도 같은 앱에서</li>
-							<li>KT 바로유심은 K망 앱, LG 모두의 유심 원칩은 L망 앱</li>
-						</ul>
-						<a class="btn ghost sm" href="#app">앱 설치하고 개통하기<Icon name="arrow" /></a>
-					</div>
-				</div>
-				<details class="fold" id="situations-fold">
-					<summary><Icon name="user" />내 상황에 맞는 방법, 표로 비교하기</summary>
-					<SituationTable />
-				</details>
-			</section>
-
-			<section id="trustgroup">
-				<h2 class="sec">믿고 맡길 수 있는 이유</h2>
-				<div class="statswrap"><HomeStats /></div>
-				<TrustStrip />
-				<details class="fold" id="promises-fold">
-					<summary><Icon name="check" />개통 전에 약속하는 것 5가지</summary>
-					<Promises heading={false} />
-				</details>
-			</section>
-
-
-
-			<Reviews />
-
-
-			<details class="fold" id="stuck">
-				<summary><Icon name="chat" />개통하다 막히셨나요?</summary>
-				<StuckHelp />
-			</details>
-
 			<section id="steps">
 				<h2 class="sec">개통 절차</h2>
 				<p class="sub">문의부터 개통 완료까지 담당자가 함께합니다.</p>
@@ -571,7 +633,23 @@ const faqSchema = {
 						<span class="ft">개통 직후</span>
 					</li>
 				</ol>
-				<p style="text-align:center;margin-top:1.5rem"><a class="btn self" href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a> <a class="btn ghost" href="/guide/">개통 과정 자세히 보기<Icon name="arrow" /></a></p>
+				<div class="real" id="real">
+					<h3 class="real-h">실물로 보면 이래요</h3>
+					<p class="sub">편의점 유심부터 휴대폰에 넣는 것까지, 커넥트모바일이 직접 찍은 사진이에요.</p>
+					<div class="rgrid">
+						{REAL.map((r, i) => (
+							<figure class="rp" style={`--i:${i}`}>
+								<div class="rp-img">
+									<img src={`/real/${r.f}-640.webp`} srcset={`/real/${r.f}-360.webp 360w, /real/${r.f}-640.webp 640w`} sizes="(max-width: 720px) 46vw, 230px" width="640" height="800" alt={r.alt} loading="lazy" decoding="async" />
+									<svg class="rp-ring" viewBox="0 0 100 125" aria-hidden="true"><path d={ring(r.ring)} pathLength="1" /></svg>
+									<span class="rp-n" aria-hidden="true">{i + 1}</span>
+								</div>
+								<figcaption><b>{r.t}</b><span>{r.d}</span></figcaption>
+							</figure>
+						))}
+					</div>
+				</div>
+				<p class="steps-cta"><a class="btn self" data-self-cta href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a> <a class="btn night" data-night-cta href="#prep"><span class="mn" aria-hidden="true"></span>준비물 챙겨 두기</a> <a class="btn ghost" href="/guide/">개통 과정 자세히 보기<Icon name="arrow" /></a></p>
 				<details class="fold" id="gp-fold">
 					<summary><Icon name="rocket" />실제 개통 화면 미리 보기 (20단계)</summary>
 					<GuidePreview />
@@ -585,67 +663,142 @@ const faqSchema = {
 				</div>
 					<div style="margin-top:1.2rem"><PrepCard /></div>
 				</details>
-							<p style="text-align:center;margin-top:1.5rem"><a class="btn ghost" href="/guide/#screens">실제 개통 화면 20단계 보기<Icon name="arrow" /></a></p>
+				<details class="fold" id="stuck">
+					<summary><Icon name="chat" />개통하다 막히셨나요?</summary>
+					<StuckHelp />
+				</details>
+				<p style="text-align:center;margin-top:1.5rem"><a class="btn ghost" href="/guide/#screens">실제 개통 화면 20단계 보기<Icon name="arrow" /></a></p>
 			</section>
 
-			<AppInstall />
+			<section id="more">
+				<h2 class="sec">더 알아보기</h2>
+				<p class="sub">필요한 것만 눌러서 펼쳐 보세요.</p>
+				<div class="drawers">
+					<details class="drawer" id="ways">
+						<summary><span class="dr-ic"><Icon name="rocket" /></span><span class="dr-t"><h2>나에게 맞는 개통 방법</h2><small>셀프개통, 방문 개통, 앱 개통을 한눈에</small></span></summary>
+						<div class="dr-body">
+							<p class="sub">대부분은 셀프개통으로 끝나고, 일부는 방문 개통이 필요해요. 앤텔레콤 멤버십 앱으로도 개통할 수 있어요.</p>
+							<div class="ways">
+								<div class="way self">
+									<span class="wtag">셀프개통 (비대면)</span>
+									<h3>휴대폰으로 약 10분</h3>
+									<ul>
+										<li>만 19세 이상 내국인</li>
+										<li>간편인증 수단과 신분증 필요</li>
+										<li>신규가입 08:00~21:50, 번호이동 10:00~19:50</li>
+										<li>유심은 편의점 구매 또는 퀵 배송 (유심비 8,800원)</li>
+										<li>eSIM 개통도 가능 (선불은 LG망, 발급비 2,750원). <a href="/blog/esim-vs-usim/">eSIM 접수 순서 보기</a></li>
+									</ul>
+									<a class="btn self sm" data-self-cta href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a>
+									<a class="btn night sm" data-night-cta href="#prep"><span class="mn" aria-hidden="true"></span>준비물 챙겨 두기</a>
+								</div>
+								<div class="way visit">
+									<span class="wtag">방문 개통 (사전 예약)</span>
+									<h3>외국인, 미성년자 등</h3>
+									<ul>
+										<li>외국인과 미성년자는 대면 개통만 가능</li>
+										<li>간편인증 수단이 없거나 앤텔레콤 회선을 이미 쓰는 경우</li>
+										<li>준비물: 신분증, 유심비 1만원, 충전비, 휴대폰</li>
+										<li>방문 전 반드시 예약 (유심은 지점에서 준비)</li>
+									</ul>
+									<a class="btn ghost sm" href="/region/">지역별 방문 개통 확인<Icon name="arrow" /></a>
+								</div>
+								<div class="way app">
+									<span class="wtag">앱 개통 (멤버십 앱)</span>
+									<h3>앤텔레콤 앱으로 직접</h3>
+									<ul>
+										<li>앤텔레콤 멤버십 앱에서 신규개통과 번호이동 가능</li>
+										<li>개통할 때 태블릿번호 <b>{ACTIVATION_CODE}</b> 입력</li>
+										<li>충전과 잔액 조회도 같은 앱에서</li>
+										<li>KT 바로유심은 K망 앱, LG 모두의 유심 원칩은 L망 앱</li>
+									</ul>
+									<a class="btn ghost sm" href="#app">앱 설치하고 개통하기<Icon name="arrow" /></a>
+								</div>
+							</div>
+							<details class="fold" id="situations-fold">
+								<summary><Icon name="user" />내 상황에 맞는 방법, 표로 비교하기</summary>
+								<SituationTable />
+							</details>
+						</div>
+					</details>
 
-			<section id="regions">
-				<h2 class="sec">지역별 선불폰 개통 안내</h2>
-				<p class="sub">우리 동네 선불폰, 지역을 선택해 유심 준비 방법과 개통 안내를 확인하세요. <a href="/region/">지도로 한눈에 보기 ›</a></p>
-				<div class="rsearch">
-					<input id="rq" type="search" placeholder="동네, 구, 시 이름 검색 (예: 가산, 김해, 해운대)" autocomplete="off" aria-label="지역 검색" />
-					<ul id="rres" hidden></ul>
+					<details class="drawer" id="trustgroup">
+						<summary><span class="dr-ic"><Icon name="badge" /></span><span class="dr-t"><h2>믿고 맡길 수 있는 이유</h2><small>사전승낙 판매점, 약정 0원, 개통 전 약속 5가지</small></span></summary>
+						<div class="dr-body">
+							<div class="statswrap"><HomeStats /></div>
+							<TrustStrip />
+							<h3 class="dr-h3">개통 전에 약속하는 것 5가지</h3>
+							<Promises heading={false} />
+							<Reviews />
+						</div>
+					</details>
+
+					<details class="drawer" id="regions">
+						<summary><span class="dr-ic"><Icon name="globe" /></span><span class="dr-t"><h2>지역별 선불폰 개통 안내</h2><small>우리 동네 방문 개통과 유심 준비</small></span></summary>
+						<div class="dr-body">
+							<p class="sub">지역을 선택해 유심 준비 방법과 개통 안내를 확인하세요. <a href="/region/">지도로 한눈에 보기 ›</a></p>
+							<div class="rsearch">
+								<input id="rq" type="search" placeholder="동네, 구, 시 이름 검색 (예: 가산, 김해, 해운대)" autocomplete="off" aria-label="지역 검색" />
+								<ul id="rres" hidden></ul>
+							</div>
+							<script type="application/json" id="regidx" set:html={JSON.stringify(regionIndex)} />
+							<div class="rbtns">
+								{REGIONS.map((r) => <a href={`/region/${r.slug}/`}><strong>{r.name}</strong><span>{r.name} 선불폰</span></a>)}
+							</div>
+							<p style="text-align:center;margin-top:1.2rem"><a class="btn ghost" href="/region/">지역별 안내 전체 보기<Icon name="arrow" /></a></p>
+						</div>
+					</details>
+
+					<details class="drawer" id="app-fold">
+						<summary><span class="dr-ic"><Icon name="phone" /></span><span class="dr-t"><h2>앤텔레콤 멤버십 앱</h2><small>앱으로 개통, 충전, 잔액 조회 (태블릿번호 {ACTIVATION_CODE})</small></span></summary>
+						<div class="dr-body"><AppInstall /></div>
+					</details>
+
+					<details class="drawer" id="faq">
+						<summary><span class="dr-ic"><Icon name="chat" /></span><span class="dr-t"><h2>자주 묻는 질문</h2><small>준비물, 유심, 미납, 약정, 외국인과 미성년자</small></span></summary>
+						<div class="dr-body">
+							{faqs.map((f) => (
+								<details><summary>{f.q}</summary><p>{f.a}</p></details>
+							))}
+							<p style="text-align:center;margin-top:1.2rem"><a class="btn ghost" href="/faq/">질문 {faqTotal}개 전체 보기<Icon name="arrow" /></a></p>
+						</div>
+					</details>
+
+					<details class="drawer" id="guides">
+						<summary><span class="dr-ic"><Icon name="receipt" /></span><span class="dr-t"><h2>개통 전에 읽어 볼 글</h2><small>홈페이지 블로그 {allPosts.length}편{naverPosts.length > 0 ? '과 네이버 블로그 새 글' : ''}</small></span></summary>
+						<div class="dr-body">
+							<div class="posts">
+								{latestPosts.map((p) => (
+									<a class="post" href={`/blog/${p.id}/`}>
+										<span class="pd">{fmtDate(p.data.pubDate)}</span>
+										<strong>{p.data.title}</strong>
+										<p>{p.data.description}</p>
+										<span class="more">읽어보기<Icon name="arrow" /></span>
+									</a>
+								))}
+							</div>
+							<p style="text-align:center;margin-top:1.4rem"><a class="btn ghost" href="/blog/">블로그 글 {allPosts.length}편 전체 보기<Icon name="arrow" /></a></p>
+							{naverPosts.length > 0 && (
+								<div id="naver" class="naverin">
+								<h3 class="nsub">네이버 블로그 최신 글</h3>
+								<p class="sub">개통 관련 정보를 블로그에서도 확인하세요.</p>
+								<ul class="nposts" id="nposts">
+									{naverPosts.slice(0, 4).map((p) => (
+										<li><span class="nmark" aria-hidden="true">N</span><a href={p.link} target="_blank" rel="noopener">{p.title}</a><time>{p.date.toISOString().slice(0, 10).replaceAll('-', '.')}</time></li>
+									))}
+								</ul>
+								<div class="nfollow">
+									<a class="nf-btn" href={NAVER_BLOG_URL} target="_blank" rel="noopener" data-nf="home">네이버 블로그 이웃 추가하기 →</a>
+									<p>블로그 첫 화면 위쪽의 <b>이웃추가</b>를 누르면, 새 글을 이웃새글에서 바로 볼 수 있어요.</p>
+								</div>
+								</div>
+							)}
+						</div>
+					</details>
+
+					<a class="drawer-link" href="/saving/"><span class="dr-ic"><Icon name="wallet" /></span><span class="dr-t"><b>지금 통신비가 얼마예요?</b><small>알뜰폰으로 바꾸면 한 달에 얼마나 아끼는지 계산해 보세요</small></span><span class="dr-go">요금 절약 계산기<Icon name="arrow" /></span></a>
 				</div>
-				<script type="application/json" id="regidx" set:html={JSON.stringify(regionIndex)} />
-				<div class="rbtns">
-					{REGIONS.map((r) => <a href={`/region/${r.slug}/`}><strong>{r.name}</strong><span>{r.name} 선불폰</span></a>)}
-				</div>
-				<p style="text-align:center;margin-top:1.2rem"><a class="btn ghost" href="/region/">지역별 안내 전체 보기<Icon name="arrow" /></a></p>
 			</section>
-
-			<section id="faq" class="band">
-				<div class="sec-mascot" aria-hidden="true"><span>궁금한 건<br />먼저 여기서!</span><img src="/brand/mascot.webp" alt="" width="104" height="179" loading="lazy" /></div>
-				<h2 class="sec">자주 묻는 질문</h2>
-				<p class="sub">궁금한 점을 눌러 확인하세요.</p>
-				{faqs.map((f) => (
-					<details><summary>{f.q}</summary><p>{f.a}</p></details>
-				))}
-				<p style="text-align:center;margin-top:1.2rem"><a class="btn ghost" href="/faq/">질문 {faqTotal}개 전체 보기<Icon name="arrow" /></a></p>
-			</section>
-
-			<section id="guides">
-				<h2 class="sec">개통 전에 읽어보세요</h2>
-				<p class="sub">알뜰폰과 선불폰 개통에 도움이 되는 최신 글입니다.</p>
-				<div class="posts">
-					{latestPosts.map((p) => (
-						<a class="post" href={`/blog/${p.id}/`}>
-							<span class="pd">{fmtDate(p.data.pubDate)}</span>
-							<strong>{p.data.title}</strong>
-							<p>{p.data.description}</p>
-							<span class="more">읽어보기<Icon name="arrow" /></span>
-						</a>
-					))}
-				</div>
-				<p style="text-align:center;margin-top:1.4rem"><a class="btn ghost" href="/blog/">블로그 글 {allPosts.length}편 전체 보기<Icon name="arrow" /></a></p>
-				{naverPosts.length > 0 && (
-					<div id="naver" class="naverin">
-					<h3 class="nsub">네이버 블로그 최신 글</h3>
-					<p class="sub">개통 관련 정보를 블로그에서도 확인하세요.</p>
-					<ul class="nposts" id="nposts">
-						{naverPosts.slice(0, 4).map((p) => (
-							<li><span class="nmark" aria-hidden="true">N</span><a href={p.link} target="_blank" rel="noopener">{p.title}</a><time>{p.date.toISOString().slice(0, 10).replaceAll('-', '.')}</time></li>
-						))}
-					</ul>
-					<div class="nfollow">
-						<a class="nf-btn" href={NAVER_BLOG_URL} target="_blank" rel="noopener" data-nf="home">네이버 블로그 이웃 추가하기 →</a>
-						<p>블로그 첫 화면 위쪽의 <b>이웃추가</b>를 누르면, 새 글을 이웃새글에서 바로 볼 수 있어요.</p>
-					</div>
-					</div>
-				)}
-			</section>
-
-
 
 			<section id="contact">
 				<div class="final">
@@ -655,7 +808,8 @@ const faqSchema = {
 						<h2>지금 바로 상담받으세요</h2>
 						<p>운영시간 {HOURS}<br /><small>{HOLIDAY_NOTE}</small></p>
 						<div class="cta">
-							<a class="btn self" href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a>
+							<a class="btn self" data-self-cta href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a>
+							<a class="btn night" data-night-cta href="#prep"><span class="mn" aria-hidden="true"></span>준비물 챙겨 두기</a>
 							<a class="btn" href={PHONE_LINK}><Icon name="phone" />{PHONE}</a>
 							<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener"><Icon name="chat" />카카오톡 문의</a>
 						</div>
@@ -835,6 +989,43 @@ const faqSchema = {
 					const target = (t.getAttribute('href') || t.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
 					send('home_click', { section: sectionOf(t), target });
 				});
+			}
+			// 2026-12-02 홈을 줄이며 "더 알아보기" 서랍으로 옮긴 칸: 어느 서랍을 실제로 여는지 기록합니다.
+			document.querySelectorAll<HTMLDetailsElement>('details.drawer').forEach((d) =>
+				d.addEventListener('toggle', () => { if (d.open) send('home_drawer_open', { drawer: d.id }); }),
+			);
+		</script>
+		<script>
+			// 접어 둔 칸 안의 주소(#faq, #regions, #app, #prep 등)로 들어오거나 그 링크를 누르면 칸을 펼치고 그 자리로 갑니다.
+			// 다른 페이지의 /#check, /#finder 같은 링크와 밤의 "준비물 챙겨 두기"(#prep)도 이걸로 열립니다.
+			const openTo = (hash: string, scroll: boolean) => {
+				if (!hash || hash.length < 2) return;
+				let el: HTMLElement | null = null;
+				try { el = document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return; }
+				if (!el) return;
+				let opened = false;
+				let d = el.closest('details');
+				while (d) {
+					if (!d.open) { d.open = true; opened = true; }
+					d = d.parentElement?.closest('details') ?? null;
+				}
+				if (opened && scroll) requestAnimationFrame(() => el?.scrollIntoView({ block: 'start' }));
+			};
+			openTo(location.hash, true);
+			window.addEventListener('hashchange', () => openTo(location.hash, true));
+			document.addEventListener('click', (ev) => {
+				const a = (ev.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"], a[href^="/#"]');
+				if (!a) return;
+				const href = a.getAttribute('href') ?? '';
+				openTo(href.slice(href.indexOf('#')), false);
+			});
+
+			// 실물 사진: 화면에 들어오면 손글씨 동그라미를 하나씩 그립니다. (움직임 줄이기 설정이면 처음부터 그려 둔 채로)
+			const real = document.querySelector<HTMLElement>('.real');
+			if (real && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches && real.getBoundingClientRect().top > innerHeight) {
+				real.classList.add('arm');
+				const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { real.classList.add('on'); io.disconnect(); } }), { threshold: 0.3 });
+				io.observe(real);
 			}
 		</script>
 	</body>

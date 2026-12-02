@@ -96,6 +96,26 @@ const schemas = [business, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonL
 <script is:inline>
 	try { if (localStorage.getItem('bigtext') === '1') document.documentElement.classList.add('bigtext'); } catch (e) {}
 	try { var th = localStorage.getItem('theme'); if (th === 'dark' || th === 'light') document.documentElement.setAttribute('data-theme', th); } catch (e) {}
+	// 접수 시간 분위기: 한국 시간 08:00~19:50 낮(day), 19:50~21:50 저녁(evening), 21:50~08:00 밤(night).
+	// 밤은 신규가입 셀프개통 접수(08:00~21:50, HoursBadge와 같은 기준)가 끝난 시간이라 셀프개통 버튼 대신 준비물 버튼이 보입니다.
+	// 확인용으로 주소 끝에 ?phase=day, evening, night를 붙이면 그 분위기로 보입니다.
+	(function () {
+		var root = document.documentElement;
+		var forced = '';
+		try { forced = new URLSearchParams(location.search).get('phase') || ''; } catch (e) {}
+		function phase() {
+			if (forced === 'day' || forced === 'evening' || forced === 'night') return forced;
+			try {
+				var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+				var h = 0, m = 0;
+				for (var i = 0; i < p.length; i++) { if (p[i].type === 'hour') h = Number(p[i].value) % 24; if (p[i].type === 'minute') m = Number(p[i].value); }
+				var t = h * 60 + m;
+				return t < 480 || t > 1310 ? 'night' : t > 1190 ? 'evening' : 'day';
+			} catch (e) { return 'day'; }
+		}
+		root.setAttribute('data-phase', phase());
+		setInterval(function () { var ph = phase(); if (root.getAttribute('data-phase') !== ph) root.setAttribute('data-phase', ph); }, 60000);
+	})();
 </script>
 <script is:inline define:vars={{ GA_ID }}>
 	if (location.hostname === 'connectmobile.kr' || location.hostname === 'www.connectmobile.kr') {

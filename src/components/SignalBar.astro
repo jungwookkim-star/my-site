@@ -1,0 +1,75 @@
+---
+// ⑤ 안테나 신호 막대 (2026-12-02 홈 꾸미기)
+// 긴 페이지를 내려 읽을수록 오른쪽 위 막대가 한 칸씩 차고, 끝까지 오면 "개통 준비 끝"(홈) 또는 "다 읽었어요"(다른 페이지)로 바뀝니다.
+// 꾸밈이라 화면 읽기 프로그램에는 읽히지 않고(aria-hidden), 누를 수도 없습니다(pointer-events: none).
+---
+
+<div class="sig" id="sig" aria-hidden="true" hidden>
+	<span class="sig-bars"><i></i><i></i><i></i><i></i></span>
+	<span class="sig-t" id="sig-t"></span>
+</div>
+
+<style>
+	.sig { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); z-index: 44; display: flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.65rem; border-radius: 999px; background: var(--surface); box-shadow: 0 4px 16px rgba(15, 18, 25, 0.16), inset 0 0 0 1px var(--line); pointer-events: none; font-size: 0.78rem; font-weight: 800; line-height: 1; color: var(--accent); transition: background 0.3s, color 0.3s, opacity 0.25s, transform 0.25s; }
+	.sig[hidden] { display: none; }
+	/* 내리는 동안만 보이고, 멈추면 잠시 뒤 사라집니다(글자를 오래 가리지 않게). */
+	.sig { opacity: 0; transform: translateY(-4px); }
+	.sig.show { opacity: 1; transform: none; }
+	/* PC는 위쪽 메뉴(헤더)가 따라 내려오므로 그 아래에 둡니다. */
+	@media (min-width: 721px) { .sig { top: calc(82px + env(safe-area-inset-top, 0px)); right: calc(18px + env(safe-area-inset-right, 0px)); } }
+	.sig-bars { display: flex; align-items: flex-end; gap: 2.5px; height: 14px; }
+	.sig-bars i { display: block; width: 4px; border-radius: 1.5px; background: var(--line); transition: background 0.25s; }
+	.sig-bars i:nth-child(1) { height: 5px; }
+	.sig-bars i:nth-child(2) { height: 8px; }
+	.sig-bars i:nth-child(3) { height: 11px; }
+	.sig-bars i:nth-child(4) { height: 14px; }
+	.sig[data-lit='1'] i:nth-child(-n + 1),
+	.sig[data-lit='2'] i:nth-child(-n + 2),
+	.sig[data-lit='3'] i:nth-child(-n + 3),
+	.sig[data-lit='4'] i { background: var(--accent); }
+	.sig-t:empty { display: none; }
+	.sig.done { background: var(--accent); color: #fff; box-shadow: 0 6px 18px rgba(35, 55, 255, 0.3); }
+	.sig.done i { background: #fff; }
+	@media (prefers-reduced-motion: reduce) { .sig, .sig-bars i { transition: none; } }
+</style>
+
+<script>
+	const sig = document.getElementById('sig');
+	const txt = document.getElementById('sig-t');
+	if (sig && txt) {
+		const isHome = location.pathname === '/';
+		const doneText = isHome ? '개통 준비 끝 ✓' : '다 읽었어요 ✓';
+		const contact = isHome ? document.getElementById('contact') : null;
+		let ticking = false;
+		let idle = 0;
+		const sync = () => {
+			ticking = false;
+			const max = document.documentElement.scrollHeight - innerHeight;
+			// 짧은 페이지와 맨 위쪽에서는 보이지 않습니다.
+			if (max < 1400 || scrollY < 600) {
+				sig.hidden = true;
+				return;
+			}
+			const p = Math.min(1, Math.max(0, scrollY / max));
+			let done = p > 0.985;
+			// 홈은 마지막 상담 칸이 화면에 올라오면 준비 끝으로 봅니다.
+			if (contact && contact.getBoundingClientRect().top < innerHeight * 0.6) done = true;
+			const lit = done ? 4 : Math.min(3, 1 + Math.floor(p * 3));
+			sig.hidden = false;
+			sig.dataset.lit = String(lit);
+			sig.classList.toggle('done', done);
+			const t = done ? doneText : '';
+			if (txt.textContent !== t) txt.textContent = t;
+			sig.classList.add('show');
+			clearTimeout(idle);
+			idle = window.setTimeout(() => sig.classList.remove('show'), done ? 2600 : 1400);
+		};
+		addEventListener('scroll', () => {
+			if (!ticking) {
+				ticking = true;
+				requestAnimationFrame(sync);
+			}
+		}, { passive: true });
+		addEventListener('resize', sync);
+	}
+</script>

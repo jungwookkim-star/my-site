@@ -1,0 +1,79 @@
+---
+// ② 휴대폰 언어로 인사하는 줄 (2026-12-02 홈 꾸미기)
+// 휴대폰(브라우저) 첫 언어가 베트남어, 중국어, 일본어이거나, 영어인데 한국어가 목록에 없으면
+// 그 나라 말 안내 페이지(/vi/, /zh/, /ja/, /en/)를 맨 위 한 줄로 알려 줍니다.
+// 문구는 각 언어 페이지의 첫 줄과 제목 그대로입니다(foreignLang.ts, /en/). 닫으면 이 브라우저에서는 다시 나오지 않습니다.
+// 확인용으로 주소 끝에 ?lang=vi, zh, ja, en을 붙이면 그 언어 줄이 보입니다. 검색 로봇에게는 보이지 않습니다.
+import { zh, vi, ja } from '../data/foreignLang';
+const L = {
+	vi: { href: '/vi/', lang: vi.htmlLang, h: vi.h1, tag: vi.tag, go: vi.label },
+	zh: { href: '/zh/', lang: zh.htmlLang, h: zh.h1, tag: zh.tag, go: zh.label },
+	ja: { href: '/ja/', lang: ja.htmlLang, h: ja.h1, tag: ja.tag, go: ja.label },
+	en: { href: '/en/', lang: 'en', h: 'Prepaid phone plans in Korea, no contract', tag: 'For foreign residents in Korea', go: 'English' },
+};
+---
+
+<div class="lstrip" id="lstrip" hidden>
+	<a class="ls-go" id="ls-go" href="/en/">
+		<span class="ls-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
+		<span class="ls-tx"><b id="ls-h"></b><small id="ls-tag"></small></span>
+		<span class="ls-btn" id="ls-btn">English ›</span>
+	</a>
+	<button type="button" class="ls-x" id="ls-x" aria-label="Close">×</button>
+</div>
+
+<style>
+	.lstrip { display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem max(0.6rem, env(safe-area-inset-right, 0px)) 0.5rem max(0.9rem, env(safe-area-inset-left, 0px)); background: linear-gradient(90deg, var(--surface-2), var(--surface-3)); border-bottom: 1px solid var(--line); font-size: 0.86rem; line-height: 1.35; }
+	.lstrip[hidden] { display: none; }
+	.ls-go { flex: 1; min-width: 0; max-width: 960px; margin: 0 auto; display: flex; align-items: center; gap: 0.7rem; color: rgb(var(--black)); text-decoration: none; }
+	.ls-ic { flex: 0 0 auto; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 1px var(--line); }
+	.ls-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+	.ls-tx b { font-weight: 800; }
+	.ls-tx small { font-size: 0.78rem; color: rgb(var(--gray)); }
+	.ls-btn { flex: 0 0 auto; padding: 0.4rem 0.9rem; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 800; font-size: 0.82rem; white-space: nowrap; }
+	.ls-go:hover .ls-btn { filter: brightness(1.08); }
+	.ls-x { flex: 0 0 auto; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: rgb(var(--gray)); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+	.ls-x:hover { background: var(--surface); color: var(--accent); }
+</style>
+
+<script is:inline define:vars={{ L }}>
+	(function () {
+		var box = document.getElementById('lstrip');
+		if (!box) return;
+		var KEY = 'lang_strip_closed';
+		var code = '';
+		var how = 'auto';
+		try {
+			var q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+			if (Object.prototype.hasOwnProperty.call(L, q)) { code = q; how = 'param'; }
+		} catch (e) { /* 주소를 못 읽어도 아래 자동 판단으로 */ }
+		if (!code) {
+			if (/bot|crawl|spider|slurp|yeti|daumoa|headless|lighthouse/i.test(navigator.userAgent || '')) return;
+			try { if (localStorage.getItem(KEY) === '1') return; } catch (e) { /* 저장소를 못 써도 보여 줍니다 */ }
+			var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+			var langs = [];
+			for (var i = 0; i < list.length; i++) langs.push(String(list[i] || '').toLowerCase());
+			var first = (langs[0] || '').slice(0, 2);
+			var hasKo = langs.some(function (x) { return x.indexOf('ko') === 0; });
+			if (first === 'vi' || first === 'zh' || first === 'ja') code = first;
+			else if (first === 'en' && !hasKo) code = 'en';
+		}
+		if (!code) return;
+		var t = L[code];
+		box.setAttribute('lang', t.lang);
+		document.getElementById('ls-h').textContent = t.h;
+		document.getElementById('ls-tag').textContent = t.tag;
+		document.getElementById('ls-btn').textContent = t.go + ' ›';
+		var go = document.getElementById('ls-go');
+		go.setAttribute('href', t.href);
+		box.hidden = false;
+		var ev = function (name) { if (window.gtag) window.gtag('event', name, { page_path: location.pathname, lang: code, how: how }); };
+		ev('lang_strip_show');
+		go.addEventListener('click', function () { ev('lang_strip_click'); });
+		document.getElementById('ls-x').addEventListener('click', function () {
+			box.hidden = true;
+			ev('lang_strip_close');
+			try { localStorage.setItem(KEY, '1'); } catch (e) { /* 이번 방문에는 닫힘 */ }
+		});
+	})();
+</script>

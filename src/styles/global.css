@@ -351,3 +351,15 @@ html[data-theme='dark'] {
 }
 /* 어두운 배경에서 이미지가 너무 번쩍이지 않게 살짝만 낮춥니다. 마스코트와 로고는 그대로 둡니다. */
 html[data-theme='dark'] img:not([src*='/brand/']):not([src*='/guide/']) { filter: brightness(0.92); }
+
+/* 접수 시간 분위기 (BaseHead가 html[data-phase]에 day, evening, night를 붙입니다. 2026-12-02)
+   밤(21:50~08:00, 신규가입 셀프개통 접수가 끝난 시간)에는 셀프개통 버튼(data-self-cta) 대신 준비물 버튼(data-night-cta)이 보입니다.
+   스크립트가 안 돌면 data-phase가 없어서 셀프개통 버튼이 그대로 보입니다. */
+:root { --night-btn: #0e2150; }
+html[data-theme='dark'] { --night-btn: #34489e; }
+@media (prefers-color-scheme: dark) { html:not([data-theme='light']) { --night-btn: #34489e; } }
+html[data-phase='night'] [data-self-cta] { display: none !important; }
+html:not([data-phase='night']) [data-night-cta] { display: none !important; }
+/* 작은 초승달 (버튼 글자 앞) */
+.mn { display: inline-block; width: 0.9em; height: 0.9em; margin: 0 0.45em 0 -0.15em; border-radius: 50%; box-shadow: 0.22em 0.02em 0 0 #ffd84a; transform: rotate(-20deg); vertical-align: -0.08em; flex: 0 0 auto; }
+details[id] { scroll-margin-top: 1rem; }
