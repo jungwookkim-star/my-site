@@ -363,3 +363,5 @@ html:not([data-phase='night']) [data-night-cta] { display: none !important; }
 /* 작은 초승달 (버튼 글자 앞) */
 .mn { display: inline-block; width: 0.9em; height: 0.9em; margin: 0 0.45em 0 -0.15em; border-radius: 50%; box-shadow: 0.22em 0.02em 0 0 #ffd84a; transform: rotate(-20deg); vertical-align: -0.08em; flex: 0 0 auto; }
 details[id] { scroll-margin-top: 1rem; }
+/* PC는 위쪽 메뉴가 따라 내려오니(약 70px) 그만큼 띄웁니다. */
+@media (min-width: 721px) { details[id] { scroll-margin-top: 5.5rem; } }
