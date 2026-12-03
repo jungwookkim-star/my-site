@@ -1,0 +1,473 @@
+---
+// 개통 전 1분 O, X 퀴즈 (2026-12-03, 사장님 "미니게임 넣어서 점수 따면 혜택" 이야기에서 시작)
+// 개통 전에 모르면 막히는 것 다섯 가지를 O, X로 풀어요. 맞힐 때마다 안테나가 한 칸씩 차고 토끼가 뛰어요.
+// 틀린 문제는 다시 풀 수 있어서, 끝까지 하면 다 맞히게 됩니다(점수로 사람을 거르는 게 아니라 알고 시작하게 하는 게 목적).
+// 이름이나 전화번호는 받지 않고, 점수는 이 폰 안에서만 계산합니다. GA에는 문제 이름과 맞았는지만 남습니다.
+// 혜택은 src/data/quiz.ts 의 QUIZ_BENEFIT을 채우면 다 맞힌 분에게만 보입니다(앤텔레콤 확인 전이라 지금은 비어 있음).
+// 자바스크립트가 없으면 아래 "정답과 설명 모아 보기"에서 같은 내용을 볼 수 있습니다.
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ShareButton from '../components/ShareButton.astro';
+import { QUIZ, QUIZ_CHECKED, QUIZ_BENEFIT } from '../data/quiz';
+import { KAKAO_URL, SELF_ACTIVATION_URL } from '../consts';
+
+const total = QUIZ.length;
+const [cy, cm, cd] = QUIZ_CHECKED.split('-').map(Number);
+const OX = { o: 'O', x: 'X' } as const;
+// 안테나 막대 높이: 첫 칸 30%에서 마지막 칸 100%까지
+const BARS = QUIZ.map((_, i) => Math.round(30 + (70 * i) / Math.max(1, total - 1)));
+// 다 맞혔을 때 흩날리는 색종이 (자리와 방향은 고정값이라 매번 같게 보입니다)
+const COLORS = ['var(--accent)', '#ffd400', 'var(--green)', '#5ac8fa', '#ff9f43'];
+const BURST = Array.from({ length: 16 }, (_, i) => `--x:${6 + ((i * 37) % 88)}%;--dx:${((i * 53) % 120) - 60}px;--r:${((i * 97) % 540) - 270}deg;--d:${(((i * 7) % 6) * 0.09).toFixed(2)}s;--c:${COLORS[i % COLORS.length]}`);
+const gift = QUIZ_BENEFIT;
+const giftUntil = gift ? gift.until.split('-').map(Number) : [];
+const data = JSON.stringify(QUIZ.map(({ id, q, answer, why, more }) => ({ id, q, answer, why, more })));
+---
+
+<!doctype html>
+<html lang="ko">
+	<head>
+		<BaseHead title="개통 전 1분 O, X 퀴즈 | 커넥트모바일" description="번호이동 마감 시간, 셀프개통 신분증, 유심 번호, 개통한 날 충전까지. 개통 전에 모르면 막히는 다섯 가지를 O, X 퀴즈로 확인해 보세요." />
+	</head>
+	<body>
+		<Header />
+		<main class="qz" id="main">
+			<section class="qz-intro">
+				<p class="kicker">1분 개통 퀴즈</p>
+				<h1>개통 전에 {total}문제만 풀어 보세요</h1>
+				<p class="lead">모르고 시작하면 막히는 것만 골랐어요. 맞힐 때마다 안테나가 한 칸씩 차요.</p>
+			</section>
+
+			<section class="stage" id="stage" aria-label="O, X 퀴즈">
+				<div class="st-top">
+					<div class="bun" id="bunw">
+						<img src="/brand/mascot.webp" alt="" width="209" height="360" />
+						<span class="shadow" aria-hidden="true"></span>
+					</div>
+					<div class="st-side">
+						<p class="bub" id="bub" aria-hidden="true">개통 전에 꼭 알아야 할 {total}문제예요</p>
+					</div>
+					<div class="ant" aria-hidden="true">
+						<span class="ant-bars">{BARS.map((h) => <i style={`height:${h}%`}></i>)}</span>
+						<span class="ant-t"><b id="ant-n">0</b> / {total}칸</span>
+					</div>
+					<div class="burst" aria-hidden="true">{BURST.map((s) => <i style={s}></i>)}</div>
+				</div>
+				<p class="sr" id="sr" aria-live="polite"></p>
+
+				<div class="qbox" id="qbox" hidden>
+					<p class="q-n" id="q-n"></p>
+					<p class="q-t" id="q-t" tabindex="-1"></p>
+					<div class="ox" role="group" aria-label="답 고르기">
+						<button type="button" class="ob" data-pick="o" aria-pressed="false"><span class="g g-o" aria-hidden="true"></span><span class="l">맞아요 (O)</span></button>
+						<button type="button" class="ob" data-pick="x" aria-pressed="false"><span class="g g-x" aria-hidden="true"></span><span class="l">아니에요 (X)</span></button>
+					</div>
+					<div class="res" id="res" hidden>
+						<p class="verdict" id="verdict"></p>
+						<p class="why" id="why"></p>
+						<a class="more" id="more" href="/faq/"></a>
+					</div>
+					<button type="button" class="next" id="next" hidden>다음 문제</button>
+				</div>
+
+				<div class="end" id="end" hidden tabindex="-1">
+					<p class="end-k" id="end-k"></p>
+					<h2 id="end-h"></h2>
+					<p class="end-p" id="end-p"></p>
+					<button type="button" class="retry" id="retry" hidden>틀린 문제만 다시 풀기</button>
+					{gift && (
+						<div class="gift" id="gift" hidden>
+							<p class="gift-k">다 맞힌 분께 드리는 혜택</p>
+							<p class="gift-t">{gift.title}</p>
+							<p class="gift-how">{gift.how}</p>
+							<div class="gift-code"><span>코드</span><b id="gift-code">{gift.code}</b><button type="button" id="gift-copy">복사</button></div>
+							<ul class="gift-terms">
+								{gift.terms.map((t) => <li>{t}</li>)}
+								<li>{giftUntil[0]}년 {giftUntil[1]}월 {giftUntil[2]}일까지</li>
+							</ul>
+						</div>
+					)}
+					<div class="go">
+						<a class="btn self" data-self-cta href={SELF_ACTIVATION_URL} target="_blank" rel="noopener">셀프개통 바로가기</a>
+						<a class="btn night" data-night-cta href="/#prep"><span class="mn" aria-hidden="true"></span>셀프개통은 아침 8시부터</a>
+						<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener">카카오톡 문의</a>
+					</div>
+					<div class="end-sub">
+						<ShareButton title="개통 전 1분 O, X 퀴즈" label="친구에게 퀴즈 보내기" />
+						<button type="button" class="again" id="again">처음부터 다시</button>
+					</div>
+				</div>
+				<noscript><p class="nos">퀴즈는 자바스크립트가 켜져 있어야 풀 수 있어요. 아래 "정답과 설명 모아 보기"에서 같은 내용을 볼 수 있어요.</p></noscript>
+			</section>
+
+			<details class="all" id="all">
+				<summary>정답과 설명 모아 보기</summary>
+				<ol>
+					{QUIZ.map((it) => (
+						<li>
+							<p class="a-q">{it.q}</p>
+							<p class="a-a"><span class:list={['pill', it.answer]}>{OX[it.answer]}</span>{it.why} <a href={it.more.href}>{it.more.t} ›</a></p>
+						</li>
+					))}
+				</ol>
+			</details>
+			<p class="checked">문제와 설명은 {cy}년 {cm}월 {cd}일에 커넥트모바일 자주 묻는 질문과 개통 안내 글을 기준으로 만들었어요. 접수 시간과 조건은 앤텔레콤 사정에 따라 바뀔 수 있어요.</p>
+			<p class="note">이 퀴즈는 이름이나 전화번호를 받지 않아요. 점수는 이 폰 안에서만 계산해요.</p>
+		</main>
+		<Footer />
+		<script type="application/json" id="qz-data" set:html={data} />
+
+		<style>
+			main.qz { max-width: 640px; margin: 0 auto; padding: 1.3rem 1rem 4.5rem; width: auto; }
+			.qz [hidden] { display: none !important; }
+			.qz-intro { text-align: center; margin-bottom: 1.1rem; }
+			.kicker { display: inline-block; margin: 0 0 0.45rem; font-size: 0.78rem; font-weight: 800; color: var(--accent); background: var(--surface-2); padding: 0.22rem 0.8rem; border-radius: 999px; }
+			.qz-intro h1 { font-size: clamp(1.5rem, 5.4vw, 2rem); line-height: 1.28; margin: 0 0 0.45rem; text-wrap: balance; }
+			.lead { margin: 0 auto; max-width: 30rem; color: rgb(var(--gray)); font-size: 0.98rem; line-height: 1.6; text-wrap: balance; }
+
+			/* 무대: 토끼, 말풍선, 안테나 */
+			.stage { position: relative; border-radius: 22px; background: var(--surface); box-shadow: var(--box-shadow); padding: 0.85rem 0.85rem 1.15rem; scroll-margin-top: 0.6rem; }
+			/* 위쪽 여백은 토끼가 뛸 때(30px) 귀가 잘리지 않을 만큼, 오른쪽 위에는 휴대폰 신호 표시처럼 안테나 */
+			.st-top { position: relative; overflow: hidden; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0.85rem; align-items: center; padding: 2.4rem 0.95rem 0.6rem; border-radius: 16px; background: linear-gradient(180deg, var(--band), var(--surface-3)); }
+			.bun { position: relative; width: 84px; height: 150px; }
+			.bun img { position: absolute; left: 0; bottom: 5px; z-index: 1; width: 84px; height: auto; transform-origin: 50% 100%; animation: qz-idle 4.2s ease-in-out infinite; }
+			.bun .shadow { position: absolute; left: 13px; right: 13px; bottom: 0; height: 9px; border-radius: 50%; background: rgba(10, 20, 70, 0.17); }
+			.bun.hop img { animation: qz-hop 0.75s ease-in-out; }
+			.bun.hop .shadow { animation: qz-shadow 0.75s ease-in-out; }
+			.bun.tilt img { animation: qz-tilt 0.7s ease-in-out; }
+			.bun.party img { animation: qz-hop 0.75s ease-in-out 3; }
+			.bun.party .shadow { animation: qz-shadow 0.75s ease-in-out 3; }
+			.st-side { min-width: 0; padding-bottom: 1.2rem; }
+			.bub { position: relative; z-index: 1; margin: 0; padding: 0.62rem 0.85rem; border-radius: 14px; background: var(--surface); color: rgb(var(--gray-dark)); font-size: 0.93rem; font-weight: 800; line-height: 1.42; box-shadow: 0 4px 14px rgba(20, 40, 120, 0.12), inset 0 0 0 1px var(--line); text-wrap: balance; }
+			.bub::before { content: ''; position: absolute; left: -6px; top: 50%; margin-top: -6px; width: 12px; height: 12px; background: var(--surface); transform: rotate(45deg); box-shadow: -1px 1px 0 0 var(--line); }
+			.bub.pop { animation: qz-pop 0.35s ease-out; }
+			.ant { position: absolute; z-index: 2; top: 0.7rem; right: 0.95rem; display: flex; align-items: flex-end; gap: 0.5rem; }
+			.ant-bars { display: flex; align-items: flex-end; gap: 3px; height: 24px; }
+			.ant-bars i { display: block; width: 7px; border-radius: 2px; background: var(--line); transition: background 0.3s, box-shadow 0.3s; }
+			.ant-bars i.on { background: var(--accent); }
+			.ant-bars i.pop { animation: qz-bar 0.5s ease-out; }
+			.ant-t { font-size: 0.8rem; font-weight: 800; color: rgb(var(--gray)); line-height: 1; }
+			.ant-t b { color: var(--accent); font-size: 1.05rem; }
+			.qz.done .ant-bars i { box-shadow: 0 0 10px rgba(35, 55, 255, 0.45); }
+			.burst { position: absolute; inset: 0; pointer-events: none; }
+			.burst i { position: absolute; left: var(--x); top: 38%; width: 8px; height: 12px; border-radius: 2px; background: var(--c); opacity: 0; }
+			.qz.done .burst i { animation: qz-fall 1.7s ease-out var(--d) both; }
+			.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+			/* 문제와 O, X 버튼 */
+			.qbox { margin-top: 1rem; }
+			.q-n { margin: 0 0 0.35rem; text-align: center; font-size: 0.82rem; font-weight: 800; color: var(--accent); }
+			.q-t { margin: 0 auto 1rem; max-width: 26rem; min-height: 2.9em; text-align: center; font-size: clamp(1.18rem, 4.7vw, 1.42rem); font-weight: 800; line-height: 1.45; text-wrap: balance; outline: none; }
+			.ox { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+			.ob { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.55rem; padding: 1.05rem 0.5rem 0.85rem; border: 2px solid var(--line); border-radius: 18px; background: var(--surface); color: rgb(var(--gray-dark)); font: inherit; font-size: 0.98rem; font-weight: 800; cursor: pointer; transition: transform 0.12s, border-color 0.15s, background 0.15s, opacity 0.2s; }
+			.ob:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-2px); }
+			.ob:active:not(:disabled) { transform: scale(0.97); }
+			.ob:disabled { cursor: default; }
+			.g { position: relative; display: block; width: 52px; height: 52px; }
+			.g-o { box-sizing: border-box; border: 9px solid var(--accent); border-radius: 50%; }
+			.g-x::before, .g-x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 62px; height: 10px; margin: -5px 0 0 -31px; border-radius: 5px; background: var(--warn); transform: rotate(45deg); }
+			.g-x::after { transform: rotate(-45deg); }
+			.ob.right { border-color: var(--green); background: var(--tint-green); }
+			.ob.wrong { border-color: var(--warn); background: var(--tint-warn); animation: qz-shake 0.4s; }
+			.ob.dim { opacity: 0.4; }
+			.ob.right::after, .ob.wrong::after { position: absolute; top: 0.45rem; right: 0.5rem; padding: 0.08rem 0.5rem; border-radius: 999px; font-size: 0.72rem; color: var(--surface); }
+			.ob.right::after { content: '정답'; background: var(--green); }
+			.ob.wrong::after { content: '내 답'; background: var(--warn); }
+			.res { margin-top: 0.9rem; padding: 0.85rem 1rem; border-radius: 14px; background: var(--surface-3); box-shadow: inset 4px 0 0 var(--res-c, var(--accent)); animation: qz-in 0.3s ease-out; }
+			.res.ok { --res-c: var(--green); }
+			.res.no { --res-c: var(--warn); }
+			.verdict { margin: 0 0 0.3rem; font-size: 1.02rem; font-weight: 800; color: var(--res-c); }
+			.why { margin: 0 0 0.45rem; font-size: 0.98rem; line-height: 1.65; }
+			.more { font-size: 0.9rem; font-weight: 700; color: var(--accent); }
+			.next, .retry { display: block; width: 100%; margin-top: 0.9rem; padding: 0.9rem 1rem; border: 0; border-radius: 999px; background: linear-gradient(135deg, #2337ff 0%, #5a4bff 100%); color: #fff; font: inherit; font-size: 1.05rem; font-weight: 800; cursor: pointer; box-shadow: 0 6px 16px rgba(35, 55, 255, 0.28); scroll-margin-bottom: 5.5rem; }
+			.next:active, .retry:active { transform: scale(0.98); }
+
+			/* 결과 */
+			.end { margin-top: 1rem; text-align: center; outline: none; }
+			.end-k { display: inline-block; margin: 0 0 0.5rem; padding: 0.25rem 0.85rem; border-radius: 999px; background: var(--surface-2); color: var(--accent); font-size: 0.85rem; font-weight: 800; }
+			.qz.done .end-k { background: var(--accent); color: #fff; }
+			.end h2 { margin: 0 0 0.4rem; font-size: clamp(1.5rem, 5.6vw, 1.95rem); line-height: 1.3; }
+			.end-p { margin: 0 auto; max-width: 28rem; color: rgb(var(--gray)); line-height: 1.6; text-wrap: balance; }
+			.retry { max-width: 360px; margin: 1rem auto 0; }
+			/* 바로 시작하는 버튼은 다 맞혔을 때만 (틀린 게 있으면 "다시 풀기"가 먼저) */
+			.go { display: grid; gap: 0.55rem; max-width: 360px; margin: 1.1rem auto 0; }
+			.qz:not(.done) .go { display: none; }
+			.go .btn { display: flex; align-items: center; justify-content: center; padding: 0.85rem 1.2rem; border-radius: 999px; font-weight: 800; text-decoration: none; }
+			.go .btn.self { background: #d92d20; color: #fff; }
+			.go .btn.night { background: var(--night-btn); color: #fff; }
+			.go .btn.alt { background: #fee500; color: #191919; }
+			.end-sub { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1rem; }
+			.again { padding: 0.5rem 1.1rem; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--accent); font: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+			.gift { margin: 1.1rem auto 0; max-width: 400px; padding: 1rem 1.1rem; border-radius: 16px; text-align: left; background: var(--tint-amber); box-shadow: inset 0 0 0 1.5px var(--line-amber); }
+			.gift-k { margin: 0 0 0.2rem; font-size: 0.8rem; font-weight: 800; color: var(--amber); }
+			.gift-t { margin: 0 0 0.3rem; font-size: 1.1rem; font-weight: 800; }
+			.gift-how { margin: 0 0 0.6rem; font-size: 0.92rem; line-height: 1.55; }
+			.gift-code { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.7rem; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-amber); }
+			.gift-code span { font-size: 0.8rem; font-weight: 700; color: rgb(var(--gray)); }
+			.gift-code b { flex: 1; font-size: 1.15rem; letter-spacing: 0.08em; }
+			.gift-code button { padding: 0.4rem 0.9rem; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-size: 0.85rem; font-weight: 800; cursor: pointer; }
+			.gift-terms { margin: 0.6rem 0 0; padding-left: 1.1rem; font-size: 0.82rem; line-height: 1.55; color: rgb(var(--gray)); }
+			.nos { margin: 1rem 0 0; text-align: center; font-size: 0.92rem; }
+
+			/* 모아 보기 */
+			.all { margin-top: 1.3rem; border-radius: 16px; background: var(--surface); box-shadow: 0 1px 2px rgba(var(--gray), 10%), 0 6px 18px rgba(var(--gray), 12%); }
+			.all summary { padding: 0.95rem 1.1rem; font-weight: 800; cursor: pointer; }
+			.all ol { margin: 0; padding: 0 1.1rem 1rem 2.4rem; display: grid; gap: 0.85rem; }
+			.all li::marker { font-weight: 800; color: var(--accent); }
+			.a-q { margin: 0 0 0.25rem; font-weight: 800; }
+			.a-a { margin: 0; font-size: 0.95rem; line-height: 1.65; }
+			.a-a a { font-weight: 700; color: var(--accent); white-space: nowrap; }
+			.pill { display: inline-block; margin-right: 0.45rem; padding: 0 0.55rem; border-radius: 999px; font-weight: 800; font-size: 0.85rem; color: var(--surface); }
+			.pill.o { background: var(--accent); }
+			.pill.x { background: var(--warn); }
+			.checked { margin: 1rem 0 0; font-size: 0.82rem; color: var(--green); font-weight: 700; line-height: 1.55; text-align: center; }
+			.note { margin: 0.4rem 0 0; font-size: 0.8rem; color: rgb(var(--gray)); text-align: center; line-height: 1.6; }
+
+			@media (min-width: 721px) {
+				main.qz { padding-top: 1.8rem; }
+				.stage { padding: 1.1rem 1.1rem 1.4rem; scroll-margin-top: 5.6rem; }
+				.st-top { grid-template-columns: 108px minmax(0, 1fr); gap: 1.1rem; padding: 2.3rem 1.4rem 0.7rem; }
+				.bun { width: 108px; height: 192px; }
+				.bun img { width: 108px; }
+				.bun .shadow { left: 17px; right: 17px; }
+				.bub { font-size: 1.02rem; max-width: 22rem; }
+				.ant { top: 0.9rem; right: 1.3rem; }
+				.ant-bars { height: 30px; gap: 4px; }
+				.ant-bars i { width: 9px; }
+				.ant-t b { font-size: 1.2rem; }
+				.ox { max-width: 460px; margin: 0 auto; }
+				.res, .next { max-width: 460px; margin-left: auto; margin-right: auto; }
+				.next { scroll-margin-bottom: 1rem; }
+			}
+
+			@keyframes qz-idle { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-2deg); } 70% { transform: rotate(2deg); } }
+			@keyframes qz-hop {
+				0%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+				18% { transform: translateY(0) rotate(0deg) scale(1.08, 0.9); animation-timing-function: ease-out; }
+				45% { transform: translateY(-30px) rotate(-4deg) scale(0.95, 1.06); animation-timing-function: ease-in; }
+				70% { transform: translateY(0) rotate(0deg) scale(1.08, 0.92); animation-timing-function: ease-out; }
+				84% { transform: translateY(-6px) rotate(1deg) scale(0.99, 1.02); }
+			}
+			@keyframes qz-shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 45% { transform: scaleX(0.6); opacity: 0.45; } }
+			@keyframes qz-tilt { 0%, 100% { transform: rotate(0deg); } 20% { transform: rotate(-9deg); } 45% { transform: rotate(6deg); } 70% { transform: rotate(-3deg); } }
+			@keyframes qz-pop { from { transform: scale(0.94); opacity: 0.6; } to { transform: scale(1); opacity: 1; } }
+			@keyframes qz-bar { 0% { transform: scaleY(0.4); } 60% { transform: scaleY(1.15); } 100% { transform: scaleY(1); } }
+			@keyframes qz-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+			@keyframes qz-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+			@keyframes qz-fall { 0% { opacity: 0; transform: translate(0, -70px) rotate(0deg); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), 95px) rotate(var(--r)); } }
+			.ant-bars i { transform-origin: 50% 100%; }
+			@media (prefers-reduced-motion: reduce) {
+				.bun img, .bun .shadow, .bub.pop, .ant-bars i.pop, .ob.wrong, .res, .qz.done .burst i { animation: none !important; }
+				.ob, .ant-bars i { transition: none; }
+			}
+		</style>
+
+		<script>
+			type Item = { id: string; q: string; answer: 'o' | 'x'; why: string; more: { t: string; href: string } };
+			const send = (name: string, params: Record<string, string> = {}) =>
+				(window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', name, { page_path: location.pathname, ...params });
+			const root = document.querySelector<HTMLElement>('main.qz');
+			let data: Item[] = [];
+			try { data = JSON.parse(document.getElementById('qz-data')?.textContent ?? '[]'); } catch { data = []; }
+
+			if (root && data.length) {
+				const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+				const stage = el('stage');
+				const qbox = el('qbox');
+				const qn = el('q-n');
+				const qt = el('q-t');
+				const res = el('res');
+				const verdict = el('verdict');
+				const why = el('why');
+				const more = el<HTMLAnchorElement>('more');
+				const next = el<HTMLButtonElement>('next');
+				const end = el('end');
+				const endK = el('end-k');
+				const endH = el('end-h');
+				const endP = el('end-p');
+				const retry = el<HTMLButtonElement>('retry');
+				const again = el<HTMLButtonElement>('again');
+				const bub = el('bub');
+				const bunw = el('bunw');
+				const antN = el('ant-n');
+				const sr = el('sr');
+				const gift = document.getElementById('gift');
+				const bars = [...root.querySelectorAll<HTMLElement>('.ant-bars i')];
+				const btns = [...root.querySelectorAll<HTMLButtonElement>('.ob')];
+				const OX = { o: 'O', x: 'X' } as const;
+				const CHEERS = ['딩동댕! 안테나 한 칸 올라가요', '맞았어요! 신호가 점점 세져요', '정답이에요! 잘 알고 계시네요'];
+				const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+				const all = data.map((_, i) => i);
+				const solved = new Set<number>();
+				let queue = all.slice();
+				let pos = 0;
+				let round = 1;
+				let started = false;
+
+				const say = (t: string) => {
+					bub.textContent = t;
+					bub.classList.remove('pop');
+					void bub.offsetWidth;
+					bub.classList.add('pop');
+				};
+				// 토끼 몸짓: hop(맞힘), tilt(틀림), party(다 맞힘)
+				const act = (c: 'hop' | 'tilt' | 'party') => {
+					bunw.classList.remove('hop', 'tilt', 'party');
+					void bunw.offsetWidth;
+					bunw.classList.add(c);
+				};
+				bunw.addEventListener('animationend', (e) => {
+					if ((e.target as HTMLElement).tagName === 'IMG') bunw.classList.remove('hop', 'tilt', 'party');
+				});
+				const light = (pop: boolean) => {
+					const n = solved.size;
+					antN.textContent = String(n);
+					bars.forEach((b, i) => b.classList.toggle('on', i < n));
+					const b = bars[n - 1];
+					if (pop && b) {
+						b.classList.remove('pop');
+						void b.offsetWidth;
+						b.classList.add('pop');
+					}
+				};
+				// 휴대폰은 아래 고정 버튼 줄, PC는 위쪽 메뉴에 가리지 않게 필요할 때만 화면을 옮깁니다.
+				const narrow = () => window.matchMedia('(max-width: 720px)').matches;
+				const bring = (t: HTMLElement, block: ScrollLogicalPosition) => {
+					const r = t.getBoundingClientRect();
+					const top = narrow() ? 8 : 90;
+					const bottom = window.innerHeight - (narrow() ? 88 : 16);
+					if (r.top < top || r.bottom > bottom) t.scrollIntoView({ block, behavior: reduce ? 'auto' : 'smooth' });
+				};
+
+				const show = (focus: boolean) => {
+					const it = data[queue[pos]];
+					end.hidden = true;
+					qbox.hidden = false;
+					qn.textContent = round === 1 ? `문제 ${pos + 1} / ${data.length}` : `다시 풀기 ${pos + 1} / ${queue.length}`;
+					qt.textContent = it.q;
+					res.hidden = true;
+					next.hidden = true;
+					btns.forEach((b) => {
+						b.disabled = false;
+						b.classList.remove('right', 'wrong', 'dim');
+						b.setAttribute('aria-pressed', 'false');
+					});
+					say(round > 1 ? '틀렸던 문제예요. 이번엔 맞혀 봐요!' : pos === 0 ? '같이 풀어 봐요! O일까요, X일까요?' : 'O일까요, X일까요?');
+					if (focus) {
+						qt.focus({ preventScroll: true });
+						bring(stage, 'start');
+					}
+				};
+
+				const pick = (b: HTMLButtonElement) => {
+					const i = queue[pos];
+					const it = data[i];
+					const ok = b.dataset.pick === it.answer;
+					if (!started) {
+						started = true;
+						send('quiz_start');
+					}
+					btns.forEach((x) => {
+						x.disabled = true;
+						if (x !== b) x.classList.add(x.dataset.pick === it.answer ? 'right' : 'dim');
+					});
+					b.setAttribute('aria-pressed', 'true');
+					b.classList.add(ok ? 'right' : 'wrong');
+					if (ok) {
+						solved.add(i);
+						light(true);
+						act('hop');
+						say(CHEERS[(solved.size - 1) % CHEERS.length]);
+					} else {
+						act('tilt');
+						say('아쉬워요. 아래 설명을 같이 봐요');
+					}
+					verdict.textContent = ok ? `정답이에요. 답은 ${OX[it.answer]}예요.` : `아쉬워요. 답은 ${OX[it.answer]}예요.`;
+					res.classList.toggle('ok', ok);
+					res.classList.toggle('no', !ok);
+					why.textContent = it.why;
+					more.textContent = `${it.more.t} ›`;
+					more.href = it.more.href;
+					more.dataset.q = it.id;
+					res.hidden = false;
+					next.textContent = pos + 1 < queue.length ? '다음 문제' : '결과 보기';
+					next.hidden = false;
+					sr.textContent = `${verdict.textContent} ${it.why}`;
+					next.focus({ preventScroll: true });
+					bring(next, 'end');
+					send('quiz_answer', { q: it.id, correct: ok ? 'yes' : 'no', round: String(round) });
+				};
+
+				const finish = () => {
+					const n = solved.size;
+					const total = data.length;
+					const perfect = n === total;
+					qbox.hidden = true;
+					end.hidden = false;
+					root.classList.toggle('done', perfect);
+					retry.hidden = perfect;
+					if (gift) gift.hidden = !perfect;
+					if (perfect) {
+						endK.textContent = `안테나 ${total}칸 다 찼어요`;
+						endH.textContent = '개통 준비 끝!';
+						endP.textContent = round === 1 ? `모르면 막히는 ${total}가지를 한 번에 다 맞히셨어요. 준비되면 아래에서 바로 시작하세요.` : '틀렸던 문제까지 다 맞히셨어요. 준비되면 아래에서 바로 시작하세요.';
+						act('party');
+						say('개통 준비 끝! 신호 가득이에요');
+					} else {
+						endK.textContent = `안테나 ${n}칸 찼어요`;
+						endH.textContent = `${total}문제 중 ${n}개 맞혔어요`;
+						endP.textContent = `틀린 ${total - n}문제만 다시 풀면 안테나가 다 차요. 설명을 읽었으니 이번엔 어렵지 않아요.`;
+						retry.textContent = `틀린 ${total - n}문제만 다시 풀기`;
+						say('조금만 더! 틀린 것만 다시 해 봐요');
+					}
+					sr.textContent = `${endK.textContent}. ${endH.textContent}`;
+					end.focus({ preventScroll: true });
+					bring(stage, 'start');
+					send('quiz_finish', { score: String(n), round: String(round) });
+				};
+
+				btns.forEach((b) => b.addEventListener('click', () => { if (!b.disabled) pick(b); }));
+				next.addEventListener('click', () => {
+					pos += 1;
+					if (pos < queue.length) show(true);
+					else finish();
+				});
+				retry.addEventListener('click', () => {
+					queue = all.filter((i) => !solved.has(i));
+					pos = 0;
+					round += 1;
+					send('quiz_retry', { left: String(queue.length) });
+					show(true);
+				});
+				again.addEventListener('click', () => {
+					solved.clear();
+					light(false);
+					queue = all.slice();
+					pos = 0;
+					round = 1;
+					root.classList.remove('done');
+					if (gift) gift.hidden = true;
+					send('quiz_again');
+					show(true);
+				});
+				more.addEventListener('click', () => send('quiz_more', { q: more.dataset.q ?? '' }));
+
+				// 혜택 코드 복사 (혜택을 켰을 때만 있음)
+				const copy = document.getElementById('gift-copy');
+				const code = document.getElementById('gift-code')?.textContent?.trim() ?? '';
+				copy?.addEventListener('click', () => {
+					const done = () => {
+						copy.textContent = '복사했어요';
+						setTimeout(() => (copy.textContent = '복사'), 2000);
+					};
+					if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, () => window.prompt('코드를 복사해 주세요', code));
+					else window.prompt('코드를 복사해 주세요', code);
+					send('quiz_gift_copy');
+				});
+
+				show(false);
+			}
+		</script>
+	</body>
+</html>
