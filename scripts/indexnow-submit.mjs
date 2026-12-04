@@ -30,6 +30,11 @@ const dryRun = flag('--dry-run');
 const all = flag('--all');
 const sha = valueOf('--wait');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// GitHub Actions 에서 돌 때는 결과 한 줄을 실행 화면의 Annotations 칸에 남깁니다.
+// 자세한 기록(log)은 GitHub에 로그인해야 보이지만, 이 한 줄은 로그인 없이도 보여서 결과를 바로 확인할 수 있어요.
+const note = (level, text) => {
+	if (process.env.GITHUB_ACTIONS) console.log(`::${level} title=IndexNow::${String(text).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`);
+};
 
 function findKey() {
 	const dir = fileURLToPath(new URL('../public/', import.meta.url));
@@ -76,7 +81,9 @@ async function main() {
 	const state = sha ? await waitFor(sha) : await getState();
 	if (!state) {
 		// 배포가 오래 걸리거나 더 새 커밋이 먼저 올라간 경우예요. 사이트맵과 RSS로도 알려지니 실패로 치지 않습니다.
-		console.log(sha ? `${WAIT_MINUTES}분을 기다렸지만 이 커밋(${sha.slice(0, 7)})이 사이트에 올라오지 않았어요. 이번에는 알리지 않고 끝냅니다.` : '사이트의 page-state.json 을 읽지 못했어요. 이번에는 알리지 않고 끝냅니다.');
+		const msg = sha ? `${WAIT_MINUTES}분을 기다렸지만 이 커밋(${sha.slice(0, 7)})이 사이트에 올라오지 않았어요. 이번에는 알리지 않고 끝냅니다.` : '사이트의 page-state.json 을 읽지 못했어요. 이번에는 알리지 않고 끝냅니다.';
+		console.log(msg);
+		note('warning', msg);
 		return 0;
 	}
 
@@ -84,6 +91,7 @@ async function main() {
 	const urlList = paths.filter((p) => typeof p === 'string' && p.startsWith('/')).map((p) => SITE + p).slice(0, MAX_URLS);
 	if (urlList.length === 0) {
 		console.log('바뀐 쪽이 없어서 알릴 주소가 없어요.');
+		note('notice', '바뀐 쪽이 없어서 알릴 주소가 없어요.');
 		return 0;
 	}
 	console.log(`알릴 주소 ${urlList.length}개 (${all ? '모든 주소' : `커밋 ${String(state.commit).slice(0, 7)} 에서 바뀐 주소`})`);
@@ -99,11 +107,13 @@ async function main() {
 	const live = await fetch(keyLocation, { signal: AbortSignal.timeout(15000) }).then((r) => (r.ok ? r.text() : '')).catch(() => '');
 	if (live.trim() !== key) {
 		console.error(`키 파일이 사이트에 없어요: ${keyLocation}`);
+		note('error', `키 파일이 사이트에 없어서 알리지 못했어요: ${keyLocation}`);
 		return 1;
 	}
 
 	const body = JSON.stringify({ host: HOST, key, keyLocation, urlList });
 	let bad = 0;
+	const results = [];
 	for (const ep of ENDPOINTS) {
 		// 200 = 받음, 202 = 받았고 키를 확인하는 중. 400, 403, 422 는 보낸 내용이나 키가 잘못된 것이라 고쳐야 합니다.
 		// 그 밖(연결 실패, 429, 5xx)은 잠깐 막힌 것일 수 있어서 조금 기다렸다가 다시 보냅니다.
@@ -125,6 +135,7 @@ async function main() {
 			const fix = [400, 403, 422].includes(status);
 			if (ok || fix) {
 				console.log(`${ep.name}: ${status} ${ok ? '(받았어요)' : '(보낸 내용이나 키를 확인해야 해요)'}`);
+				results.push(`${ep.name} ${status} ${ok ? '받음' : '확인 필요'}`);
 				if (fix) bad++;
 				break;
 			}
@@ -134,9 +145,12 @@ async function main() {
 			} else {
 				// 사이트맵과 RSS로도 알려지니 실패로 치지 않습니다. 꼭 다시 알리려면 Actions 화면에서 이 작업을 손으로 실행하면 됩니다.
 				console.log(`${ep.name}: ${status || why}. 이번에는 받지 못했어요. 다시 알리려면 GitHub Actions 화면에서 이 작업을 손으로 실행해 주세요.`);
+				results.push(`${ep.name} ${status || '연결 실패'} 못 받음`);
 			}
 		}
 	}
+	const allOk = results.every((r) => r.endsWith('받음') && !r.endsWith('못 받음'));
+	note(bad ? 'error' : allOk ? 'notice' : 'warning', `주소 ${urlList.length}개를 보냈어요. ${results.join(', ')} (200과 202는 받았다는 뜻)`);
 	return bad ? 1 : 0;
 }
 
