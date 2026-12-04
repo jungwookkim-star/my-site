@@ -1,0 +1,38 @@
+# 푸시해서 사이트가 새로 올라가면, 내용이 바뀐 주소만 네이버와 빙에 알립니다(IndexNow).
+# 바뀐 주소 목록은 사이트의 /page-state.json 에 있고(빌드할 때 scripts/page-state.mjs 가 만듭니다),
+# 이 작업은 새 빌드가 올라올 때까지 기다렸다가 그 목록을 보냅니다. 비밀 값은 쓰지 않아요.
+# 하루 네 번의 자동 재배포(daily-deploy.yml)에서는 실행하지 않습니다. 글이나 쪽을 고쳐서 푸시했을 때만 알립니다.
+name: IndexNow
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # GitHub Actions 화면에서 손으로 실행할 수 있어요
+    inputs:
+      all:
+        description: '바뀐 주소만이 아니라 모든 주소를 다시 알리기'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tell Naver and Bing which pages changed
+        env:
+          ALL: ${{ inputs.all }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "$ALL" = "true" ]; then
+            node scripts/indexnow-submit.mjs --all
+          else
+            node scripts/indexnow-submit.mjs --wait "$SHA"
+          fi

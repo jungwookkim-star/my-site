@@ -149,7 +149,7 @@ const faqSchema = {	'@context': 'https://schema.org',	'@type': 'FAQPage',	mainEn
 									<td>가능 (약 10분)</td>
 									<td>{r.visit ? '사업장 있음, 예약 필수' : '가까운 사업장 안내'}</td>
 									<td>
-										{r.area ? <a href={r.area.href}>{r.area.name} 안내</a> : r.post ? <a href={r.post.link} target="_blank" rel="noopener">블로그 글</a> : '-'}
+										{r.area ? <a href={r.area.href}>{r.area.name} 안내</a> : <span><!--state:skip-->{r.post ? <a href={r.post.link} target="_blank" rel="noopener">블로그 글</a> : '-'}<!--/state:skip--></span>}
 									</td>
 								</tr>
 							))}
@@ -179,6 +179,7 @@ const faqSchema = {	'@context': 'https://schema.org',	'@type': 'FAQPage',	mainEn
 				<p style="text-align:center"><a class="btn ghost" href="/plans/">요금제 전체 보기 →</a></p>
 			</section>
 
+			<!--state:skip-->
 			{localPosts.length > 0 && (
 				<section>
 					<h2 class="sec">{region.name}선불폰 블로그 안내 글</h2>
@@ -195,6 +196,7 @@ const faqSchema = {	'@context': 'https://schema.org',	'@type': 'FAQPage',	mainEn
 					</ul>
 				</section>
 			)}
+			<!--/state:skip-->
 
 			<section>
 				<h2 class="sec">{region.name} 개통 자주 묻는 질문</h2>

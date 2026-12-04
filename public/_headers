@@ -6,3 +6,8 @@
 /sw.js
   Cache-Control: no-cache
   Service-Worker-Allowed: /
+
+# 쪽 상태 파일(바뀐 쪽 목록, scripts/page-state.mjs 가 만듦)은 검색에 나오지 않게 하고 늘 새로 받게 합니다.
+/page-state.json
+  X-Robots-Tag: noindex
+  Cache-Control: no-cache

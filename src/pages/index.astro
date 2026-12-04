@@ -808,7 +808,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 					</details>
 
 					<details class="drawer" id="guides">
-						<summary><span class="dr-ic"><Icon name="receipt" /></span><span class="dr-t"><h2>개통 전에 읽어 볼 글</h2><small>홈페이지 블로그 {allPosts.length}편{naverPosts.length > 0 ? '과 네이버 블로그 새 글' : ''}</small></span></summary>
+						<summary><span class="dr-ic"><Icon name="receipt" /></span><span class="dr-t"><h2>개통 전에 읽어 볼 글</h2><small>홈페이지 블로그 {allPosts.length}편<!--state:skip-->{naverPosts.length > 0 ? '과 네이버 블로그 새 글' : ''}<!--/state:skip--></small></span></summary>
 						<div class="dr-body">
 							<div class="posts">
 								{latestPosts.map((p) => (
@@ -821,6 +821,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 								))}
 							</div>
 							<p style="text-align:center;margin-top:1.4rem"><a class="btn ghost" href="/blog/">블로그 글 {allPosts.length}편 전체 보기<Icon name="arrow" /></a></p>
+							<!--state:skip-->
 							{naverPosts.length > 0 && (
 								<div id="naver" class="naverin">
 								<h3 class="nsub">네이버 블로그 최신 글</h3>
@@ -836,6 +837,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 								</div>
 								</div>
 							)}
+							<!--/state:skip-->
 						</div>
 					</details>
 

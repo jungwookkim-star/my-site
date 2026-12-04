@@ -7,6 +7,7 @@ import { HOURS } from '../consts';
 	<p class="now" id="hours-now">상담은 매일 {HOURS}에 운영해요.</p>
 	<p class="row"><b>신규가입</b> <span data-kind="new">08:00~21:50</span></p>
 	<p class="row"><b>번호이동</b> <span data-kind="port">10:00~19:50 (일요일 제외)</span></p>
+	<p class="more"><a href="/hours/">요일별 개통 시간과 쉬는 날 보기 ›</a></p>
 	<p class="after" id="hours-after" hidden>
 		카톡에 미리 남겨 두시면 운영시간({HOURS})에 먼저 확인해 드려요.
 		<a href="http://pf.kakao.com/_QKvfX" data-ask="hours_badge">궁금한 점 미리 남기기 ›</a>
@@ -19,6 +20,8 @@ import { HOURS } from '../consts';
 	.row { margin: 0; display: flex; gap: 0.6rem; align-items: center; }
 	.after { margin: 0.2rem 0 0; padding-top: 0.45rem; border-top: 1px dashed rgb(var(--gray-light)); font-size: 0.8rem; line-height: 1.5; color: rgb(var(--gray-dark)); max-width: 24em; }
 	.after a { display: inline-block; margin-top: 0.15rem; font-weight: 700; color: var(--accent); text-decoration: none; }
+	.more { margin: 0.1rem 0 0; font-size: 0.8rem; }
+	.more a { font-weight: 700; color: var(--accent); text-decoration: none; }
 	.row b { min-width: 4.6em; }
 	.row span::before { content: ''; display: inline-block; width: 0.55em; height: 0.55em; border-radius: 50%; margin-right: 0.4em; background: #aaa; }
 	.row span.open { color: #12805c; font-weight: 700; }

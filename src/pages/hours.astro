@@ -1,0 +1,418 @@
+---
+// 휴대폰 개통 시간 쪽 (2026-12-04).
+// "휴대폰 개통 시간", "번호이동 시간", "일요일 휴대폰 개통"처럼 시간을 묻는 검색에 한 쪽으로 답합니다.
+// 홈의 "지금 접수돼요?" 표시(HoursBadge)는 홈 안에만 있어서 검색에 잡히지 않아, 같은 계산을 주소가 있는 쪽으로 꺼냈어요.
+// 시간은 앤텔레콤 안내 기준이고 src/lib/activationHours.ts 한 곳에서 계산합니다(홈 표시, 블로그 위젯과 같은 시간).
+// 자바스크립트가 없어도 표와 글로 같은 답을 볼 수 있어요. 지금 상태, 시간표의 "지금" 선, 7일 줄만 스크립트가 채웁니다.
+// 확인용: 주소 끝에 ?at=2026-12-06T19:30 (한국 시각)을 붙이면 그 시각의 화면이 보이고, 위에 가정한 시각이라는 안내가 뜹니다.
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import ShareButton from '../components/ShareButton.astro';
+import { HOURS, KAKAO_URL, PHONE, PHONE_LINK, SELF_ACTIVATION_URL } from '../consts';
+import { RULES, DOW, fmtClock, kstNow, upcomingRestDays } from '../lib/activationHours.ts';
+
+const NEW = `${fmtClock(RULES.new.open)}~${fmtClock(RULES.new.close)}`;
+const PORT = `${fmtClock(RULES.port.open)}~${fmtClock(RULES.port.close)}`;
+// 하루 시간표 막대의 자리(하루 24시간 = 100%)
+const pct = (min: number) => `${((min / 1440) * 100).toFixed(2)}%`;
+const bar = (r: { open: number; close: number }) => `--l:${pct(r.open)};--w:${pct(r.close - r.open)}`;
+// 다가오는 번호이동 쉬는 날. 사이트를 새로 만들 때(하루 네 번)의 한국 날짜 기준이에요.
+const restDays = upcomingRestDays(kstNow());
+
+const title = '휴대폰 개통 시간, 지금 되나요? 신규가입과 번호이동 접수 시간 | 커넥트모바일';
+const description = `앤텔레콤 선불폰과 알뜰폰 셀프개통은 신규가입 ${NEW}, 번호이동 ${PORT}에 접수돼요. 지금 접수 중인지, 토요일과 일요일과 명절에는 어떻게 되는지, 마감이 지났을 때 할 일까지 한 쪽에 모았어요.`;
+
+const faqs = [
+	{ q: '휴대폰 개통은 몇 시까지 되나요?', a: `앤텔레콤 선불폰과 알뜰폰 셀프개통 기준으로 신규가입은 ${NEW}, 번호이동은 ${PORT}에 접수돼요. 다른 통신사나 판매점은 시간이 다를 수 있으니 가입하는 곳의 안내를 확인해 주세요.` },
+	{ q: '일요일에도 휴대폰 개통이 되나요?', a: `신규가입은 일요일에도 ${NEW}에 접수돼요. 번호이동은 일요일에 접수되지 않는 것으로 안내되어 있어서, 월요일 ${fmtClock(RULES.port.open)}부터 할 수 있어요.` },
+	{ q: '토요일 개통 시간은 평일과 같나요?', a: `네. 토요일은 평일과 같아요. 신규가입은 ${NEW}, 번호이동은 ${PORT}에 접수돼요.` },
+	{ q: '설이나 추석 같은 명절에는 어떻게 되나요?', a: '번호이동은 신정(1월 1일)과 설, 추석 당일에 접수되지 않는 것으로 안내되어 있어요. 명절 연휴에는 개통이 일부 제한될 수 있으니, 연휴 앞뒤라면 여유를 두고 접수해 주세요.' },
+	{ q: '번호이동은 왜 저녁에 못 하나요?', a: `번호이동 접수는 ${fmtClock(RULES.port.close)}에 끝나요. 신규가입(${fmtClock(RULES.new.close)})보다 2시간 일찍 닫혀서, 퇴근한 뒤에 시작하면 놓치기 쉬워요. 마감이 지났다면 다음 접수 날 ${fmtClock(RULES.port.open)} 이후에 접수하면 돼요.` },
+	{ q: '마감 시간이 지나면 어떻게 하나요?', a: `시간이 지난 뒤에는 접수가 되지 않아요. 신규가입은 다음 날 ${fmtClock(RULES.new.open)} 이후에, 번호이동은 다음 날 ${fmtClock(RULES.port.open)} 이후에 다시 접수하면 돼요. 다음 날이 일요일이거나 명절 당일이면 번호이동은 그다음 날로 넘어가요.` },
+	{ q: '셀프개통은 얼마나 걸리나요?', a: '유심을 받은 뒤 셀프개통은 약 10분이면 돼요. 신청한 뒤에는 처리에 약 5~10분이 걸리고, 접수번호로 결과를 조회할 수 있는 것으로 안내되어 있어요.' },
+	{ q: '상담은 몇 시까지 하나요?', a: `커넥트모바일 상담은 매일 ${HOURS}에 운영해요. 카카오톡은 언제든 남겨 두시면 운영 시간에 순서대로 답해 드려요.` },
+	{ q: '어느 통신사 기준인가요?', a: '앤텔레콤(KT망, LG망 알뜰폰)의 셀프개통 접수 시간이에요. 커넥트모바일은 앤텔레콤 사전승낙 온라인 판매점이에요.' },
+];
+const faqSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'FAQPage',
+	mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const crumbs = {
+	'@context': 'https://schema.org',
+	'@type': 'BreadcrumbList',
+	itemListElement: [
+		{ '@type': 'ListItem', position: 1, name: '홈', item: 'https://connectmobile.kr/' },
+		{ '@type': 'ListItem', position: 2, name: '휴대폰 개통 시간', item: 'https://connectmobile.kr/hours/' },
+	],
+};
+---
+
+<!doctype html>
+<html lang="ko">
+	<head>
+		<BaseHead title={title} description={description} jsonLd={[faqSchema, crumbs]} />
+		<style>
+			/* 쪽 맨 위 답 한 줄 (파란 밴드 안, 밴드는 밝은 화면과 어두운 화면에서 같은 색이라 색을 고정합니다) */
+			.hv { display: flex; align-items: flex-start; gap: 0.75rem; margin: 1.1rem auto 0; padding: 0.85rem 1.1rem; max-width: 34rem; border-radius: 16px; background: #fff; color: #0b1d4d; text-align: left; box-shadow: 0 10px 24px rgba(0, 10, 50, 0.28); }
+			.hv-dot { flex: 0 0 auto; width: 0.85rem; height: 0.85rem; margin-top: 0.42rem; border-radius: 50%; background: #98a2b3; }
+			.hv[data-tone='yes'] .hv-dot { background: #12b76a; animation: hvdot 1.8s ease-out infinite; }
+			.hv[data-tone='part'] .hv-dot { background: #2337ff; }
+			.hv[data-tone='soon'] .hv-dot { background: #f79009; animation: hvdot-soon 1.8s ease-out infinite; }
+			.hv-t { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+			.hv-t strong { font-size: 1.18rem; line-height: 1.35; letter-spacing: -0.01em; }
+			.hv-t span { font-size: 0.92rem; line-height: 1.5; color: #333a6b; }
+			.hv-t small { font-size: 0.78rem; color: #5b6180; }
+			@keyframes hvdot { 0% { box-shadow: 0 0 0 0 rgba(18, 183, 106, 0.55); } 70%, 100% { box-shadow: 0 0 0 8px rgba(18, 183, 106, 0); } }
+			@keyframes hvdot-soon { 0% { box-shadow: 0 0 0 0 rgba(247, 144, 9, 0.55); } 70%, 100% { box-shadow: 0 0 0 8px rgba(247, 144, 9, 0); } }
+			@media (min-width: 721px) { .hv { margin-left: 0; } }
+			@media (prefers-reduced-motion: reduce) { .hv .hv-dot { animation: none !important; } }
+
+			.sim { margin: 0 0 1rem; padding: 0.7rem 1rem; border-radius: 12px; background: var(--tint-amber); border: 1px solid var(--line-amber); color: var(--amber); font-size: 0.9rem; font-weight: 700; }
+			.sim a { color: inherit; }
+			.answer { margin: 0 auto 1.6rem; max-width: 46rem; font-size: 1.02rem; line-height: 1.75; color: rgb(var(--gray-dark)); }
+
+			section { margin-top: 3rem; }
+			section.first { margin-top: 0; }
+			h2.sec { text-align: center; }
+			.sub { text-align: center; color: rgb(var(--gray)); margin: -0.3rem auto 1.2rem; max-width: 40rem; font-size: 0.95rem; }
+			.note { text-align: center; font-size: 0.85rem; color: rgb(var(--gray)); margin: 0.8rem auto 0; max-width: 44rem; line-height: 1.6; }
+
+			/* 오늘 시간표: 하루 24시간 위에 접수 시간 막대와 "지금" 선 */
+			.tt { background: var(--surface); border-radius: 18px; box-shadow: var(--box-shadow); padding: 1.1rem 1.1rem 0.8rem; }
+			.tt-body { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.8rem; }
+			.tt-names, .tt-lanes { display: grid; grid-template-rows: 2.7rem 2.7rem; grid-auto-rows: auto; row-gap: 0.6rem; padding-top: 1.7rem; align-content: start; }
+			.tt-names p { margin: 0; display: flex; flex-direction: column; justify-content: center; line-height: 1.25; }
+			.tt-names b { font-size: 0.92rem; }
+			.tt-names span { font-size: 0.78rem; color: rgb(var(--gray)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+			.tt-lanes { position: relative; }
+			.tt-lane { position: relative; border-radius: 999px; background: var(--surface-3); box-shadow: inset 0 0 0 1px rgb(var(--gray-light)); overflow: hidden; }
+			.tt-bar { position: absolute; top: 0; bottom: 0; left: var(--l); width: var(--w); border-radius: 999px; background: linear-gradient(135deg, #2337ff 0%, #5a4bff 100%); }
+			.tt-rest { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800; color: rgb(var(--gray)); }
+			.tt-lane.rest .tt-bar { background: repeating-linear-gradient(135deg, rgb(var(--gray-light)) 0 8px, transparent 8px 16px); }
+			.tt-lane.rest .tt-rest { display: flex; }
+			.tt-axis { position: relative; height: 1.3rem; font-size: 0.72rem; color: rgb(var(--gray)); font-variant-numeric: tabular-nums; }
+			.tt-axis span { position: absolute; top: 0.25rem; left: var(--x); transform: translateX(-50%); white-space: nowrap; }
+			.tt-axis span:first-child { transform: none; }
+			.tt-axis span:last-child { transform: translateX(-100%); }
+			.tt-needle { position: absolute; top: 1.35rem; bottom: 1.6rem; left: var(--now, 50%); width: 0; border-left: 2px solid var(--warn); pointer-events: none; }
+			.tt-needle b { position: absolute; bottom: 100%; left: 0; transform: translateX(-50%); padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--warn); color: var(--surface); font-size: 0.72rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+			.tt-needle[data-side='l'] b { transform: translateX(-12%); }
+			.tt-needle[data-side='r'] b { transform: translateX(-88%); }
+
+			/* 가입 유형별 지금 상태 */
+			.kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 1rem; margin-top: 1rem; }
+			.kind { background: var(--surface); border-radius: 16px; box-shadow: var(--box-shadow); padding: 1.1rem 1.25rem; border-top: 4px solid rgb(var(--gray-light)); }
+			.kind[data-state='open'] { border-top-color: var(--green); }
+			.kind[data-state='soon'] { border-top-color: var(--warn); }
+			.k-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+			.k-top h3 { margin: 0; font-size: 1.12rem; }
+			.badge { flex: 0 0 auto; font-size: 0.8rem; font-weight: 800; padding: 0.2rem 0.75rem; border-radius: 999px; background: var(--surface-2); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+			.kind[data-state='open'] .badge { background: var(--tint-green); color: var(--green); box-shadow: inset 0 0 0 1px var(--line-green); }
+			.kind[data-state='soon'] .badge { background: var(--tint-amber); color: var(--warn); box-shadow: inset 0 0 0 1px var(--line-amber); }
+			.k-range { margin: 0.5rem 0 0.2rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: rgb(var(--black)); }
+			.k-line { margin: 0; font-size: 0.93rem; line-height: 1.6; color: rgb(var(--gray-dark)); }
+
+			/* 앞으로 7일 */
+			.week { margin-top: 1rem; background: var(--surface); border-radius: 16px; box-shadow: var(--box-shadow); padding: 1rem 1.1rem; }
+			.week h3 { margin: 0 0 0.7rem; font-size: 1rem; text-align: center; }
+			.wk { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; }
+			.wk li { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.5rem 0.1rem; border-radius: 12px; background: var(--tint-green); box-shadow: inset 0 0 0 1px var(--line-green); font-size: 0.74rem; line-height: 1.3; }
+			.wk li.off { background: var(--surface-3); box-shadow: inset 0 0 0 1px rgb(var(--gray-light)); color: rgb(var(--gray)); }
+			.wk li.today { outline: 2px solid var(--accent); outline-offset: 1px; }
+			.wk .wd { font-weight: 800; font-size: 0.86rem; color: rgb(var(--black)); }
+			.wk li.off .wd { color: rgb(var(--gray)); }
+			.wk .dt { font-variant-numeric: tabular-nums; color: rgb(var(--gray)); }
+			.wk .st { font-weight: 800; color: var(--green); }
+			.wk li.off .st { color: rgb(var(--gray)); }
+
+			.cta { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.4rem; }
+			.btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.7rem 1.4rem; border-radius: 999px; text-decoration: none; font-weight: 700; background: var(--accent); color: #fff; }
+			.btn.alt { background: #fee500; color: #191919; }
+			.btn.self { background: #ff3b30; color: #fff; }
+			/* global.css 의 기본 버튼 그라데이션보다 앞서도록 .cta 를 붙입니다 */
+			.cta .btn.night { background: var(--night-btn); color: #fff; }
+			.btn.ghost { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+
+			.tw { overflow-x: auto; }
+			table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; box-shadow: var(--box-shadow); font-size: 0.95rem; }
+			th, td { padding: 0.75rem 0.85rem; text-align: left; border-bottom: 1px solid rgb(var(--gray-light)); }
+			thead th { background: var(--surface-2); color: var(--accent-dark); white-space: nowrap; }
+			tbody th { font-weight: 700; white-space: nowrap; }
+			td { font-variant-numeric: tabular-nums; }
+			td small { display: block; font-size: 0.8rem; font-weight: 400; color: rgb(var(--gray)); }
+			td.no { color: var(--warn); font-weight: 700; }
+			tr.today th, tr.today td { background: var(--tint-green); }
+			tr.today th::after { content: '오늘'; margin-left: 0.5rem; padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--green); color: var(--surface); font-size: 0.72rem; font-weight: 800; vertical-align: 0.08em; }
+
+			.rest-list { list-style: none; margin: 0 auto; padding: 0; max-width: 34rem; display: grid; gap: 0.6rem; }
+			.rest-list li { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; background: var(--surface); border-radius: 14px; box-shadow: var(--box-shadow); padding: 0.8rem 1.1rem; font-size: 0.95rem; }
+			.rest-list b { font-variant-numeric: tabular-nums; }
+			.rest-list span { flex: 0 0 auto; font-size: 0.8rem; font-weight: 800; color: var(--warn); background: var(--tint-warn); border-radius: 999px; padding: 0.15rem 0.7rem; }
+
+			.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 1rem; }
+			.card { background: var(--surface); border-radius: 16px; box-shadow: var(--box-shadow); padding: 1.2rem 1.3rem; }
+			.card h3 { margin: 0 0 0.4rem; font-size: 1.08rem; }
+			.card p { margin: 0; font-size: 0.93rem; line-height: 1.65; color: rgb(var(--gray-dark)); }
+			.card .tag { display: inline-block; font-size: 0.75rem; font-weight: 800; color: var(--accent); background: var(--surface-2); border-radius: 999px; padding: 0.15rem 0.7rem; margin-bottom: 0.6rem; }
+			.steps { list-style: none; padding: 0; margin: 0 auto; max-width: 44rem; display: grid; gap: 0.8rem; counter-reset: s; }
+			.steps li { counter-increment: s; background: var(--surface); border-radius: 14px; box-shadow: var(--box-shadow); padding: 1rem 1.2rem 1rem 3.4rem; position: relative; font-size: 0.95rem; line-height: 1.65; }
+			.steps li::before { content: counter(s); position: absolute; left: 1rem; top: 1rem; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
+			.warn { max-width: 44rem; margin: 1.2rem auto 0; background: var(--tint-amber); border-left: 5px solid #ff8a3d; border-radius: 12px; padding: 1rem 1.2rem; font-size: 0.93rem; line-height: 1.65; }
+			.warn p { margin: 0; }
+			details { background: var(--surface); border-radius: 12px; box-shadow: var(--box-shadow); padding: 0.9rem 1.2rem; margin: 0 auto 0.7rem; max-width: 46rem; }
+			summary { cursor: pointer; font-weight: 700; }
+			details p { margin: 0.6rem 0 0; font-size: 0.93rem; line-height: 1.7; }
+			.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+			.chips a { background: var(--surface); box-shadow: var(--box-shadow); padding: 0.4rem 1rem; border-radius: 999px; font-size: 0.9rem; text-decoration: none; color: rgb(var(--black)); }
+
+			@media (max-width: 480px) {
+				.tt { padding: 0.9rem 0.8rem 0.7rem; }
+				.tt-body { column-gap: 0.6rem; }
+				.k-range { font-size: 1.35rem; }
+				.week { padding: 0.9rem 0.6rem; }
+				.wk { gap: 0.25rem; }
+				.wk li { font-size: 0.68rem; }
+				.wk .wd { font-size: 0.8rem; }
+				th, td { padding: 0.65rem 0.5rem; font-size: 0.88rem; }
+				/* 좁은 화면에서 표가 옆으로 밀리지 않게, 요일 칸은 줄을 바꾸고 '오늘' 표시는 아래 줄로 내립니다 */
+				#table tbody th { white-space: normal; }
+				#table tr.today th::after { display: block; width: max-content; margin: 0.3rem 0 0; }
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main id="main" class="wide">
+			<PageHead title="휴대폰 개통 시간, 지금 되나요?" sub={`앤텔레콤 선불폰과 알뜰폰 셀프개통 접수 시간이에요. 신규가입은 ${NEW}, 번호이동은 ${PORT}이에요.`}>
+				<div class="hv" id="hv" data-tone="no" hidden>
+					<i class="hv-dot" aria-hidden="true"></i>
+					<div class="hv-t">
+						<strong id="hv-title" role="status"></strong>
+						<span id="hv-sub"></span>
+						<small id="hv-time"></small>
+					</div>
+				</div>
+			</PageHead>
+
+			<p class="sim" id="sim" hidden>확인용으로 <b id="sim-t"></b> 화면을 보고 있어요. 지금 시각이 아니에요. <a href="/hours/">지금 시각으로 보기</a></p>
+
+			<p class="answer">
+				휴대폰 개통 시간은 가입 유형마다 달라요. 앤텔레콤 선불폰과 알뜰폰 셀프개통은 <strong>신규가입 {NEW}</strong>, <strong>번호이동 {PORT}</strong>에 접수돼요.
+				번호이동은 일요일과 신정, 설, 추석 당일에 접수되지 않는 것으로 안내되어 있어요. 신규가입은 일요일에도 같은 시간에 접수돼요.
+			</p>
+
+			<section class="first" id="now">
+				<h2 class="sec">오늘 개통 시간표</h2>
+				<p class="sub">파란 막대가 접수되는 시간이에요. 번호이동이 신규가입보다 2시간 일찍 닫혀요.</p>
+				<div class="tt">
+					<div class="tt-body">
+						<div class="tt-names">
+							<p><b>신규가입</b><span>{NEW}</span></p>
+							<p><b>번호이동</b><span>{PORT}</span></p>
+						</div>
+						<div class="tt-lanes">
+							<div class="tt-lane"><i class="tt-bar" style={bar(RULES.new)}></i></div>
+							<div class="tt-lane" id="tt-port"><i class="tt-bar" style={bar(RULES.port)}></i><span class="tt-rest">오늘은 쉬어요</span></div>
+							<div class="tt-axis" aria-hidden="true">
+								{[0, 6, 12, 18, 24].map((h) => <span style={`--x:${(h / 24) * 100}%`}>{h}시</span>)}
+							</div>
+							<div class="tt-needle" id="tt-needle" hidden><b id="tt-flag"></b></div>
+						</div>
+					</div>
+				</div>
+
+				<div class="kinds">
+					<div class="kind" data-kind="new">
+						<div class="k-top"><h3>신규가입</h3><span class="badge" data-badge>일요일에도 접수</span></div>
+						<p class="k-range">{NEW}</p>
+						<p class="k-line" data-line>새 번호를 만드는 가입이에요. 일요일에도 같은 시간에 접수돼요.</p>
+					</div>
+					<div class="kind" data-kind="port">
+						<div class="k-top"><h3>번호이동</h3><span class="badge" data-badge>일요일은 쉬어요</span></div>
+						<p class="k-range">{PORT}</p>
+						<p class="k-line" data-line>쓰던 번호를 그대로 옮기는 가입이에요. 일요일과 신정, 설, 추석 당일에는 접수되지 않아요.</p>
+					</div>
+				</div>
+
+				<div class="week" id="week" hidden>
+					<h3>앞으로 7일, 번호이동이 되는 날</h3>
+					<ol class="wk">
+						{Array.from({ length: 7 }, () => <li><span class="wd"></span><span class="dt"></span><span class="st"></span></li>)}
+					</ol>
+					<p class="note">신규가입은 일요일에도 {NEW}에 접수돼요.</p>
+				</div>
+
+				<div class="cta">
+					<a class="btn self" data-self-cta href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a>
+					<a class="btn night" data-night-cta href="/#prep"><span class="mn" aria-hidden="true"></span>준비물 챙겨 두기</a>
+					<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener" data-ask="hours_page"><Icon name="chat" />카카오톡 문의</a>
+					<a class="btn ghost" href="/guide/">개통 화면 미리 보기</a>
+				</div>
+				<p class="note">셀프개통은 만 19세 이상 내국인만 할 수 있어요. 외국인과 미성년자는 <a href="/visit/">예약한 뒤 방문 개통</a>으로 진행해요.</p>
+			</section>
+
+			<section id="table">
+				<h2 class="sec">요일별 휴대폰 개통 시간</h2>
+				<p class="sub">평일, 토요일, 일요일, 명절에 접수되는 시간이에요.</p>
+				<div class="tw">
+					<table>
+						<thead><tr><th>요일</th><th>신규가입</th><th>번호이동</th></tr></thead>
+						<tbody>
+							<tr data-day="weekday"><th scope="row">월요일~금요일</th><td>{NEW}</td><td>{PORT}</td></tr>
+							<tr data-day="sat"><th scope="row">토요일</th><td>{NEW}</td><td>{PORT}</td></tr>
+							<tr data-day="sun"><th scope="row">일요일</th><td>{NEW}</td><td class="no">접수 안 됨<small>월요일 {fmtClock(RULES.port.open)}부터</small></td></tr>
+							<tr data-day="holiday"><th scope="row">신정, 설, 추석 당일</th><td>{NEW}<small>일부 제한될 수 있어요</small></td><td class="no">접수 안 됨<small>다음 접수 날 {fmtClock(RULES.port.open)}부터</small></td></tr>
+						</tbody>
+					</table>
+				</div>
+				<p class="note">앤텔레콤 선불폰과 알뜰폰 셀프개통 접수 시간이에요(앤텔레콤 안내 기준). 다른 통신사나 판매점은 시간이 다를 수 있어요. 명절 연휴에는 개통이 일부 제한될 수 있어요.</p>
+			</section>
+
+			{restDays.length > 0 && (
+				<section id="rest">
+					<h2 class="sec">다가오는 번호이동 쉬는 날</h2>
+					<p class="sub">일요일은 매주 쉬고, 아래 날에도 번호이동이 접수되지 않아요. 신규가입은 이날에도 접수돼요.</p>
+					<ul class="rest-list">
+						{restDays.map((d) => <li><b>{d.y}년 {d.m}월 {d.d}일({DOW[d.dow]})</b><span>{d.name}</span></li>)}
+					</ul>
+					<p class="note">번호를 옮길 계획이라면 이날 앞뒤로 여유를 두고 접수해 주세요.</p>
+				</section>
+			)}
+
+			<section id="after">
+				<h2 class="sec">마감 시간이 지났다면</h2>
+				<p class="sub">시간이 지난 뒤에는 접수가 되지 않아요. 다음 접수 시간에 맞춰 하면 돼요.</p>
+				<div class="cards">
+					<div class="card"><span class="tag">신규가입</span><h3>다음 날 {fmtClock(RULES.new.open)} 이후</h3><p>{fmtClock(RULES.new.close)}이 지났다면 다음 날 아침 {fmtClock(RULES.new.open)}부터 다시 접수하면 돼요.</p></div>
+					<div class="card"><span class="tag">번호이동</span><h3>다음 날 {fmtClock(RULES.port.open)} 이후</h3><p>{fmtClock(RULES.port.close)}이 지났다면 다음 날 {fmtClock(RULES.port.open)}부터 접수해요. 다음 날이 일요일이거나 명절 당일이면 그다음 날로 넘어가요.</p></div>
+					<div class="card"><span class="tag">미리 준비</span><h3>오늘은 준비물만</h3><p>유심과 신분증, 간편인증만 챙겨 두면 다음 날 약 10분이면 끝낼 수 있어요.</p></div>
+				</div>
+			</section>
+
+			<section id="ready">
+				<h2 class="sec">시간 안에 끝내려면 미리 챙길 것</h2>
+				<ol class="steps">
+					<li><strong>유심</strong>이 준비됐는지 확인해요. 아직이라면 <a href="/blog/usim-delivery/">유심 받는 방법</a>을 보고 먼저 구해 두세요.</li>
+					<li><strong>간편인증 수단 1가지</strong>(카카오, 토스, 네이버, PASS, 국민, 신한)와 <strong>신분증</strong>을 챙기고, 인증 앱에 로그인돼 있는지 봐 두세요.</li>
+					<li><strong>유심번호</strong>를 사진으로 찍어 두면 입력할 때 편해요. <a href="/blog/usim-number-input/">유심번호 입력 방법</a></li>
+					<li>셀프개통은 <strong>약 10분</strong>이 걸려요. 마감 시간에 딱 맞추기보다 여유 있게 시작해 주세요. 신청한 뒤에는 처리에 약 5~10분이 걸리고, 접수번호로 결과를 조회할 수 있어요.</li>
+					<li>궁금한 점은 카카오톡에 미리 남겨 두세요. 상담 시간({HOURS})에 순서대로 답해 드려요.</li>
+				</ol>
+				<div class="warn"><p><strong>선불 요금제는 개통한 날 충전까지 끝내 주세요.</strong> 충전하지 않으면 번호가 정지되거나 해지될 수 있어요. 저녁 늦게 개통했다면 그날 안에 충전해 주세요.</p></div>
+			</section>
+
+			<section id="ask">
+				<h2 class="sec">문의할 수 있는 시간</h2>
+				<div class="tw">
+					<table>
+						<thead><tr><th>어디에</th><th>시간</th><th>무엇을</th></tr></thead>
+						<tbody>
+							<tr><th scope="row">커넥트모바일 상담</th><td>매일 {HOURS}<small>카카오톡은 언제든 남길 수 있어요</small></td><td>개통 준비, 요금제 고르기, 셀프개통하다 막힐 때</td></tr>
+							<tr><th scope="row">앤텔레콤 고객센터</th><td>평일 09:30~18:00<small>토요일, 일요일, 공휴일은 쉬어요</small></td><td>개통한 뒤 해지 같은 문의 (휴대폰에서 114, 무료)</td></tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="cta">
+					<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener" data-ask="hours_bottom"><Icon name="chat" />카카오톡 문의</a>
+					<a class="btn ghost" href={PHONE_LINK}><Icon name="phone" />전화 {PHONE}</a>
+				</div>
+			</section>
+
+			<section id="faq">
+				<h2 class="sec">자주 묻는 질문</h2>
+				{faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+			</section>
+
+			<section>
+				<p style="text-align:center;margin-bottom:1.5rem"><ShareButton title="휴대폰 개통 시간, 지금 되나요? | 커넥트모바일" /></p>
+				<h2 class="sec">함께 보면 좋은 글</h2>
+				<div class="chips">
+					<a href="/guide/">개통 과정 안내</a>
+					<a href="/blog/self-activation-time-over/">접수 시간이 지났어요</a>
+					<a href="/blog/usim-delivery/">유심 받는 방법</a>
+					<a href="/quiz/">개통 전 1분 퀴즈</a>
+					<a href="/faq/">자주 묻는 질문</a>
+					<a href="/plans/">요금제 비교</a>
+				</div>
+			</section>
+		</main>
+		<Footer />
+
+		<script>
+			import { DOW, daysAhead, describe, fmtClock, kstNow, parseKst, stateOf, verdict } from '../lib/activationHours.ts';
+
+			// 확인용 ?at=2026-12-06T19:30 (한국 시각). 없으면 지금 시각으로 30초마다 다시 그립니다.
+			let fixed: Date | null = null;
+			try { fixed = parseKst(new URLSearchParams(location.search).get('at')); } catch { /* 주소를 못 읽어도 지금 시각으로 보여 줍니다 */ }
+
+			const $ = (id: string) => document.getElementById(id);
+			// 같은 글자면 다시 쓰지 않습니다(화면 읽기 프로그램이 같은 말을 되풀이하지 않게).
+			const put = (el: Element | null, text: string) => { if (el && el.textContent !== text) el.textContent = text; };
+
+			function render() {
+				const now = kstNow(fixed ?? new Date());
+				const states = { new: stateOf('new', now), port: stateOf('port', now) };
+				const v = verdict(states.new, states.port);
+				const stamp = `${now.m}월 ${now.d}일(${DOW[now.dow]}) ${fmtClock(now.minutes)}`;
+
+				const hv = $('hv');
+				if (hv) {
+					hv.dataset.tone = v.tone;
+					put($('hv-title'), v.title);
+					put($('hv-sub'), v.sub);
+					put($('hv-time'), `한국 시간 ${stamp} 기준`);
+					hv.hidden = false;
+				}
+				const sim = $('sim');
+				if (sim && fixed) { put($('sim-t'), stamp); sim.hidden = false; }
+
+				document.querySelectorAll<HTMLElement>('.kind[data-kind]').forEach((card) => {
+					const s = states[card.dataset.kind as 'new' | 'port'];
+					const d = describe(s);
+					card.dataset.state = s.phase;
+					put(card.querySelector('[data-badge]'), d.badge);
+					put(card.querySelector('[data-line]'), d.line);
+				});
+
+				const needle = $('tt-needle');
+				if (needle) {
+					const x = (now.minutes / 1440) * 100;
+					needle.style.setProperty('--now', `${x.toFixed(2)}%`);
+					needle.dataset.side = x < 12 ? 'l' : x > 88 ? 'r' : 'c';
+					put($('tt-flag'), `지금 ${fmtClock(now.minutes)}`);
+					needle.hidden = false;
+				}
+				$('tt-port')?.classList.toggle('rest', states.port.phase === 'rest');
+
+				const week = $('week');
+				if (week) {
+					const cells = daysAhead(now, 7);
+					week.querySelectorAll<HTMLElement>('.wk li').forEach((li, i) => {
+						const c = cells[i];
+						if (!c) return;
+						li.className = `${c.port ? '' : 'off'}${i === 0 ? ' today' : ''}`.trim();
+						put(li.querySelector('.wd'), i === 0 ? '오늘' : DOW[c.dow]);
+						put(li.querySelector('.dt'), `${c.m}/${c.d}`);
+						put(li.querySelector('.st'), c.port ? '가능' : '쉼');
+						li.setAttribute('aria-label', `${c.m}월 ${c.d}일 ${DOW[c.dow]}요일, 번호이동 ${c.port ? '가능' : '쉬는 날'}`);
+					});
+					week.hidden = false;
+				}
+
+				// 요일 표에서 오늘 줄을 표시합니다.
+				const today = states.port.rest && states.port.rest !== 'sunday' ? 'holiday' : now.dow === 0 ? 'sun' : now.dow === 6 ? 'sat' : 'weekday';
+				document.querySelectorAll<HTMLElement>('tr[data-day]').forEach((tr) => tr.classList.toggle('today', tr.dataset.day === today));
+			}
+
+			render();
+			if (!fixed) {
+				setInterval(render, 30000);
+				document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+			}
+		</script>
+	</body>
+</html>
