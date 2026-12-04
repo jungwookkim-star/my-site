@@ -36,6 +36,19 @@ const note = (level, text) => {
 	if (process.env.GITHUB_ACTIONS) console.log(`::${level} title=IndexNow::${String(text).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`);
 };
 
+// 거절한 답의 본문에서 이유만 짧게 꺼냅니다(예: UserForbiddedToAccessSite).
+// 밖에서 온 글이라 글자 종류와 길이를 줄여서 기록에만 씁니다.
+function reasonOf(text) {
+	let s = String(text ?? '');
+	try {
+		const j = JSON.parse(s);
+		s = String(j?.errorCode ?? j?.code ?? j?.message ?? j?.error ?? '');
+	} catch {
+		// JSON 이 아니면 앞부분만 씁니다.
+	}
+	return s.replace(/[^\p{L}\p{N} .,_-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+}
+
 function findKey() {
 	const dir = fileURLToPath(new URL('../public/', import.meta.url));
 	for (const name of readdirSync(dir)) {
@@ -112,14 +125,21 @@ async function main() {
 	}
 
 	const body = JSON.stringify({ host: HOST, key, keyLocation, urlList });
-	let bad = 0;
+	let got = 0; // 받았다는 답(200, 202)
+	let wrong = 0; // 보낸 내용이 잘못됐다는 답(400, 422)
+	let keyNo = 0; // 키를 확인하지 못했다는 답(403)
 	const results = [];
 	for (const ep of ENDPOINTS) {
-		// 200 = 받음, 202 = 받았고 키를 확인하는 중. 400, 403, 422 는 보낸 내용이나 키가 잘못된 것이라 고쳐야 합니다.
+		// 200 = 받음, 202 = 받았고 키를 확인하는 중.
+		// 400, 422 = 보낸 내용이 잘못된 것이라 고쳐야 합니다(실패로 칩니다).
+		// 403 = 그 검색 엔진이 키를 확인하지 못했다는 답. 키 파일은 바로 위에서 사이트에 있는 것을 확인했으니,
+		//       그쪽 확인이 아직 안 끝났거나 그쪽에서 실패한 것입니다. 다른 곳이 받았으면 주의로만 남기고,
+		//       받은 곳이 하나도 없으면 실패로 칩니다. (2026-12-04 네이버 200, IndexNow 403 이 나온 뒤에 나눴어요.)
 		// 그 밖(연결 실패, 429, 5xx)은 잠깐 막힌 것일 수 있어서 조금 기다렸다가 다시 보냅니다.
 		for (let i = 1; i <= TRIES; i++) {
 			let status = 0;
 			let why = '';
+			let said = ''; // 거절했을 때 그쪽이 적어 준 이유
 			try {
 				const res = await fetch(ep.url, {
 					method: 'POST',
@@ -128,15 +148,20 @@ async function main() {
 					signal: AbortSignal.timeout(30000),
 				});
 				status = res.status;
+				if (status >= 400) said = reasonOf(await res.text().catch(() => ''));
 			} catch (err) {
 				why = `연결하지 못했어요, ${err?.name ?? err}`;
 			}
 			const ok = status === 200 || status === 202;
-			const fix = [400, 403, 422].includes(status);
-			if (ok || fix) {
-				console.log(`${ep.name}: ${status} ${ok ? '(받았어요)' : '(보낸 내용이나 키를 확인해야 해요)'}`);
-				results.push(`${ep.name} ${status} ${ok ? '받음' : '확인 필요'}`);
-				if (fix) bad++;
+			const fix = status === 400 || status === 422;
+			const noKey = status === 403;
+			if (ok || fix || noKey) {
+				const tail = !ok && said ? ` (${said})` : '';
+				console.log(`${ep.name}: ${status} ${ok ? '(받았어요)' : fix ? '(보낸 내용을 확인해야 해요)' : '(이 검색 엔진이 키를 확인하지 못했어요)'}${tail}`);
+				results.push(`${ep.name} ${status} ${ok ? '받음' : fix ? '확인 필요' : '키 확인 안 됨'}${tail}`);
+				if (ok) got++;
+				if (fix) wrong++;
+				if (noKey) keyNo++;
 				break;
 			}
 			if (i < TRIES) {
@@ -149,7 +174,9 @@ async function main() {
 			}
 		}
 	}
-	const allOk = results.every((r) => r.endsWith('받음') && !r.endsWith('못 받음'));
+	// 실패로 치는 때: 보낸 내용이 잘못됐다는 답이 있거나, 키를 확인하지 못했다는 답만 있고 받은 곳이 하나도 없을 때.
+	const bad = wrong > 0 || (keyNo > 0 && got === 0);
+	const allOk = got === ENDPOINTS.length;
 	note(bad ? 'error' : allOk ? 'notice' : 'warning', `주소 ${urlList.length}개를 보냈어요. ${results.join(', ')} (200과 202는 받았다는 뜻)`);
 	return bad ? 1 : 0;
 }
