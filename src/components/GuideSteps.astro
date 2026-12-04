@@ -26,6 +26,12 @@ import { KAKAO_URL, KAKAO_CHAT_URL } from '../consts';
 							<span class="gs-n">{s.n}단계</span>
 							<h3>{s.title}</h3>
 							<p>{s.desc}</p>
+							{s.tip && (
+								<p class="gs-tip">
+									<b>여기서 자주 막혀요</b>
+									{s.tip.text} <a href={s.tip.href} data-n={s.n}>{s.tip.label} ›</a>
+								</p>
+							)}
 							<div class="gs-act">
 								<button type="button" class="gs-copy" data-n={s.n}>이 단계 링크 복사</button>
 								<a class="gs-stuck" href={KAKAO_CHAT_URL} target="_blank" rel="noopener" data-n={s.n} data-t={s.title}>여기서 막혔어요 (카톡)</a>
@@ -70,6 +76,10 @@ import { KAKAO_URL, KAKAO_CHAT_URL } from '../consts';
 	.gs-n { display: inline-block; background: var(--surface-2); color: var(--accent); font-weight: 800; font-size: 0.82rem; padding: 0.2rem 0.8rem; border-radius: 999px; }
 	.gs-text h3 { margin: 0.5rem 0 0.4rem; font-size: 1.3rem; line-height: 1.35; }
 	.gs-text p { margin: 0; color: rgb(var(--gray-dark)); font-size: 1rem; line-height: 1.7; }
+	/* 이 화면에서 자주 막히는 것 한 줄 (2026-12-04) */
+	.gs-text p.gs-tip { margin-top: 0.8rem; padding: 0.7rem 0.9rem; border-radius: 12px; background: var(--tint-amber); border: 1px solid var(--line-amber); font-size: 0.9rem; line-height: 1.6; }
+	.gs-tip b { display: block; font-size: 0.78rem; color: var(--amber); letter-spacing: 0.01em; }
+	.gs-tip a { font-weight: 700; color: var(--accent); white-space: nowrap; }
 	.gs-act { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
 	.gs-copy { border: 0; background: transparent; color: rgb(var(--gray-dark)); font: inherit; font-size: 0.85rem; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0.4rem 0.3rem; }
 	.gs-copy:hover { color: var(--accent); }
@@ -171,6 +181,12 @@ import { KAKAO_URL, KAKAO_CHAT_URL } from '../consts';
 				const url = `${location.origin}/guide/#screen-${copyBtn.dataset.n}`;
 				navigator.clipboard.writeText(url).then(() => toast(`${copyBtn.dataset.n}단계 링크가 복사됐어요. 카톡으로 보내 보세요.`), () => toast('주소: ' + url));
 				gtag('event', 'guide_step_link_copy', { page_path: location.pathname, step: copyBtn.dataset.n ?? '' });
+				return;
+			}
+			// "여기서 자주 막혀요" 링크를 누른 단계를 방문 통계에 남깁니다(어느 화면에서 많이 막히는지 보려고).
+			const tip = el.closest<HTMLElement>('.gs-tip a');
+			if (tip) {
+				gtag('event', 'guide_step_tip', { page_path: location.pathname, step: tip.dataset.n ?? '' });
 				return;
 			}
 			const stuck = el.closest<HTMLElement>('.gs-stuck');

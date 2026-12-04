@@ -1,0 +1,156 @@
+---
+// 영어 쪽(/en/ 과 그 아래 쪽들)의 공통 틀입니다. (2026-12-04, 영어 쪽을 한 장에서 여러 장으로 나누면서 만들었어요)
+// 머리(상호, 한국어 버튼), 영어 쪽끼리 오가는 줄, 바닥(사업자 정보), 문의 클릭 기록이 여기 있습니다.
+// 중국어, 베트남어, 일본어 쪽은 src/layouts/ForeignPage.astro 를 씁니다(모양 CSS 가 그쪽에도 한 벌 있어요).
+import BaseHead from '../components/BaseHead.astro';
+import { PHONE, PHONE_LINK, REPRESENTATIVE, BIZ_ADDRESS } from '../consts';
+
+interface Props {
+	title: string;
+	description: string;
+	jsonLd?: object[];
+	alternates?: { hreflang: string; href: string }[];
+	// 아래 쪽의 이름. 주면 검색엔진용 경로(BreadcrumbList)를 더합니다. 첫 쪽(/en/)은 비워 둡니다.
+	crumb?: string;
+}
+const { title, description, jsonLd = [], alternates = [], crumb } = Astro.props;
+const site = 'https://connectmobile.kr';
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+
+const NAV = [
+	{ href: '/en/', label: 'Overview' },
+	{ href: '/en/what-to-bring/', label: 'What to bring' },
+	{ href: '/en/how-to-reserve/', label: 'How to reserve' },
+	{ href: '/en/plans/', label: 'Plans & prices' },
+	{ href: '/en/faq/', label: 'FAQ' },
+];
+const crumbs = crumb
+	? [{
+		'@context': 'https://schema.org',
+		'@type': 'BreadcrumbList',
+		itemListElement: [
+			{ '@type': 'ListItem', position: 1, name: 'Connect Mobile (English)', item: `${site}/en/` },
+			{ '@type': 'ListItem', position: 2, name: crumb, item: `${site}${path}` },
+		],
+	}]
+	: [];
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={title} description={description} locale="en_US" alternates={alternates} jsonLd={[...jsonLd, ...crumbs]} />
+		<style is:global>
+			.en-top { background: var(--surface); box-shadow: 0 2px 8px rgba(var(--black), 5%); }
+			.en-top > div { max-width: 960px; margin: 0 auto; padding: 0.7rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+			.en-top a.brand { display: inline-flex; align-items: center; gap: 0.55rem; text-decoration: none; color: rgb(var(--black)); font-weight: 800; letter-spacing: -0.01em; }
+			.en-top a.brand img { width: 2.2rem; height: 2.2rem; margin: 0; border-radius: 10px; }
+			.en-top a.ko { font-weight: 700; font-size: 0.9rem; text-decoration: none; padding: 0.4rem 0.9rem; border-radius: 999px; box-shadow: inset 0 0 0 2px var(--accent); }
+			/* 영어 쪽끼리 오가는 줄 */
+			.en-nav { max-width: 960px; margin: 0 auto; padding: 0.8rem 1rem 0; display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; }
+			.en-nav a { padding: 0.35rem 0.9rem; border-radius: 999px; background: var(--surface); box-shadow: var(--box-shadow); font-size: 0.88rem; font-weight: 700; text-decoration: none; color: rgb(var(--gray-dark)); white-space: nowrap; }
+			.en-nav a[aria-current='page'] { background: var(--accent); color: #fff; }
+			.en { width: auto; max-width: 860px; margin: 0 auto; padding: 1rem 1rem 3rem; font-size: 1rem; line-height: 1.65; word-break: normal; }
+			.en h1, .en h2, .en h3 { word-break: normal; text-wrap: balance; }
+			.en-hero { text-align: center; padding: 2.2rem 0 1rem; }
+			.en-hero .tag { display: inline-block; background: var(--surface-2); color: var(--accent); font-weight: 800; font-size: 0.82rem; padding: 0.3rem 0.9rem; border-radius: 999px; }
+			.en-hero h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0.8rem 0 0.6rem; background: linear-gradient(90deg, #1b2bd6, #6d3df0); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+			/* 어두운 화면에서는 제목 색을 밝게 (짙은 파랑은 어두운 바탕에서 잘 안 보여요) */
+			html[data-theme='dark'] .en-hero h1 { background-image: linear-gradient(90deg, #8ea0ff, #b79bff); }
+			@media (prefers-color-scheme: dark) { html:not([data-theme='light']) .en-hero h1 { background-image: linear-gradient(90deg, #8ea0ff, #b79bff); } }
+			.en-hero p { color: rgb(var(--gray-dark)); margin: 0 auto; max-width: 560px; }
+			.en-cta { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-top: 1.4rem; }
+			.en-cta .btn { display: inline-block; padding: 0.75rem 1.4rem; border-radius: 999px; font-weight: 800; text-decoration: none; background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(35, 55, 255, 0.25); }
+			.en-cta .btn.alt { background: #fee500; color: #191919; box-shadow: 0 4px 12px rgba(254, 229, 0, 0.45); }
+			.en-cta .btn.ghost { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+			.en-sec { margin-top: 3rem; }
+			.en-sec h2 { font-size: 1.5rem; text-align: center; margin-bottom: 1rem; }
+			.en-sec > .lead { text-align: center; color: rgb(var(--gray-dark)); margin: -0.4rem auto 1.2rem; max-width: 600px; font-size: 0.96rem; }
+			.en-card { background: var(--surface); border-radius: 18px; box-shadow: var(--box-shadow); padding: 1.3rem 1.4rem; border: 1px solid rgba(var(--gray), 0.1); }
+			.en-card.txt > p { margin: 0; }
+			.en-card.txt > p + p { margin-top: 0.7rem; }
+			.en-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; }
+			.en-facts .en-card strong { display: block; font-size: 1.05rem; margin-bottom: 0.25rem; }
+			.en-facts .en-card p { margin: 0; font-size: 0.92rem; color: rgb(var(--gray-dark)); }
+			.en-steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
+			.en-steps li { counter-increment: s; position: relative; padding: 1rem 1.2rem 1rem 3.6rem; background: var(--surface); border-radius: 16px; box-shadow: var(--box-shadow); }
+			.en-steps li::before { content: counter(s); position: absolute; left: 1rem; top: 1rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; display: grid; place-items: center; }
+			.en-steps b { display: block; }
+			/* 챙길 것 목록: 번호 대신 체크 표시 */
+			.en-check { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
+			.en-check li { position: relative; padding: 1rem 1.2rem 1rem 3.6rem; background: var(--surface); border-radius: 16px; box-shadow: var(--box-shadow); }
+			.en-check li::before { content: ''; position: absolute; left: 1rem; top: 1rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--tint-green); box-shadow: inset 0 0 0 2px var(--line-green); }
+			.en-check li::after { content: ''; position: absolute; left: 1.72rem; top: 1.5rem; width: 0.5rem; height: 0.9rem; border: solid var(--green); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+			.en-check b { display: block; }
+			.en-check span { font-size: 0.95rem; color: rgb(var(--gray-dark)); }
+			.en-tw { overflow-x: auto; border-radius: 16px; box-shadow: var(--box-shadow); }
+			.en-tw .en-table { box-shadow: none; }
+			.en-table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 16px; overflow: hidden; box-shadow: var(--box-shadow); font-size: 0.92rem; }
+			.en-table th, .en-table td { text-align: left; padding: 0.7rem 0.9rem; border-bottom: 1px solid rgb(var(--gray-light)); vertical-align: top; }
+			.en-table th { background: var(--surface-3); font-size: 0.82rem; }
+			.en-table td.price { font-weight: 800; color: var(--accent); white-space: nowrap; }
+			.en-table td small { display: block; font-size: 0.78rem; color: rgb(var(--gray)); }
+			.en-note { font-size: 0.85rem; color: rgb(var(--gray)); margin: 0.8rem 0 0; }
+			.en-warn { margin: 1rem 0 0; padding: 0.95rem 1.2rem; border-radius: 14px; background: var(--tint-amber); border: 1px solid var(--line-amber); font-size: 0.93rem; }
+			.en-warn p { margin: 0; }
+			.en-msg { background: var(--surface-3); border: 1px dashed var(--line); border-radius: 14px; padding: 1rem 1.2rem; font-size: 0.95rem; white-space: pre-line; margin: 0 0 0.8rem; }
+			.en-copy { font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 0.55rem 1.2rem; background: var(--accent); color: #fff; cursor: pointer; }
+			.en-regions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 0.8rem; }
+			.en-regions a { padding: 0.35rem 0.9rem; border-radius: 999px; background: var(--surface); box-shadow: var(--box-shadow); font-size: 0.88rem; font-weight: 700; text-decoration: none; color: rgb(var(--gray-dark)); }
+			/* 다른 영어 쪽으로 가는 카드 */
+			.en-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 0.9rem; }
+			.en-more a { display: block; background: var(--surface); border-radius: 16px; box-shadow: var(--box-shadow); padding: 1rem 1.15rem; text-decoration: none; color: inherit; border: 1px solid rgba(var(--gray), 0.1); }
+			.en-more a:hover { border-color: var(--accent); }
+			.en-more strong { display: block; color: var(--accent); font-size: 1rem; }
+			.en-more span { display: block; margin-top: 0.2rem; font-size: 0.88rem; color: rgb(var(--gray-dark)); line-height: 1.5; }
+			.en details { background: var(--surface); border-radius: 14px; box-shadow: var(--box-shadow); padding: 0.85rem 1.2rem; margin-bottom: 0.7rem; }
+			.en summary { cursor: pointer; font-weight: 700; }
+			.en details p { margin: 0.6rem 0 0; font-size: 0.93rem; }
+			.en h3.grp { font-size: 1.05rem; margin: 1.8rem 0 0.7rem; color: rgb(var(--gray-dark)); }
+			.en-foot { background: linear-gradient(rgba(var(--gray-light), 50%), #fff); padding: 2rem 1rem 3rem; text-align: center; color: rgb(var(--gray)); font-size: 0.85rem; }
+			.en-foot p { margin: 0.2rem 0; }
+			@media (max-width: 720px) {
+				.en-table th, .en-table td { padding: 0.6rem 0.6rem; font-size: 0.86rem; }
+				.en-cta .btn { flex: 1 1 100%; text-align: center; }
+			}
+		</style>
+	</head>
+	<body>
+		<div class="en-top">
+			<div>
+				<a class="brand" href="/en/"><img src="/brand/mark.png" alt="" width="36" height="36" />Connect Mobile</a>
+				<a class="ko" href="/" hreflang="ko" lang="ko">한국어</a>
+			</div>
+		</div>
+		<nav class="en-nav" aria-label="English pages">
+			{NAV.map((n) => <a href={n.href} aria-current={n.href === path ? 'page' : undefined}>{n.label}</a>)}
+		</nav>
+
+		<main class="en" id="main">
+			<slot />
+		</main>
+
+		<footer class="en-foot">
+			<p><strong>Connect Mobile (커넥트모바일)</strong> · N-Telecom (앤텔레콤) pre-approved sales agent</p>
+			<p>Business registration no. 499-37-01511 · Representative: {REPRESENTATIVE}</p>
+			<p>{BIZ_ADDRESS}</p>
+			<p>Phone <a href={PHONE_LINK}>{PHONE}</a> · Hours 09:00-22:00 (some activations are limited during major holidays)</p>
+			<p><a href="/">한국어 사이트</a> · <a href="/zh/" hreflang="zh-CN">中文</a> · <a href="/vi/" hreflang="vi">Tiếng Việt</a> · <a href="/ja/" hreflang="ja">日本語</a> · <a href="/privacy/">개인정보 안내 (Korean)</a></p>
+		</footer>
+
+		<script>
+			// 영어 쪽의 문의 클릭도 기록합니다.
+			const track = (name: string) => {
+				const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
+				if (gtag) gtag('event', name, { page_path: location.pathname, where: 'english' });
+			};
+			document.addEventListener('click', (e) => {
+				const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
+				if (!a) return;
+				const h = a.getAttribute('href') ?? '';
+				if (h.startsWith('tel:')) track('phone_click');
+				else if (h.includes('pf.kakao.com')) track('kakao_click');
+			});
+		</script>
+	</body>
+</html>

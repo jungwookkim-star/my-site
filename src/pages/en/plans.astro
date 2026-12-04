@@ -1,0 +1,85 @@
+---
+// 영어: 선불 요금제와 첫날 드는 돈 (2026-12-04).
+// 요금과 제공량은 사이트 요금 데이터(src/data/prepaidPlans.ts)에서 읽어 옵니다. 영어 설명은 src/lib/enPlans.ts.
+// 그 밖의 내용은 한국어로 이미 확인된 것만 옮겼어요: src/data/faqs.ts 의 유심비(방문 개통 1만원), 개통 당일 충전, 충전 방법(L망 5,000원부터 100원 단위),
+// 잔액 소진(L망 15일 수신만, 30일 뒤 직권해지), 요금제 변경(월 1회, 다음 달 1일 적용), 기본제공 제한(일 600분 초과 월 3회 이상), 약정과 위약금 없음, 잔액 환불 없음.
+// 요금을 확인한 날은 src/consts.ts 의 PRICES_VERIFIED(앤텔레콤 공식 요금제 페이지와 대조한 날)를 씁니다.
+import EnLayout from '../../layouts/EnLayout.astro';
+import { EN_PLANS } from '../../lib/enPlans';
+import { KAKAO_URL, PRICES_VERIFIED } from '../../consts';
+
+const checked = new Date(`${PRICES_VERIFIED}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const kt = EN_PLANS.filter((p) => p.net === 'KT network');
+const lg = EN_PLANS.filter((p) => p.net === 'LG network');
+const num = (p: { price: string }) => Number(p.price.replace(/[^0-9]/g, ''));
+const lowest = EN_PLANS.reduce((a, b) => (num(b) < num(a) ? b : a), EN_PLANS[0]);
+---
+
+<EnLayout
+	title="Prepaid Phone Plan Prices in Korea: KT & LG Network | Connect Mobile"
+	description={`Monthly prices for ${EN_PLANS.length} prepaid phone plans on the KT and LG networks in Korea, from ${lowest.price} KRW. No contract. See what you pay on the first day: the SIM fee and your first top-up.`}
+	crumb="Plans & prices"
+>
+	<section class="en-hero">
+		<span class="tag">No contract, no cancellation fee</span>
+		<h1>Prepaid plans and prices</h1>
+		<p>{EN_PLANS.length} prepaid plans on the KT and LG networks, from {lowest.price} KRW a month. You pay first, then use.</p>
+	</section>
+
+	<section class="en-sec">
+		<h2>KT network</h2>
+		<div class="en-tw">
+			<table class="en-table">
+				<thead><tr><th>Plan</th><th>Price / month</th></tr></thead>
+				<tbody>
+					{kt.map((r) => <tr><td>{r.en}<small lang="ko">{r.name}</small></td><td class="price">{r.price} KRW</td></tr>)}
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section class="en-sec">
+		<h2>LG network</h2>
+		<div class="en-tw">
+			<table class="en-table">
+				<thead><tr><th>Plan</th><th>Price / month</th></tr></thead>
+				<tbody>
+					{lg.map((r) => <tr><td>{r.en}<small lang="ko">{r.name}</small></td><td class="price">{r.price} KRW</td></tr>)}
+				</tbody>
+			</table>
+		</div>
+		<p class="en-note">The small Korean text is the plan's name at the counter. Plan names and monthly prices were checked against N-Telecom's official plan page on {checked}. Prices and allowances can change, so we confirm the latest details when you reserve. The full list in Korean is on the <a href="/plans/" hreflang="ko">plans page</a>.</p>
+	</section>
+
+	<section class="en-sec">
+		<h2>What you pay on the first day</h2>
+		<div class="en-facts">
+			<div class="en-card"><strong>SIM fee: 10,000 KRW</strong><p>For in-person activation. The SIM card is prepared at the location.</p></div>
+			<div class="en-card"><strong>Your first top-up</strong><p>Prepaid plans need a top-up on the activation day. The amount depends on your plan.</p></div>
+			<div class="en-card"><strong>No contract</strong><p>There is no contract commitment and no cancellation penalty.</p></div>
+		</div>
+		<div class="en-warn"><p><strong>Top up on the day you activate.</strong> If you do not, the number may be suspended or cancelled the next day.</p></div>
+	</section>
+
+	<section class="en-sec">
+		<h2>Good to know before you choose</h2>
+		<div class="en-card txt">
+			<p><b>"Included" has limits.</b> Plans with calls included can still be restricted for very heavy use, for example calling more than 600 minutes in a day three or more times in a month.</p>
+			<p><b>You can change plans once a month.</b> A change you reserve applies from the 1st of the next month. Some plans have limits on changing, so ask us before you switch.</p>
+			<p><b>Top-ups on LG-network prepaid plans</b> start at 5,000 KRW, in units of 100 KRW.</p>
+			<p><b>If the balance runs out</b> on an LG-network prepaid plan, the line is incoming-only for 15 days and is cancelled after 30 days. Top up in advance to keep your number.</p>
+			<p><b>Balance is not refunded.</b> When a prepaid line is cancelled, the remaining balance expires.</p>
+		</div>
+		<p class="en-note">These points follow N-Telecom's guide. More answers are in the <a href="/en/faq/">FAQ</a>.</p>
+	</section>
+
+	<section class="en-sec">
+		<h2>Not sure which plan?</h2>
+		<p class="lead">Tell us how much you call and how much data you use, and we suggest a plan when you reserve. A foreign resident can open one line.</p>
+		<div class="en-cta" style="margin-top:0">
+			<a class="btn" href="/en/how-to-reserve/">How to reserve</a>
+			<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener">Ask on KakaoTalk</a>
+		</div>
+		<p class="en-note" style="text-align:center">More: <a href="/en/what-to-bring/">what to bring</a>, <a href="/en/faq/">FAQ</a>, <a href="/en/">overview</a></p>
+	</section>
+</EnLayout>

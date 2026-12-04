@@ -1,0 +1,88 @@
+---
+// PC 화면에서만 보이는 "휴대폰으로 이어서 하기" QR 입니다. (2026-12-04)
+// "선불폰 셀프개통"은 PC 검색도 많은데(12월 4일 키워드 도구: PC 860, 모바일 760), 셀프개통에는 안면인증처럼 카메라를 쓰는 단계가 있어서
+// (src/data/guideSteps.ts 3~9번 화면: 안면인증, 신원확인은 신분증 촬영, PASS, 모바일신분증 중 하나)
+// PC로 보던 손님이 휴대폰으로 바로 넘어갈 수 있게 셀프개통 버튼 옆에 둡니다.
+// QR 은 빌드할 때 그림(SVG)으로 만들어 넣어요(화면에서 밖으로 요청하지 않아요). 주소는 셀프개통 주소(SELF_ACTIVATION_URL) 그대로입니다.
+// 밤에는 셀프개통 버튼과 같이 숨겨요(data-self-cta). 휴대폰과 태블릿에서는 보이지 않습니다.
+// 어디에 놓을지는 놓는 쪽이 정합니다(첫 화면은 src/pages/index.astro 의 .hb-cta 안, 셀프개통 버튼 옆 칸).
+import QRCode from 'qrcode';
+import { SELF_ACTIVATION_URL } from '../consts';
+
+const svg = await QRCode.toString(SELF_ACTIVATION_URL, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#111111', light: '#ffffff' } });
+const host = SELF_ACTIVATION_URL.replace(/^https?:\/\/(www\.)?/, '');
+---
+
+<div class="pq" data-self-cta>
+	<button type="button" class="pq-btn" aria-expanded="false" aria-controls="pq-pop">
+		<svg class="pq-ic" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="currentColor">
+			<path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm8-2h3v3h-3v-3zm5 0h3v3h-3v-3zm-5 5h3v3h-3v-3zm5 0h3v3h-3v-3zm-2.5-2.5h2v2h-2v-2z" />
+		</svg>
+		<span>휴대폰으로<br />이어서 하기</span>
+	</button>
+	<div class="pq-pop" id="pq-pop" role="group" aria-label="휴대폰으로 이어서 하기">
+		<div class="pq-qr" role="img" aria-label="셀프개통 주소 QR 코드" set:html={svg} />
+		<div class="pq-t">
+			<strong>휴대폰 카메라로 찍어 주세요</strong>
+			<p>셀프개통 화면이 휴대폰에서 바로 열려요. 안면인증처럼 카메라를 쓰는 단계가 있어서 휴대폰으로 하면 편해요.</p>
+			<small>{host}</small>
+		</div>
+	</div>
+</div>
+
+<style>
+	/* 기본은 숨김. PC(마우스가 있고 넓은 화면)에서만 보여요. */
+	.pq { display: none; position: relative; }
+	@media (hover: hover) and (pointer: fine) and (min-width: 960px) {
+		/* flex 라서 버튼이 옆 셀프개통 버튼과 같은 높이로 늘어나요 */
+		.pq { display: flex; }
+	}
+	.pq-btn { display: flex; align-items: center; gap: 0.55rem; min-height: 3rem; padding: 0 1.05rem 0 0.95rem; border: 0; border-radius: 999px; font: inherit; font-size: 0.82rem; font-weight: 800; line-height: 1.3; text-align: left; white-space: nowrap; cursor: pointer; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34); color: #fff; }
+	.pq-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+	.pq-btn:hover, .pq.open .pq-btn { background: rgba(255, 255, 255, 0.24); }
+	.pq-ic { flex: none; }
+	.pq-pop { display: none; position: absolute; top: calc(100% + 10px); right: 0; z-index: 30; width: 21.5rem; padding: 0.9rem; border-radius: 16px; background: var(--surface); color: rgb(var(--black)); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3); grid-template-columns: auto minmax(0, 1fr); gap: 0.9rem; align-items: center; text-align: left; }
+	/* 버튼에 마우스를 올리거나, 눌러서 열어 두었을 때 보여요 */
+	.pq:hover .pq-pop, .pq:focus-within .pq-pop, .pq.open .pq-pop { display: grid; }
+	/* 버튼과 QR 사이의 틈에서 마우스가 빠져도 닫히지 않게 틈을 메웁니다 */
+	.pq-pop::before { content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+	.pq-qr { width: 8.4rem; height: 8.4rem; padding: 0.35rem; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }
+	.pq-qr :global(svg) { display: block; width: 100%; height: 100%; }
+	.pq-t strong { display: block; font-size: 0.98rem; line-height: 1.4; }
+	.pq-t p { margin: 0.35rem 0 0; font-size: 0.82rem; line-height: 1.55; color: rgb(var(--gray-dark)); }
+	.pq-t small { display: block; margin-top: 0.4rem; font-size: 0.74rem; color: rgb(var(--gray)); word-break: break-all; }
+</style>
+
+<script>
+	// 눌러서 열어 두기, 바깥을 누르거나 Esc 로 닫기. 처음 볼 때 한 번 기록합니다(pc_qr_open).
+	const box = document.querySelector<HTMLElement>('.pq');
+	const btn = box?.querySelector<HTMLButtonElement>('.pq-btn');
+	if (box && btn) {
+		let seen = false;
+		const note = () => {
+			if (seen) return;
+			seen = true;
+			const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
+			if (gtag) gtag('event', 'pc_qr_open', { page_path: location.pathname });
+		};
+		const set = (open: boolean) => {
+			box.classList.toggle('open', open);
+			btn.setAttribute('aria-expanded', String(open));
+			if (open) note();
+		};
+		btn.addEventListener('click', () => {
+			const open = !box.classList.contains('open');
+			set(open);
+			// 닫을 때는 버튼에 남은 포커스도 풀어야 QR 이 같이 닫혀요(포커스가 있으면 계속 보이게 해 두었어요)
+			if (!open) btn.blur();
+		});
+		box.addEventListener('mouseenter', note);
+		box.addEventListener('focusin', note);
+		document.addEventListener('click', (e) => { if (!box.contains(e.target as Node)) set(false); });
+		document.addEventListener('keydown', (e) => {
+			if (e.key !== 'Escape') return;
+			set(false);
+			if (box.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+		});
+	}
+</script>

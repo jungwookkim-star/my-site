@@ -1,0 +1,69 @@
+---
+// 영어: 방문 개통에 챙길 것 (2026-12-04).
+// 내용은 한국어로 이미 확인된 것만 옮겼어요: src/data/faqs.ts 의 "방문 개통은 어떻게 예약하나요?", "외국인이나 미성년자도 개통할 수 있나요?",
+// "개통 당일에 요금을 충전해야 하나요?", "eSIM으로도 개통할 수 있나요?" 와 src/content/blog/foreigner-minor-activation.md.
+// 외국인에게 필요한 서류는 예약할 때 안내하는 것으로만 적습니다(어떤 서류면 된다고 적지 않아요).
+import EnLayout from '../../layouts/EnLayout.astro';
+import { KAKAO_URL } from '../../consts';
+---
+
+<EnLayout
+	title="What to Bring to Get a Prepaid SIM in Korea (Foreigners) | Connect Mobile"
+	description="A checklist for foreign residents opening a prepaid phone line in Korea: your ID, the 10,000 KRW SIM fee, money for the first top-up, and your phone. In person, by reservation."
+	crumb="What to bring"
+>
+	<section class="en-hero">
+		<span class="tag">Checklist for your visit</span>
+		<h1>What to bring to open a prepaid line</h1>
+		<p>Four things, plus a reservation. Foreign residents activate in person, so everything is checked and set up at the counter.</p>
+	</section>
+
+	<section class="en-sec">
+		<h2>Bring these four things</h2>
+		<ul class="en-check">
+			<li><b>Your ID</b><span>We need a document that proves who you are. When you reserve, tell us whether you have a passport or an Alien Registration Card, and we tell you exactly which documents to bring.</span></li>
+			<li><b>SIM fee: 10,000 KRW</b><span>The SIM card is prepared at the location, so you do not need to buy one before you come.</span></li>
+			<li><b>Money for the first top-up</b><span>Prepaid plans need a top-up on the day you activate. The amount depends on the plan you choose. See <a href="/en/plans/">plans and prices</a>.</span></li>
+			<li><b>The phone you will use</b><span>Bring the phone you want to use with the new line.</span></li>
+		</ul>
+		<div class="en-warn"><p><strong>Please do not send document numbers or photos in advance.</strong> We only need to know which kind of ID you have. Your documents are checked at the counter.</p></div>
+	</section>
+
+	<section class="en-sec">
+		<h2>Before you leave home</h2>
+		<div class="en-facts">
+			<div class="en-card"><strong>Is your reservation confirmed?</strong><p>Every location requires a reservation. Walk-ins may not be possible.</p></div>
+			<div class="en-card"><strong>Do you have the address?</strong><p>We give you the exact address when you book.</p></div>
+			<div class="en-card"><strong>Did we tell you your documents?</strong><p>The documents depend on your situation, so check what we told you when you reserved.</p></div>
+			<div class="en-card"><strong>One line per person</strong><p>A foreign resident can open one line.</p></div>
+		</div>
+	</section>
+
+	<section class="en-sec">
+		<h2>On the day</h2>
+		<ol class="en-steps">
+			<li><b>Visit at your reserved time</b>Go to the location we confirmed with you.</li>
+			<li><b>Your documents are checked</b>This is why foreign residents cannot activate online.</li>
+			<li><b>Your line is activated</b>You pay the SIM fee (10,000 KRW). The SIM card is prepared at the location.</li>
+			<li><b>Top up the same day</b>If a prepaid line is not topped up on the activation day, the number may be suspended or cancelled the next day.</li>
+		</ol>
+	</section>
+
+	<section class="en-sec">
+		<h2>What is not available</h2>
+		<div class="en-card txt">
+			<p><b>Online self-activation.</b> It is only for Korean nationals aged 19 or older.</p>
+			<p><b>eSIM.</b> eSIM activation is also limited to Korean nationals aged 19 or older, so foreign residents use a physical SIM card.</p>
+		</div>
+	</section>
+
+	<section class="en-sec">
+		<h2>Ready to reserve?</h2>
+		<p class="lead">Our service is in Korean. The reservation card makes a Korean message for you.</p>
+		<div class="en-cta" style="margin-top:0">
+			<a class="btn" href="/en/how-to-reserve/">How to reserve</a>
+			<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener">Reserve on KakaoTalk</a>
+		</div>
+		<p class="en-note" style="text-align:center">More: <a href="/en/plans/">plans and prices</a>, <a href="/en/faq/">FAQ</a>, <a href="/en/">overview</a></p>
+	</section>
+</EnLayout>

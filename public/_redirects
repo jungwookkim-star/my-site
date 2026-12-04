@@ -11,4 +11,5 @@
 /go/:src/v /visit/?utm_source=:src&utm_medium=short 302
 /go/:src/c /saving/?utm_source=:src&utm_medium=short 302
 /go/:src/h /hours/?utm_source=:src&utm_medium=short 302
+/go/:src/m /msafer/?utm_source=:src&utm_medium=short 302
 /go/:src /?utm_source=:src&utm_medium=short 302

@@ -167,6 +167,11 @@ add('/glossary/', 'faq', '알뜰폰·선불폰 용어 설명', '처음 보는 �
 add('/terms/', 'trust', '이용·환불·해지 안내', '선불 요금 충전, 해지와 환불 기준', '이용 안내');
 add('/privacy/', 'trust', '개인정보·방문 통계 안내', '수집 항목과 이용 목적', '개인정보 안내');
 add('/en/', 'foreign', 'Prepaid phone plans in Korea', 'For foreign residents|No contract · In-person activation', 'Connect Mobile', 'en');
+// 2026-12-04 추가: 영어 쪽을 네 장으로 나눔 (준비물, 예약 방법, 요금, 자주 묻는 질문)
+add('/en/what-to-bring/', 'foreign', 'What to bring|for a prepaid SIM', 'ID, SIM fee, first top-up|and your phone', 'Connect Mobile', 'en');
+add('/en/how-to-reserve/', 'foreign', 'How to reserve|your activation', 'Reservation required|One KakaoTalk message', 'Connect Mobile', 'en');
+add('/en/plans/', 'foreign', 'Prepaid plans|and prices in Korea', 'KT and LG networks|No contract', 'Connect Mobile', 'en');
+add('/en/faq/', 'foreign', 'Prepaid phone FAQ|for foreign residents', 'eSIM, top-ups, changing plans|and cancelling', 'Connect Mobile', 'en');
 // 2026-11-23 추가: 외국어 페이지는 src/data/foreignLang.ts 의 제목과 설명 문장을 그대로 씁니다.
 // 2026-11-26: 작은 제목은 문장이 끝나는 곳에서 줄을 바꾸도록 '|'만 더했습니다(글자는 그대로).
 add('/ja/', 'foreign', '韓国在住の外国人向け|プリペイドSIM', '契約の縛りも解約金もありません。|事前予約が必要です。', 'Connect Mobile', 'ja');
@@ -181,6 +186,8 @@ add('/second-number/', 'second', '세컨드 번호 만들기', '폰 하나에 �
 // 2026-12-03 추가: 개통 전 O, X 퀴즈
 add('/quiz/', 'faq', '개통 전 1분|O, X 퀴즈', '번호이동 마감, 신분증, 유심 번호, 충전까지 5문제', '개통 퀴즈');
 add('/hours/', 'guide', '휴대폰 개통 시간|지금 되나요?', '신규가입 8시~21시 50분|번호이동 10시~19시 50분', '개통 시간');
+// 2026-12-04 추가: 개통 전에 내 명의 확인하기 (엠세이퍼 가입제한)
+add('/msafer/', 'trouble', '엠세이퍼 가입제한|개통 전에 푸세요', '푸는 곳과 시간 9시~22시|내 명의 휴대폰 조회까지', '개통 전 확인');
 
 // 지역 페이지
 for (const r of REGIONS) add(`/region/${r.slug}/`, 'visit', `${r.name} 선불폰 개통`, `${r.full} · 전국 비대면 셀프개통`, '지역별 안내');

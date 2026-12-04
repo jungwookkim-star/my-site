@@ -1,0 +1,88 @@
+---
+// 영어: 방문 개통 예약 방법 (2026-12-04).
+// 내용은 한국어로 이미 확인된 것만 옮겼어요: src/data/faqs.ts 의 "방문 개통은 어떻게 예약하나요?", "대면 개통은 어디서 하나요?",
+// "외국인이나 미성년자도 개통할 수 있나요?", 상담 시간은 src/consts.ts 의 HOURS(오전 9:00 ~ 오후 10:00), 카카오톡은 언제든 남길 수 있다는 것은 /hours/ 쪽.
+import EnLayout from '../../layouts/EnLayout.astro';
+import EnReserve from '../../components/EnReserve.astro';
+import { EN_REGIONS } from '../../lib/enPlans';
+import { PHONE, PHONE_LINK, KAKAO_URL } from '../../consts';
+---
+
+<EnLayout
+	title="How to Reserve a Prepaid SIM Activation in Korea | Connect Mobile"
+	description="Foreign residents activate a prepaid phone line in person, and every location needs a reservation. What to tell us, when to contact us, and a card that writes the Korean message for you."
+	crumb="How to reserve"
+>
+	<section class="en-hero">
+		<span class="tag">Reservation required</span>
+		<h1>How to reserve an in-person activation</h1>
+		<p>Foreign residents activate at a counter, and every location needs a reservation first. It takes one message on KakaoTalk or one phone call.</p>
+		<div class="en-cta">
+			<a class="btn" href="#card">Make my message</a>
+			<a class="btn ghost" href={PHONE_LINK}>Call {PHONE}</a>
+		</div>
+	</section>
+
+	<section class="en-sec">
+		<h2>Four steps</h2>
+		<ol class="en-steps">
+			<li><b>Make your message</b>Choose your area, date and plan in the <a href="#card">reservation card</a>. It writes a Korean message for you.</li>
+			<li><b>Send it on KakaoTalk</b>Paste the message into our KakaoTalk channel and add your name and phone number. You can also call us.</li>
+			<li><b>We confirm your reservation</b>We tell you the location, its exact address, and which documents to bring.</li>
+			<li><b>Visit and activate</b>Bring what is on the <a href="/en/what-to-bring/">checklist</a>, then top up on the same day.</li>
+		</ol>
+	</section>
+
+	<section class="en-sec">
+		<h2>What to tell us</h2>
+		<div class="en-facts">
+			<div class="en-card"><strong>Name and phone number</strong><p>Add them in the chat. The card does not ask for them.</p></div>
+			<div class="en-card"><strong>Area you want to visit</strong><p>We guide you to a nearby location.</p></div>
+			<div class="en-card"><strong>Date and time</strong><p>Your preferred day, and morning or afternoon.</p></div>
+			<div class="en-card"><strong>The plan you want</strong><p>Not sure yet? Say so, and compare <a href="/en/plans/">plans and prices</a>.</p></div>
+			<div class="en-card"><strong>Passport or Alien Registration Card</strong><p>Only tell us which one you have. Do not send numbers or photos.</p></div>
+		</div>
+	</section>
+
+	<section class="en-sec" id="card">
+		<EnReserve />
+	</section>
+
+	<section class="en-sec">
+		<h2>When can I contact you?</h2>
+		<div class="en-tw">
+			<table class="en-table">
+				<thead><tr><th>How</th><th>When</th><th>Good to know</th></tr></thead>
+				<tbody>
+					<tr><td><b>KakaoTalk</b></td><td>Leave a message at any time</td><td>We answer during our hours, 09:00 to 22:00 every day.</td></tr>
+					<tr><td><b>Phone</b> <a href={PHONE_LINK} style="white-space:nowrap">{PHONE}</a></td><td>09:00 to 22:00 every day</td><td>Our service is in Korean. A Korean-speaking friend can call for you.</td></tr>
+				</tbody>
+			</table>
+		</div>
+		<p class="en-note">Some activations are limited during major holidays.</p>
+	</section>
+
+	<section class="en-sec">
+		<h2>Where can I activate?</h2>
+		<div class="en-card">
+			<p style="margin:0"><b>Seoul, Gasan:</b> Gasan Ask Tower, Gasan-dong, Geumcheon-gu. A reservation is required before you visit.</p>
+			<p style="margin:0.7rem 0 0">We also have in-person locations in the regions below (not Sejong). Every location requires a reservation, and we give you the exact address when you book.</p>
+			<div class="en-regions">
+				{EN_REGIONS.map((r) => <a href={`/region/${r.slug}/`} hreflang="ko">{r.label}</a>)}
+			</div>
+			<p class="en-note" style="text-align:center">Region pages are in Korean.</p>
+		</div>
+	</section>
+
+	<section class="en-sec">
+		<h2>Next</h2>
+		<div class="en-more">
+			<a href="/en/what-to-bring/"><strong>What to bring</strong><span>ID, SIM fee, first top-up and your phone.</span></a>
+			<a href="/en/plans/"><strong>Plans &amp; prices</strong><span>Prepaid plans on the KT and LG networks.</span></a>
+			<a href="/en/faq/"><strong>FAQ</strong><span>eSIM, top-ups, changing plans and cancelling.</span></a>
+		</div>
+		<div class="en-cta">
+			<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener">Open KakaoTalk</a>
+		</div>
+	</section>
+</EnLayout>

@@ -20,6 +20,7 @@ import SimCheck from '../components/SimCheck.astro';
 import GuidePreview from '../components/GuidePreview.astro';
 import WinterSnow from '../components/WinterSnow.astro';
 import PrepCard from '../components/PrepCard.astro';
+import PhoneQr from '../components/PhoneQr.astro';
 import { ktPrepaid, lgPrepaid } from '../data/prepaidPlans';
 import { postpaidPartners } from '../data/postpaidPlans';
 import { ktPrepaidMore, lgPrepaidMore, ktPostpaid, lgPostpaid } from '../data/morePlans';
@@ -488,6 +489,14 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 			.ql-t b { font-size: 0.98rem; color: rgb(var(--black)); }
 			.ql-t small { font-size: 0.8rem; color: rgb(var(--gray)); }
 			.ql-go { flex: 0 0 auto; padding: 0.35rem 0.8rem; border-radius: 999px; background: var(--accent); color: #fff; font-size: 0.82rem; font-weight: 800; }
+			/* PC에서만: 셀프개통 버튼 옆 칸에 "휴대폰으로 이어서 하기" QR (src/components/PhoneQr.astro, 보이는 조건도 그 파일과 같아요).
+			   밤에는 셀프개통 버튼과 QR 칸이 같이 숨고, 밤 버튼이 한 줄을 다 써요. */
+			@media (hover: hover) and (pointer: fine) and (min-width: 960px) {
+				.hb-cta { grid-template-columns: minmax(0, 1fr) auto; }
+				.hb-cta > * { grid-column: 1 / -1; }
+				.hb-cta > .btn.self { grid-column: 1; padding-left: 1.4rem; padding-right: 1.4rem; }
+				.hb-cta > :global(.pq) { grid-column: 2; grid-row: 1; }
+			}
 			/* 밤에만 보이는 히어로 퀴즈 줄 (셀프개통 접수를 기다리는 동안) */
 			.hb-quiz { display: none; }
 			:global(html[data-phase='night']) .hb-quiz { display: block; padding: 0.55rem 1rem; border-radius: 999px; text-align: center; background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); color: #fff; font-size: 0.92rem; font-weight: 800; text-decoration: none; }
@@ -517,6 +526,10 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 			.dr-body { padding: 1.2rem 1.1rem 1.4rem; }
 			.dr-body > .sub:first-child { margin-top: 0; }
 			.dr-body details { box-shadow: none; border: 1px solid var(--line); }
+			/* 자주 묻는 질문의 답 아래 "더 보기" 링크 (2026-12-04, /faq/ 와 같은 모양) */
+			.dr-body details p.fmore { margin-top: 0.5rem; }
+			.fmore a { display: inline-flex; align-items: center; gap: 0.2rem; font-weight: 700; color: var(--accent); text-decoration: none; }
+			.fmore a:hover { text-decoration: underline; }
 			.dr-body .fold { margin-top: 1.2rem; }
 			.drawer .statswrap { margin-top: 0; }
 			.dr-body .ways { grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); }
@@ -553,6 +566,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 					<p>선불폰과 알뜰폰을 비대면으로, KT망과 LG망 중에 고르세요.</p>
 					<div class="hb-cta">
 						<a class="btn self lg" data-self-cta href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a>
+						<PhoneQr />
 						<a class="btn night lg" data-night-cta href="#prep"><span class="nc-t"><span class="mn" aria-hidden="true"></span>셀프개통은 아침 8시부터</span><span class="nc-s">지금은 준비물만 챙겨 두세요 ›</span></a>
 						<a class="hb-quiz" href="/quiz/">기다리는 동안 1분 개통 퀴즈 풀기 ›</a>
 						<div class="hb-row">
@@ -801,7 +815,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 						<summary><span class="dr-ic"><Icon name="chat" /></span><span class="dr-t"><h2>자주 묻는 질문</h2><small>준비물, 유심, 미납, 약정, 외국인과 미성년자</small></span></summary>
 						<div class="dr-body">
 							{faqs.map((f) => (
-								<details><summary>{f.q}</summary><p>{f.a}</p></details>
+								<details><summary>{f.q}</summary><p>{f.a}</p>{f.more && <p class="fmore"><a href={f.more.href}>{f.more.t}<Icon name="arrow" /></a></p>}</details>
 							))}
 							<p style="text-align:center;margin-top:1.2rem"><a class="btn ghost" href="/faq/">질문 {faqTotal}개 전체 보기<Icon name="arrow" /></a></p>
 						</div>

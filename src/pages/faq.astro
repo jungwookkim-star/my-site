@@ -40,6 +40,10 @@ import GlossTips from '../components/GlossTips.astro';
 			details { background: var(--surface); border-radius: 12px; box-shadow: var(--box-shadow); padding: 0.9rem 1.2rem; margin-bottom: 0.7rem; }
 			summary { cursor: pointer; font-weight: 700; }
 			details p { margin: 0.6rem 0 0; font-size: 0.93rem; color: rgb(var(--gray-dark)); }
+			/* 답 아래 "더 보기" 링크: 그 질문을 따로 자세히 다룬 쪽으로 갑니다 (2026-12-04) */
+			details p.fmore { margin-top: 0.5rem; }
+			.fmore a { display: inline-flex; align-items: center; gap: 0.2rem; font-weight: 700; color: var(--accent); text-decoration: none; }
+			.fmore a:hover { text-decoration: underline; }
 			.src { margin-top: 2rem; font-size: 0.82rem; color: rgb(var(--gray)); text-align: center; }
 			.help { text-align: center; background: var(--surface); border-radius: 16px; box-shadow: var(--box-shadow); padding: 2rem 1rem; margin-top: 2.5rem; }
 			.help h2 { margin: 0 0 0.4rem; font-size: 1.4rem; }
@@ -66,7 +70,13 @@ import GlossTips from '../components/GlossTips.astro';
 			{faqGroups.map((g, i) => (
 				<section class="fg" id={`g${i}`}>
 					<h2 class="grp">{g.title}</h2>
-					{g.items.map((f) => <details data-q={(f.q + ' ' + f.a).toLowerCase()}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+					{g.items.map((f) => (
+						<details data-q={(f.q + ' ' + f.a).toLowerCase()}>
+							<summary>{f.q}</summary>
+							<p>{f.a}</p>
+							{f.more && <p class="fmore"><a href={f.more.href}>{f.more.t}<Icon name="arrow" /></a></p>}
+						</details>
+					))}
 				</section>
 			))}
 			<p id="fnone" hidden>찾는 질문이 없어요. 아래 버튼으로 편하게 문의해 주세요.</p>
