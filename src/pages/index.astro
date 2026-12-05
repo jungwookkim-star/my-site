@@ -25,10 +25,12 @@ import { ktPrepaid, lgPrepaid } from '../data/prepaidPlans';
 import { postpaidPartners } from '../data/postpaidPlans';
 import { ktPrepaidMore, lgPrepaidMore, ktPostpaid, lgPostpaid } from '../data/morePlans';
 import { homeFaqs, faqGroups } from '../data/faqs';
-const allPlanPrices = [...ktPrepaid, ...lgPrepaid, ...ktPrepaidMore, ...lgPrepaidMore, ...ktPostpaid, ...lgPostpaid, ...postpaidPartners.flatMap((x) => x.plans)]
-	.map((x) => Number(x.price.replace(/[^0-9]/g, '')))
-	.filter((n) => n > 0);
-const heroMinPrice = Math.min(...allPlanPrices).toLocaleString('ko-KR');
+// 첫 화면 큰 문구 아래 작은 줄에 쓰는 가장 싼 월 요금입니다. 선불과 알뜰(후불)을 따로 계산해요.
+// (2026-12-05 큰 문구를 "집에서 10분, 선불폰 셀프개통"으로 바꾸면서 나눴어요. 선불폰 옆에 알뜰 요금제 값이 붙지 않게 하려는 거예요.)
+const minPriceOf = (plans: { price: string }[]) =>
+	Math.min(...plans.map((x) => Number(x.price.replace(/[^0-9]/g, ''))).filter((n) => n > 0)).toLocaleString('ko-KR');
+const heroPrepaidMin = minPriceOf([...ktPrepaid, ...lgPrepaid, ...ktPrepaidMore, ...lgPrepaidMore]);
+const heroPostpaidMin = minPriceOf([...ktPostpaid, ...lgPostpaid, ...postpaidPartners.flatMap((x) => x.plans)]);
 import { REGIONS } from '../data/regions';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
@@ -561,9 +563,9 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 					<span class="orb orb-sm" aria-hidden="true"></span>
 					<a class="mini-mascot" data-ask="mascot_mobile" href={KAKAO_URL} target="_blank" rel="noopener" aria-label="궁금한 점 고르고 상담하기"><span><em class="ph-d">뭐가 궁금하세요?</em><em class="ph-n">아침에 먼저 답해요</em></span><img src="/brand/mascot.webp" alt="" width="209" height="360" fetchpriority="high" /></a>
 					<span class="badge">약정 0원, 위약금 0원</span>
-					<span class="winter-chip" data-winter hidden>❄ 추운 날엔 집에서 10분 셀프개통</span>
-					<h1>월 {heroMinPrice}원부터,<br />약정 없이 시작하세요</h1>
-					<p>선불폰과 알뜰폰을 비대면으로, KT망과 LG망 중에 고르세요.</p>
+					<span class="winter-chip" data-winter hidden>❄ 추운 날엔 매장 안 가도 돼요</span>
+					<h1>집에서 10분,<br />선불폰 셀프개통</h1>
+					<p>선불폰은 월 {heroPrepaidMin}원부터, 알뜰폰은 월 {heroPostpaidMin}원부터예요.</p>
 					<div class="hb-cta">
 						<a class="btn self lg" data-self-cta href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a>
 						<PhoneQr />
