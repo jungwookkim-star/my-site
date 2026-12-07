@@ -3,12 +3,17 @@ import Icon from './Icon.astro';
 import { ktPrepaid, lgPrepaid, type PrepaidPlan } from '../data/prepaidPlans';
 import { ktPrepaidMore, lgPrepaidMore } from '../data/morePlans';
 import { KAKAO_URL } from '../consts';
+import { dataShort, gbOf, priceOf, voiceFree, voiceShort, type PlanRow } from '../lib/planMeta';
 
 interface Props {
-	plans: PrepaidPlan[];
+	plans?: PrepaidPlan[];
+	/** 넘기면 카드 격자 대신 "한 줄 목록"으로 그립니다. 줄을 누르면 그 아래로 카드 내용이 펼쳐져요. (/plans/, 2026-12-07) */
+	rows?: PlanRow[];
 	compare?: boolean;
 }
-const { plans, compare = false } = Astro.props;
+const { plans = [], rows, compare = false } = Astro.props;
+const rowMode = !!rows;
+const list: PlanRow[] = rows ?? plans.map((plan) => ({ plan, group: '', label: '' }));
 
 // 2026-11-17: 선불 요금제 카드에 "첫 달 영수증"을 붙입니다(후불 요금제에는 붙이지 않음).
 // 사실 근거: 셀프개통 유심 8,800원(편의점, 퀵 배송은 배송비 무료), 방문 개통 유심비 1만원(글 foreigner-minor-activation),
@@ -20,9 +25,11 @@ const SIM = 8800;
 const VISIT_SIM = 10000;
 const ESIM = 2750;
 const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
+// 선불 요금제의 통신망. 선불이 아니면 빈 글자(알뜰 요금제에는 "이 요금제로 개통하기" 버튼과 영수증을 붙이지 않습니다).
+const netOf = (p: PrepaidPlan) => (KT_PRE.has(p.name) ? 'KT' : LG_PRE.has(p.name) ? 'LG' : '');
 function receiptOf(p: PrepaidPlan) {
-	const net = KT_PRE.has(p.name) ? 'KT' : LG_PRE.has(p.name) ? 'LG' : '';
-	const month = Number(p.price.replace(/[^0-9]/g, ''));
+	const net = netOf(p);
+	const month = priceOf(p);
 	if (!net || !month) return null;
 	return { month, self: month + SIM, visit: month + VISIT_SIM, esim: net === 'LG' ? month + ESIM : 0 };
 }
@@ -40,16 +47,20 @@ function dataPct(text: string): number {
 }
 ---
 
-<div class="plan-grid">
+<div class={rowMode ? 'plan-list' : 'plan-grid'}>
 	{
-		plans.map((p) => {
+		list.map((row, i) => {
+			const p = row.plan;
 			const r = receiptOf(p);
-			return (
-			<article class="plan" data-name={p.name} data-price={p.price} data-voice={p.voice} data-sms={p.sms} data-data={p.data} data-datanote={p.dataNote ?? ""} data-daily={p.daily ?? ""} data-note={p.note ?? ""} data-first={r ? won(r.self) : ""} data-kakao={KAKAO_URL}>
-				<header>
-					<h3>{p.name}</h3>
-					{p.badge && <span class="pbadge">{p.badge}</span>}
-				</header>
+			const net = netOf(p);
+			const card = (
+			<article class="plan" data-name={p.name} data-price={p.price} data-voice={p.voice} data-sms={p.sms} data-data={p.data} data-datanote={p.dataNote ?? ""} data-daily={p.daily ?? ""} data-note={p.note ?? ""} data-first={r ? won(r.self) : ""} data-net={net} data-esim={r && r.esim ? won(r.esim) : ""} data-kakao={KAKAO_URL}>
+				{!rowMode && (
+					<header>
+						<h3>{p.name}</h3>
+						{p.badge && <span class="pbadge">{p.badge}</span>}
+					</header>
+				)}
 				<dl>
 					<div><dt>음성</dt><dd>{p.voice}</dd></div>
 					<div><dt>문자</dt><dd>{p.sms}</dd></div>
@@ -63,10 +74,14 @@ function dataPct(text: string): number {
 					</div>
 				</dl>
 				{p.note && <p class="pnote">※ {p.note}</p>}
-				<footer>
-					<strong>월 {p.price}</strong>
-					{p.daily && <span>{p.daily}</span>}
-				</footer>
+				{rowMode ? (
+					p.daily && <p class="pr-daily">일 기본료 {p.daily.replace(/^일\s*/, '')}</p>
+				) : (
+					<footer>
+						<strong>월 {p.price}</strong>
+						{p.daily && <span>{p.daily}</span>}
+					</footer>
+				)}
 				{r && (
 					<details class="rcpt" data-plan={p.name}>
 						<summary><Icon name="receipt" />첫 달 영수증 보기</summary>
@@ -84,10 +99,24 @@ function dataPct(text: string): number {
 						</div>
 					</details>
 				)}
-				<button type="button" class="ask" data-plan={p.name} data-kakao={KAKAO_URL}><Icon name="chat" />이 요금제로 문의하기</button>
+				<div class="pacts">
+					{r && <button type="button" class="pick" data-plan={p.name} data-net={net} data-price={p.price} data-first={won(r.self)} data-esim={r.esim ? won(r.esim) : ""}><Icon name="rocket" />이 요금제로 개통하기</button>}
+					<button type="button" class="ask" data-plan={p.name} data-kakao={KAKAO_URL}><Icon name="chat" />이 요금제로 문의하기</button>
+				</div>
 				{compare && <div class="cmp-row"><label class="cmp-l"><input type="checkbox" class="cmp" />비교에 담기</label><button type="button" class="plink" data-name={p.name}>링크 복사</button></div>}
 			</article>
 			);
+			return rowMode ? (
+				<details class="prow" data-g={row.group} data-i={i} data-price={priceOf(p)} data-gb={gbOf(p)} data-uv={voiceFree(p) ? '1' : '0'} data-plan={p.name}>
+					<summary>
+						<h3 class="pr-name">{p.name}{p.badge && <span class="pbadge">{p.badge}</span>}</h3>
+						<strong class="pr-price">월 {p.price}</strong>
+						<span class="pr-meta">{row.label && <span>{row.label}</span>}<span>데이터 {dataShort(p)}</span><span>통화 {voiceShort(p)}</span></span>
+						<span class="pr-more" aria-hidden="true"><span class="o">자세히</span><span class="c">접기</span></span>
+					</summary>
+					{card}
+				</details>
+			) : card;
 		})
 	}
 </div>
@@ -109,8 +138,33 @@ function dataPct(text: string): number {
 	.plan footer { display: flex; justify-content: space-between; align-items: baseline; margin-top: 0.8rem; padding-top: 0.8rem; border-top: 2px solid rgb(var(--gray-light)); }
 	.plan footer strong { font-size: 1.3rem; color: var(--accent); }
 	.plan footer span { font-size: 0.8rem; color: rgb(var(--gray)); }
-	.ask { margin-top: 0.8rem; padding: 0.65rem 1rem; border: 0; border-radius: 999px; background: #fee500; color: #191919; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: transform 0.15s; }
+	.pacts { display: grid; gap: 0.5rem; margin-top: 0.8rem; }
+	.ask { padding: 0.65rem 1rem; border: 0; border-radius: 999px; background: #fee500; color: #191919; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: transform 0.15s; }
 	.ask:hover { transform: translateY(-2px); }
+	/* 이 요금제로 개통하기 (2026-12-07): 선불 요금제에만 붙고, 누르면 PickSheet 안내창이 열려요. 빨강은 셀프개통으로 가는 버튼에만 씁니다. */
+	.pick { padding: 0.7rem 1rem; border: 0; border-radius: 999px; background: #d92d20; color: #fff; font: inherit; font-size: 0.92rem; font-weight: 800; cursor: pointer; transition: transform 0.15s; }
+	.pick:hover { transform: translateY(-2px); }
+
+	/* 한 줄 목록 (2026-12-07): /plans/ 가 씁니다. 줄을 누르면 그 아래로 카드 내용이 펼쳐져요. */
+	.plan-list { display: grid; gap: 0.55rem; }
+	.prow { background: var(--surface); border-radius: 16px; box-shadow: 0 1px 2px rgba(var(--gray), 10%), 0 4px 14px rgba(var(--gray), 10%); }
+	.prow > summary { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.8rem; row-gap: 0.2rem; align-items: baseline; padding: 0.8rem 1rem; cursor: pointer; border-radius: inherit; }
+	.prow > summary::-webkit-details-marker { display: none; }
+	.prow[open] > summary { color: inherit; }
+	.pr-name { grid-column: 1; grid-row: 1; margin: 0; font-size: 1rem; line-height: 1.35; letter-spacing: -0.01em; }
+	.pr-name .pbadge { display: inline-block; margin-left: 0.4rem; vertical-align: 0.08em; line-height: 1.5; }
+	.pr-price { grid-column: 2; grid-row: 1; font-size: 1.05rem; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+	.pr-meta { grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 0.05rem 0.75rem; font-size: 0.8rem; color: rgb(var(--gray)); }
+	.pr-more { grid-column: 2; grid-row: 2; justify-self: end; font-size: 0.76rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
+	.pr-more::after { content: ' ▾'; }
+	.pr-more .c, .prow[open] .pr-more .o { display: none; }
+	.prow[open] .pr-more .c { display: inline; }
+	.prow[open] .pr-more::after { content: ' ▴'; }
+	.prow > .plan { background: transparent; box-shadow: none; border: 0; border-top: 1px dashed rgb(var(--gray-light)); border-radius: 0; margin: 0 1rem; padding: 0.3rem 0 1rem; }
+	.prow > .plan:hover { transform: none; box-shadow: none; border-color: rgb(var(--gray-light)); }
+	.prow > .plan dl div:first-child { border-top: 0; }
+	.pr-daily { margin: 0.5rem 0 0; font-size: 0.82rem; color: rgb(var(--gray)); }
+	.prow.flash { animation: planflash 2.6s ease; }
 	.cmp-row { display: flex; align-items: center; justify-content: center; gap: 0.9rem; margin-top: 0.6rem; }
 	.cmp-row .cmp-l { margin-top: 0; }
 	.plink { border: 0; background: transparent; color: rgb(var(--gray)); font: inherit; font-size: 0.8rem; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0.2rem 0.3rem; }
@@ -218,11 +272,14 @@ function dataPct(text: string): number {
 	.cmp-table td.best { background: var(--surface-3); }
 	.cmp-table .tag { display: inline-block; margin-left: 0.4rem; background: #d92d20; color: #fff; font-size: 0.68rem; padding: 0.05rem 0.5rem; border-radius: 999px; vertical-align: middle; }
 	.cmp-table td.note { color: var(--warn); font-size: 0.82rem; }
-	.cmp-table .ask { margin-top: 0; width: 100%; }
+	/* 비교창의 버튼은 스크립트가 만들어서 위쪽 카드 모양이 닿지 않아요. 여기서 따로 모양을 줍니다. */
+	.cmp-table .ask, .cmp-table .pick { display: block; width: 100%; margin: 0; border: 0; border-radius: 999px; padding: 0.6rem 0.6rem; font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+	.cmp-table .ask { background: #fee500; color: #191919; }
+	.cmp-table .pick { background: #d92d20; color: #fff; margin-bottom: 0.45rem; }
 </style>
 
 <script>
-	type Plan = { name: string; price: string; voice: string; sms: string; data: string; datanote: string; daily: string; note: string; kakao: string; first: string };
+	type Plan = { name: string; price: string; voice: string; sms: string; data: string; datanote: string; daily: string; note: string; kakao: string; first: string; net: string; esim: string };
 	const MAX = 3;
 	const picked = new Map<string, Plan>();
 	let tray: HTMLElement | null = null;
@@ -252,7 +309,7 @@ function dataPct(text: string): number {
 
 	function readPlan(card: HTMLElement): Plan {
 		const d = card.dataset;
-		return { name: d.name ?? '', price: d.price ?? '', voice: d.voice ?? '', sms: d.sms ?? '', data: d.data ?? '', datanote: d.datanote ?? '', daily: d.daily ?? '', note: d.note ?? '', kakao: d.kakao ?? '', first: d.first ?? '' };
+		return { name: d.name ?? '', price: d.price ?? '', voice: d.voice ?? '', sms: d.sms ?? '', data: d.data ?? '', datanote: d.datanote ?? '', daily: d.daily ?? '', note: d.note ?? '', kakao: d.kakao ?? '', first: d.first ?? '', net: d.net ?? '', esim: d.esim ?? '' };
 	}
 
 	function renderTray() {
@@ -343,6 +400,19 @@ function dataPct(text: string): number {
 		last.appendChild(document.createElement('th'));
 		plans.forEach((p) => {
 			const td = last.insertCell();
+			// 선불 요금제(통신망을 아는 요금제)에는 "이 요금제로 개통하기"도 같이 둡니다. 누르면 PickSheet 안내창이 열려요.
+			if (p.net && p.first) {
+				const go = document.createElement('button');
+				go.type = 'button';
+				go.className = 'pick';
+				go.dataset.plan = p.name;
+				go.dataset.net = p.net;
+				go.dataset.price = p.price;
+				go.dataset.first = p.first;
+				go.dataset.esim = p.esim;
+				go.textContent = '이 요금제로 개통하기';
+				td.appendChild(go);
+			}
 			const b = document.createElement('button');
 			b.type = 'button';
 			b.className = 'ask';
@@ -388,8 +458,10 @@ function dataPct(text: string): number {
 		'toggle',
 		(e) => {
 			const d = e.target as HTMLDetailsElement;
-			if (!d.classList?.contains('rcpt') || !d.open) return;
-			gtag('event', 'receipt_open', { page_path: location.pathname, plan: d.dataset.plan ?? '' });
+			if (!d.open || !d.classList) return;
+			if (d.classList.contains('rcpt')) gtag('event', 'receipt_open', { page_path: location.pathname, plan: d.dataset.plan ?? '' });
+			// 요금제 목록에서 한 줄을 펼친 횟수 (2026-12-07)
+			else if (d.classList.contains('prow')) gtag('event', 'plan_row_open', { page_path: location.pathname, plan: d.dataset.plan ?? '' });
 		},
 		true,
 	);
@@ -432,30 +504,43 @@ function dataPct(text: string): number {
 			document.querySelector<HTMLButtonElement>(`.filter[data-scope="${hiddenGroup.dataset.scope}"] button[data-f="all"]`)?.click();
 			hiddenGroup.hidden = false;
 		}
+		// 요금제 목록(/plans/)은 탭, 조건, "더 보기" 때문에 줄이 가려져 있을 수 있어요. 그 쪽 스크립트가 이 신호를 받아 줄을 보이게 합니다.
+		document.dispatchEvent(new CustomEvent('plan:reveal', { detail: card }));
 	}
-	const qs = new URLSearchParams(location.search);
-	const onePlan = qs.get('p');
-	const cmpNames = qs.get('cmp');
-	if (onePlan) {
-		const c = findCard(onePlan);
-		if (c) {
-			reveal(c);
-			setTimeout(() => {
-				c.scrollIntoView({ block: 'center' });
-				c.classList.add('flash');
-			}, 200);
+	function fromLink() {
+		const qs = new URLSearchParams(location.search);
+		const onePlan = qs.get('p');
+		const cmpNames = qs.get('cmp');
+		if (onePlan) {
+			const c = findCard(onePlan);
+			if (c) {
+				reveal(c);
+				const box = c.closest<HTMLElement>('.prow') ?? c;
+				setTimeout(() => {
+					box.scrollIntoView({ block: 'center' });
+					box.classList.add('flash');
+				}, 200);
+			}
+		}
+		if (cmpNames) {
+			cmpNames.split('|').slice(0, MAX).forEach((n) => {
+				const c = findCard(n);
+				const box = c?.querySelector<HTMLInputElement>('.cmp');
+				if (c && box && !box.checked) {
+					reveal(c);
+					box.checked = true;
+					box.dispatchEvent(new Event('change', { bubbles: true }));
+				}
+			});
+			if (picked.size >= 2) setTimeout(openDialog, 250);
 		}
 	}
-	if (cmpNames) {
-		cmpNames.split('|').slice(0, MAX).forEach((n) => {
-			const c = findCard(n);
-			const box = c?.querySelector<HTMLInputElement>('.cmp');
-			if (c && box && !box.checked) {
-				reveal(c);
-				box.checked = true;
-				box.dispatchEvent(new Event('change', { bubbles: true }));
-			}
-		});
-		if (picked.size >= 2) setTimeout(openDialog, 250);
+	// 쪽의 다른 스크립트(요금제 목록의 탭과 조건)가 모두 준비된 다음에 한 번만 실행합니다.
+	let linked = false;
+	const runLink = () => { if (!linked) { linked = true; fromLink(); } };
+	if (document.readyState === 'complete') runLink();
+	else {
+		document.addEventListener('DOMContentLoaded', runLink);
+		window.addEventListener('load', runLink);
 	}
 </script>

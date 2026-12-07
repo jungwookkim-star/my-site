@@ -141,6 +141,14 @@ import { KAKAO_URL } from '../consts';
 		}
 		backEl.addEventListener('click', () => { if (i > 0) { i--; show(); } });
 		root.querySelector('.sc-again')?.addEventListener('click', () => { i = 0; ans = {}; show(); });
+		// "내 개통 길"(MyPath)에서 넘어올 때: 통신망을 이미 알면 첫 질문은 건너뜁니다. KT망 선불은 실물 유심뿐이라 바로 결과를 보여 줘요.
+		window.addEventListener('sim:preset', (e) => {
+			const net = (e as CustomEvent<{ net?: string }>).detail?.net;
+			if (net !== 'ktpre' && net !== 'lgpre') return;
+			ans = { net };
+			if (net === 'ktpre') result();
+			else { i = 1; show(); }
+		});
 		show();
 	}
 </script>

@@ -1,4 +1,10 @@
 ---
+// 요금제 안내 쪽.
+// 2026-12-07 가볍게 고침: 선불과 알뜰을 탭으로 나누고(선불 먼저), 요금제를 한 줄씩 보여 줍니다.
+//   줄을 누르면 그 아래로 자세한 내용(음성, 문자, 데이터, 첫 달 영수증, 개통하기와 문의하기 버튼)이 펼쳐져요.
+//   통신망이나 제휴처, 조건(요금, 데이터, 통화), 정렬(추천순, 가격 낮은 순, 데이터 많은 순)을 고를 수 있어요.
+//   요금제 내용은 그대로이고(src/data), 모든 요금제가 처음부터 쪽 안에 들어 있어요(스크립트가 꺼져 있으면 전부 보입니다).
+//   ?p=요금제 이름, ?cmp=이름|이름 링크는 예전처럼 그 요금제를 펼쳐서 보여 줍니다(PlanCards 의 plan:reveal 신호).
 import PageHead from '../components/PageHead.astro';
 import VerifiedStamp from '../components/VerifiedStamp.astro';
 import Icon from '../components/Icon.astro';
@@ -10,6 +16,7 @@ import PlanCards from '../components/PlanCards.astro';
 import { ktPrepaid, lgPrepaid } from '../data/prepaidPlans';
 import { postpaidPartners } from '../data/postpaidPlans';
 import { ktPrepaidMore, lgPrepaidMore, lgPostpaid, ktPostpaid } from '../data/morePlans';
+import { priceOf, type PlanRow } from '../lib/planMeta';
 import { PHONE, PHONE_LINK, KAKAO_URL, SELF_ACTIVATION_URL } from '../consts';
 
 const postpaid = [
@@ -24,34 +31,110 @@ const prepaid = [
 	{ src: '/cards/kt-prepaid-table.webp', alt: 'KT 선불 요금제 표 - 선불 LTE기본1, 396, 459 등' },
 	{ src: '/cards/lg-prepaid-table.webp', alt: 'LG 선불 요금제 표 - L망 선불 기본1, 396, 5G 20GB+ 등' },
 ];
+
+// 추천순(처음 보이는 차례): BEST 표시 요금제 → 추천 요금제(요금 낮은 순) → 나머지(요금 낮은 순).
+// 처음에는 앞의 FIRST 개만 보이고 "더 보기"를 누르면 모두 보여요.
+const FIRST = 8;
+const rank = (r: PlanRow) => (r.plan.badge === 'BEST' ? 0 : r.featured ? 1 : 2);
+const byRec = (a: PlanRow, b: PlanRow) => rank(a) - rank(b) || priceOf(a.plan) - priceOf(b.plan);
+const preRows: PlanRow[] = [
+	...ktPrepaid.map((plan) => ({ plan, group: 'kt', label: 'KT망', featured: true })),
+	...lgPrepaid.map((plan) => ({ plan, group: 'lg', label: 'LG망', featured: true })),
+	...ktPrepaidMore.map((plan) => ({ plan, group: 'kt', label: 'KT망' })),
+	...lgPrepaidMore.map((plan) => ({ plan, group: 'lg', label: 'LG망' })),
+].sort(byRec);
+
+// 알뜰(후불): 제휴 요금제는 제휴처마다 5개씩이라, 제휴처를 고르면 그 5개가 한 표처럼 나옵니다. 처음에는 첫 제휴처가 골라져 있어요.
+const POST_FIRST = postpaidPartners[0].key;
+const postRows: PlanRow[] = [
+	...postpaidPartners.flatMap((pt) => pt.plans.map((plan) => ({ plan, group: pt.key, label: 'KT망', featured: true }))),
+	...ktPostpaid.map((plan) => ({ plan, group: 'ktpost', label: 'KT망' })),
+	...lgPostpaid.map((plan) => ({ plan, group: 'lgpost', label: 'LG망' })),
+];
+const conds = [
+	{ c: 'p20', t: '2만 원 이하' },
+	{ c: 'p40', t: '4만 원 이하' },
+	{ c: 'gb10', t: '데이터 10GB 이상' },
+	{ c: 'uv', t: '통화 기본제공' },
+];
+const sorts = [
+	{ s: 'rec', t: '추천순' },
+	{ s: 'price', t: '가격 낮은 순' },
+	{ s: 'data', t: '데이터 많은 순' },
+];
 ---
 
 <!doctype html>
 <html lang="ko">
 	<head>
 		<BaseHead title="선불폰 요금제 비교 KT, LG 선불, 알뜰 요금 | 커넥트모바일" description="KT망, LG망 선불폰 요금제와 KT망 알뜰 결합 요금제를 한눈에 비교하세요. 월 12,100원부터, 약정, 위약금 없음." />
+		<!-- 탭(선불, 알뜰)을 첫 화면이 그려지기 전에 정합니다. 주소 끝의 #postpaid, #prepaid 가 먼저이고, 없으면 이번 방문에 마지막으로 본 탭이에요. -->
+		<script is:inline>
+			(function () {
+				var d = document.documentElement;
+				d.classList.add('pjs');
+				try {
+					var h = location.hash;
+					var p = h === '#postpaid' ? 'postpaid' : h === '#prepaid' ? 'prepaid' : sessionStorage.getItem('plans-pane');
+					d.setAttribute('data-pane', p === 'postpaid' ? 'postpaid' : 'prepaid');
+				} catch (e) { d.setAttribute('data-pane', 'prepaid'); }
+			})();
+		</script>
 		<style>
-			.tabs { position: sticky; top: 0; z-index: 5; padding: 0.5rem 0; background: var(--surface-3); display: flex; gap: 0.5rem; justify-content: center; margin: 1rem 0 2rem; }
-			.tabs a { padding: 0.5rem 1.2rem; border-radius: 999px; background: rgb(var(--gray-light)); text-decoration: none; color: var(--black); font-weight: 700; }
+			.ptabs { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; max-width: 34rem; margin: 1.2rem auto 0; padding: 0.5rem 0; background: var(--surface-3); }
+			.ptabs a { display: grid; justify-items: center; gap: 0.05rem; padding: 0.55rem 0.6rem; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); text-decoration: none; color: rgb(var(--gray-dark)); line-height: 1.3; }
+			.ptabs a b { font-size: 1rem; }
+			.ptabs a small { font-size: 0.74rem; color: rgb(var(--gray)); }
+			:global(html[data-pane='prepaid']) .ptabs a[data-pane='prepaid'],
+			:global(html[data-pane='postpaid']) .ptabs a[data-pane='postpaid'] { background: var(--accent); color: #fff; box-shadow: none; }
+			:global(html[data-pane='prepaid']) .ptabs a[data-pane='prepaid'] small,
+			:global(html[data-pane='postpaid']) .ptabs a[data-pane='postpaid'] small { color: rgba(255, 255, 255, 0.86); }
+			@media (min-width: 721px) { .ptabs { top: 4.2rem; } }
+			/* 휴대폰에서는 오른쪽 위 신호 막대(SignalBar)가 탭 글자를 가리지 않게 탭 줄 아래로 내립니다. */
+			/* SignalBar 자기 모양(.sig + 부품 표시)보다 앞서도록 선택자를 한 단계 더 무겁게 씁니다. */
+			@media (max-width: 720px) { :global(html .sig.sig) { top: calc(4.9rem + env(safe-area-inset-top, 0px)); } }
+
+			.pane { scroll-margin-top: 5rem; }
+			@media (min-width: 721px) { .pane { scroll-margin-top: 9.5rem; } }
+			/* 스크립트가 켜져 있으면 고른 탭만 보입니다. 꺼져 있으면 두 묶음이 모두 보여요. */
+			:global(html.pjs[data-pane='prepaid']) #postpaid, :global(html.pjs[data-pane='postpaid']) #prepaid { display: none; }
+			/* 스크립트가 줄을 정리하기 전에도 같은 모양으로 보이게(화면이 덜컹거리지 않게) 처음 모양을 미리 맞춥니다.
+			   n + 9 는 위 FIRST(8) 다음 줄부터, milli 는 첫 제휴처(POST_FIRST)예요. 그 값을 바꾸면 여기도 같이 바꿔 주세요. */
+			:global(html.pjs) #prepaid :global(.plan-list:not(.ready) > .prow:nth-child(n + 9)) { display: none; }
+			:global(html.pjs) #postpaid :global(.plan-list:not(.ready) > .prow:not([data-g='milli'])) { display: none; }
+
+			h2 { text-align: center; margin: 1.6rem 0 0.4rem; font-size: clamp(1.35rem, 3vw + 0.5rem, 1.8rem); }
+			.lead { text-align: center; margin: 0 auto 1rem; max-width: 40rem; font-size: 0.9rem; color: rgb(var(--gray)); }
+			.pctl { display: grid; gap: 0.55rem; margin: 0 0 0.7rem; padding: 0.8rem 0.9rem; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+			.pctl > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+			.pctl .lb { flex: 0 0 auto; width: 2.4rem; font-size: 0.78rem; font-weight: 800; color: rgb(var(--gray)); }
+			.pctl button { border: 0; padding: 0.42rem 0.9rem; border-radius: 999px; background: rgb(var(--gray-light)); color: rgb(var(--gray-dark)); font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+			.pctl .filter button.on, .pctl .sort button.on { background: var(--accent); color: #fff; }
+			.pctl .cond button { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); }
+			.pctl .cond button[aria-pressed='true'] { background: var(--surface-2); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+			.pctl .cond button[aria-pressed='true']::before { content: '✓ '; }
+			.pcount { margin: 0 0.2rem 0.5rem; font-size: 0.84rem; font-weight: 700; color: rgb(var(--gray)); min-height: 1.3em; }
+			.pempty { margin: 0.6rem 0 0; padding: 1rem; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); text-align: center; font-size: 0.92rem; }
+			.pempty button, .pmore { border: 0; font: inherit; font-weight: 700; cursor: pointer; border-radius: 999px; }
+			.pempty button { margin-left: 0.4rem; padding: 0.35rem 0.9rem; background: var(--accent); color: #fff; font-size: 0.86rem; }
+			.pmore { display: block; margin: 0.8rem auto 0; padding: 0.65rem 1.5rem; background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); font-size: 0.92rem; }
+			.pempty[hidden], .pmore[hidden] { display: none; }
+
 			.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 1.2rem; }
 			.grid img { width: 100%; height: auto; border-radius: 12px; box-shadow: var(--box-shadow); margin: 0; }
-			h2 { text-align: center; margin-top: 3rem; scroll-margin-top: 4.5rem; }
-			.filter { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 1.5rem; }
-			.more { background: var(--surface); border-radius: 12px; box-shadow: var(--box-shadow); padding: 0.9rem 1.2rem; margin-top: 1.2rem; }
-			.more summary { cursor: pointer; font-weight: 700; }
-			.more[open] summary { margin-bottom: 1rem; }
-			.imgs { background: var(--surface); border-radius: 12px; box-shadow: var(--box-shadow); padding: 0.9rem 1.2rem; margin-top: 2rem; }
+			.imgs { background: var(--surface); border-radius: 12px; box-shadow: var(--box-shadow); padding: 0.9rem 1.2rem; margin-top: 1.4rem; }
 			.imgs summary { cursor: pointer; font-weight: 700; }
 			.imgs .grid { margin-top: 1rem; }
-			.filter button { border: 0; padding: 0.5rem 1.2rem; border-radius: 999px; background: rgb(var(--gray-light)); font: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
-			.filter button.on { background: var(--accent); color: #fff; }
-			.group[hidden] { display: none; }
-			.carrier { margin: 2.5rem 0 1rem; font-size: 1.3rem; }
 			.note { text-align: center; font-size: 0.85rem; color: rgb(var(--gray)); }
 			.cta { text-align: center; margin-top: 2rem; }
 			.btn { display: inline-block; margin: 0.3rem; padding: 0.7rem 1.4rem; border-radius: 999px; text-decoration: none; font-weight: 700; background: var(--accent); color: #fff; }
 			.btn.alt { background: #fee500; color: #191919; }
 			.btn.self { background: #d92d20; color: #fff; }
+			.cta .btn.night { background: var(--night-btn); color: #fff; }
+			@media (max-width: 480px) {
+				.pctl { padding: 0.7rem 0.7rem; }
+				.pctl button { padding: 0.42rem 0.75rem; font-size: 0.84rem; }
+			}
 		</style>
 	</head>
 	<body>
@@ -61,93 +144,246 @@ const prepaid = [
 			<VerifiedStamp />
 			<p class="note"><a href="/#finder">어떤 요금제가 맞는지 모르겠다면? 내게 맞는 요금제 찾기 →</a></p>
 			<p style="text-align:center;margin:0.8rem 0 0"><ShareButton title="앤텔레콤 선불, 알뜰 요금제 비교 | 커넥트모바일" label="요금제 공유하기" /></p>
-			<div class="tabs"><a href="#postpaid">알뜰 요금제</a><a href="#prepaid">선불 요금제</a></div>
 
-			<h2 id="postpaid">알뜰 요금제 (후불)</h2>
-			<p class="note">통화·문자 기본제공 요금제입니다. 제휴처를 골라 확인하세요. L망 후불은 아래 "더 보기"에서 볼 수 있어요.</p>
-			<div class="filter" data-scope="post" role="group" aria-label="제휴처 선택">
-				<button type="button" data-f="all" class="on">전체</button>
-				{postpaidPartners.map((p) => <button type="button" data-f={p.key}>{p.name}</button>)}
+			<div class="ptabs" id="ptabs" role="tablist" aria-label="요금제 종류">
+				<a href="#prepaid" role="tab" id="tab-prepaid" aria-controls="prepaid" data-pane="prepaid"><b>선불 요금제</b><small>먼저 내고 써요</small></a>
+				<a href="#postpaid" role="tab" id="tab-postpaid" aria-controls="postpaid" data-pane="postpaid"><b>알뜰 요금제</b><small>쓰고 나서 내요 (후불)</small></a>
 			</div>
-			{postpaidPartners.map((p) => (
-				<div class="group" data-scope="post" data-key={p.key}>
-					<h3 class="carrier">{p.name} 제휴 요금제</h3>
-					<PlanCards plans={p.plans} compare />
+
+			<section class="pane" id="prepaid" data-scope="pre" data-first={FIRST} data-def="all">
+				<h2>선불 요금제</h2>
+				<p class="lead">요금을 먼저 내고 쓰는 요금제예요. 줄을 누르면 음성, 문자, 데이터와 첫 달에 드는 돈을 볼 수 있어요.</p>
+				<div class="pctl">
+					<div class="filter" data-scope="pre" role="group" aria-label="통신망 고르기">
+						<span class="lb">통신망</span>
+						<button type="button" data-f="all" class="on">전체</button>
+						<button type="button" data-f="kt">KT망</button>
+						<button type="button" data-f="lg">LG(L)망</button>
+					</div>
+					<div class="cond" role="group" aria-label="조건으로 좁히기">
+						<span class="lb">조건</span>
+						{conds.map((x) => <button type="button" data-c={x.c} aria-pressed="false">{x.t}</button>)}
+					</div>
+					<div class="sort" role="group" aria-label="정렬">
+						<span class="lb">정렬</span>
+						{sorts.map((x, i) => <button type="button" data-s={x.s} class={i === 0 ? 'on' : undefined}>{x.t}</button>)}
+					</div>
 				</div>
-			))}
-			<details class="more lgpost">
-				<summary>KT망 알뜰(후불) 일반 요금제 더 보기 ({ktPostpaid.length}개)</summary>
-				<PlanCards plans={ktPostpaid} compare />
-			</details>
+				<p class="pcount" role="status" aria-live="polite"></p>
+				<PlanCards rows={preRows} compare />
+				<p class="pempty" hidden>조건에 맞는 요금제가 없어요. 조건을 하나 빼 보세요.<button type="button" data-reset>조건 지우기</button></p>
+				<button type="button" class="pmore" hidden></button>
+				<details class="imgs">
+					<summary>선불 요금표를 그림으로 보기</summary>
+					<p class="note">이미지를 누르면 크게 볼 수 있습니다.</p>
+					<div class="grid">
+						{prepaid.map((i) => <a href={i.src} target="_blank" rel="noopener" aria-label={i.alt + " 크게 보기"}><img src={i.src} alt={i.alt} loading="lazy" /></a>)}
+					</div>
+				</details>
+			</section>
 
-			<details class="more">
-				<summary>LG(L)망 알뜰(후불) 요금제 더 보기 ({lgPostpaid.length}개)</summary>
-				<PlanCards plans={lgPostpaid} compare />
-			</details>
-			<details class="imgs">
-				<summary>제휴 혜택 상세 이미지 보기</summary>
-				<p class="note">이미지를 누르면 크게 볼 수 있습니다.</p>
-				<div class="grid">
-					{postpaid.map((i) => <a href={i.src} target="_blank" rel="noopener" aria-label={i.alt + " 크게 보기"}><img src={i.src} alt={i.alt} loading="lazy" /></a>)}
+			<section class="pane" id="postpaid" data-scope="post" data-first={FIRST} data-def={POST_FIRST}>
+				<h2>알뜰 요금제 (후불)</h2>
+				<p class="lead">쓰고 난 다음 달에 요금을 내는 요금제예요. 제휴처를 고르면 그 제휴 요금제 5개가 한 번에 나와요. 제휴 요금제는 통화와 문자가 기본으로 들어 있어요.</p>
+				<div class="pctl">
+					<div class="filter" data-scope="post" role="group" aria-label="제휴처 고르기">
+						<span class="lb">제휴처</span>
+						{postpaidPartners.map((p) => <button type="button" data-f={p.key} class={p.key === POST_FIRST ? 'on' : undefined}>{p.name}</button>)}
+						<button type="button" data-f="ktpost">KT망 일반</button>
+						<button type="button" data-f="lgpost">LG(L)망</button>
+						<button type="button" data-f="all">전체</button>
+					</div>
+					<div class="cond" role="group" aria-label="조건으로 좁히기">
+						<span class="lb">조건</span>
+						{conds.map((x) => <button type="button" data-c={x.c} aria-pressed="false">{x.t}</button>)}
+					</div>
+					<div class="sort" role="group" aria-label="정렬">
+						<span class="lb">정렬</span>
+						{sorts.map((x, i) => <button type="button" data-s={x.s} class={i === 0 ? 'on' : undefined}>{x.t}</button>)}
+					</div>
 				</div>
-			</details>
-
-			<h2 id="prepaid">선불 요금제</h2>
-			<div class="grid">
-				{prepaid.map((i) => <a href={i.src} target="_blank" rel="noopener" aria-label={i.alt + " 크게 보기"}><img src={i.src} alt={i.alt} loading="lazy" /></a>)}
-			</div>
-
-			<div class="filter" data-scope="pre" role="group" aria-label="통신사 선택">
-				<button type="button" data-f="all" class="on">전체</button>
-				<button type="button" data-f="kt">KT망</button>
-				<button type="button" data-f="lg">LG(L)망</button>
-			</div>
-			<div class="group" data-scope="pre" data-key="kt">
-				<h3 class="carrier">KT망 선불 요금제</h3>
-				<PlanCards plans={ktPrepaid} compare />
-				<details class="more">
-					<summary>KT망 선불 요금제 더 보기 ({ktPrepaidMore.length}개)</summary>
-					<PlanCards plans={ktPrepaidMore} compare />
+				<p class="pcount" role="status" aria-live="polite"></p>
+				<PlanCards rows={postRows} compare />
+				<p class="pempty" hidden>조건에 맞는 요금제가 없어요. 조건을 하나 빼 보세요.<button type="button" data-reset>조건 지우기</button></p>
+				<button type="button" class="pmore" hidden></button>
+				<details class="imgs">
+					<summary>제휴 혜택 상세 이미지 보기</summary>
+					<p class="note">이미지를 누르면 크게 볼 수 있습니다.</p>
+					<div class="grid">
+						{postpaid.map((i) => <a href={i.src} target="_blank" rel="noopener" aria-label={i.alt + " 크게 보기"}><img src={i.src} alt={i.alt} loading="lazy" /></a>)}
+					</div>
 				</details>
-			</div>
-			<div class="group" data-scope="pre" data-key="lg">
-				<h3 class="carrier">LG(L)망 선불 요금제</h3>
-				<PlanCards plans={lgPrepaid} compare />
-				<details class="more">
-					<summary>LG(L)망 선불 요금제 더 보기 ({lgPrepaidMore.length}개)</summary>
-					<PlanCards plans={lgPrepaidMore} compare />
-				</details>
-			</div>
+			</section>
 
-			<p class="note">※ 요금제 및 제공량은 통신사 사정에 따라 변경될 수 있습니다. 위 요금은 앤텔레콤 공식 요금제 페이지를 기준으로 2026년 10월 1일에 확인한 내용입니다.<br />더 많은 요금제는 <a href="https://info.n-telecom.co.kr/ntelecom-asp/products/all.asp" target="_blank" rel="noopener">앤텔레콤 공식 요금제 페이지</a>에서 확인하실 수 있고, 어떤 요금제가 맞을지는 상담으로 안내해 드립니다.</p>
+			<p class="note" style="margin-top:2rem">※ 요금제 및 제공량은 통신사 사정에 따라 변경될 수 있습니다. 위 요금은 앤텔레콤 공식 요금제 페이지를 기준으로 2026년 10월 1일에 확인한 내용입니다.<br />더 많은 요금제는 <a href="https://info.n-telecom.co.kr/ntelecom-asp/products/all.asp" target="_blank" rel="noopener">앤텔레콤 공식 요금제 페이지</a>에서 확인하실 수 있고, 어떤 요금제가 맞을지는 상담으로 안내해 드립니다.</p>
 			<div class="cta">
-				<a class="btn self" href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a>
+				<a class="btn self" data-self-cta href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a>
+				<a class="btn night" data-night-cta href="/guide/#prep-list"><span class="mn" aria-hidden="true"></span>준비물 챙겨 두기</a>
 				<a class="btn" href={PHONE_LINK}><Icon name="phone" />{PHONE}</a>
 				<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener"><Icon name="chat" />카카오톡 문의</a>
 			</div>
 		</main>
 		<Footer />
 		<script>
-				document.querySelectorAll<HTMLElement>(".filter").forEach((bar) => {
-					const scope = bar.dataset.scope;
-					const btns = bar.querySelectorAll<HTMLButtonElement>("button");
-					const groups = document.querySelectorAll<HTMLElement>(`.group[data-scope="${scope}"]`);
-					const apply = (b: HTMLButtonElement) => {
-						btns.forEach((x) => x.classList.toggle("on", x === b));
-						groups.forEach((g) => { g.hidden = b.dataset.f !== "all" && g.dataset.key !== b.dataset.f; });
-					};
-					const key = `plans-filter-${scope}`;
-					btns.forEach((b) => b.addEventListener("click", () => {
-						apply(b);
-						// 다른 페이지에 갔다 와도 고른 필터가 유지되도록 이번 방문 동안 기억합니다.
-						try { sessionStorage.setItem(key, b.dataset.f ?? "all"); } catch { /* 저장 못 해도 필터는 동작합니다 */ }
-					}));
-					try {
-						const saved = sessionStorage.getItem(key);
-						const hit = saved && Array.from(btns).find((x) => x.dataset.f === saved);
-						if (hit) apply(hit);
-					} catch { /* 무시 */ }
+			// 요금제 목록: 탭(선불, 알뜰), 묶음(통신망이나 제휴처), 조건, 정렬, "더 보기".
+			// 줄(.prow)은 PlanCards 가 그려 두었고, 여기서는 보이는 줄과 차례만 바꿉니다. 요금제 내용은 건드리지 않아요.
+			type Row = { el: HTMLElement; i: number; g: string; price: number; gb: number; uv: boolean };
+			type Api = { show: (row: HTMLElement) => void };
+			const root = document.documentElement;
+			const apis: Record<string, Api> = {};
+			const track = (name: string, params: Record<string, string> = {}) => {
+				const g = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
+				if (g) g('event', name, { page_path: location.pathname, ...params });
+			};
+			const store = {
+				get: (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } },
+				set: (k: string, v: string) => { try { sessionStorage.setItem(k, v); } catch { /* 저장 못 해도 목록은 그대로 동작합니다 */ } },
+			};
+			const COND: Record<string, (r: Row) => boolean> = {
+				p20: (r) => r.price <= 20000,
+				p40: (r) => r.price <= 40000,
+				gb10: (r) => r.gb >= 10,
+				uv: (r) => r.uv,
+			};
+			// 요금 조건 두 개는 하나만 고를 수 있어요(2만 원 이하를 고르면 4만 원 이하는 꺼집니다).
+			const PRICE_CONDS = ['p20', 'p40'];
+
+			document.querySelectorAll<HTMLElement>('.pane').forEach((pane) => {
+				const scope = pane.dataset.scope ?? '';
+				const first = Number(pane.dataset.first) || 8;
+				const def = pane.dataset.def ?? 'all';
+				const list = pane.querySelector<HTMLElement>('.plan-list');
+				if (!list) return;
+				const rows: Row[] = Array.from(list.querySelectorAll<HTMLElement>(':scope > .prow')).map((el) => ({
+					el,
+					i: Number(el.dataset.i),
+					g: el.dataset.g ?? '',
+					price: Number(el.dataset.price),
+					gb: Number(el.dataset.gb),
+					uv: el.dataset.uv === '1',
+				}));
+				const gBtns = Array.from(pane.querySelectorAll<HTMLButtonElement>('.filter button'));
+				const cBtns = Array.from(pane.querySelectorAll<HTMLButtonElement>('.cond button'));
+				const sBtns = Array.from(pane.querySelectorAll<HTMLButtonElement>('.sort button'));
+				const count = pane.querySelector<HTMLElement>('.pcount');
+				const empty = pane.querySelector<HTMLElement>('.pempty');
+				const more = pane.querySelector<HTMLButtonElement>('.pmore');
+
+				const st = { g: def, conds: new Set<string>(), sort: 'rec', all: false };
+				// 이번 방문 동안 고른 것을 기억합니다(다른 쪽에 갔다 와도 그대로).
+				const savedG = store.get(`plans-filter-${scope}`);
+				if (savedG && gBtns.some((b) => b.dataset.f === savedG)) st.g = savedG;
+				const savedS = store.get(`plans-sort-${scope}`);
+				if (savedS && sBtns.some((b) => b.dataset.s === savedS)) st.sort = savedS;
+				(store.get(`plans-cond-${scope}`) ?? '').split(',').forEach((c) => { if (COND[c]) st.conds.add(c); });
+
+				function apply() {
+					const hit = rows.filter((r) => (st.g === 'all' || r.g === st.g) && [...st.conds].every((c) => COND[c](r)));
+					hit.sort((a, b) =>
+						st.sort === 'price' ? a.price - b.price || b.gb - a.gb || a.i - b.i
+						: st.sort === 'data' ? b.gb - a.gb || a.price - b.price || a.i - b.i
+						: a.i - b.i,
+					);
+					const limit = st.all ? hit.length : first;
+					const shown = new Set(hit.slice(0, limit).map((r) => r.el));
+					rows.forEach((r) => { r.el.hidden = !shown.has(r.el); });
+					// 보이는 차례대로 다시 놓습니다(가려진 줄은 뒤로).
+					hit.forEach((r) => list!.appendChild(r.el));
+					list!.classList.add('ready');
+
+					const mark = (b: HTMLButtonElement, on: boolean) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); };
+					gBtns.forEach((b) => mark(b, b.dataset.f === st.g));
+					cBtns.forEach((b) => b.setAttribute('aria-pressed', String(st.conds.has(b.dataset.c ?? ''))));
+					sBtns.forEach((b) => mark(b, b.dataset.s === st.sort));
+					const n = hit.length;
+					if (count) count.textContent = n === 0 ? '' : `${st.conds.size ? '조건에 맞는 요금제 ' : '요금제 '}${n}개${shown.size < n ? ` 가운데 ${shown.size}개를 보고 있어요` : ''}`;
+					if (empty) empty.hidden = n > 0;
+					if (more) {
+						more.hidden = n <= first;
+						if (n > first) more.textContent = st.all ? `처음 ${first}개만 보기` : `나머지 ${n - first}개 더 보기`;
+					}
+				}
+				const save = () => {
+					store.set(`plans-filter-${scope}`, st.g);
+					store.set(`plans-sort-${scope}`, st.sort);
+					store.set(`plans-cond-${scope}`, [...st.conds].join(','));
+				};
+
+				gBtns.forEach((b) => b.addEventListener('click', () => {
+					st.g = b.dataset.f ?? 'all';
+					st.all = false;
+					apply(); save();
+					track('plans_filter', { scope, kind: 'group', value: st.g });
+				}));
+				cBtns.forEach((b) => b.addEventListener('click', () => {
+					const c = b.dataset.c ?? '';
+					if (st.conds.has(c)) st.conds.delete(c);
+					else {
+						if (PRICE_CONDS.includes(c)) PRICE_CONDS.forEach((x) => st.conds.delete(x));
+						st.conds.add(c);
+					}
+					st.all = false;
+					apply(); save();
+					track('plans_filter', { scope, kind: 'cond', value: [...st.conds].join(',') || 'none' });
+				}));
+				sBtns.forEach((b) => b.addEventListener('click', () => {
+					st.sort = b.dataset.s ?? 'rec';
+					st.all = false;
+					apply(); save();
+					track('plans_filter', { scope, kind: 'sort', value: st.sort });
+				}));
+				empty?.querySelector('[data-reset]')?.addEventListener('click', () => { st.conds.clear(); apply(); save(); });
+				more?.addEventListener('click', () => {
+					st.all = !st.all;
+					apply();
+					if (!st.all) pane.scrollIntoView({ block: 'start' });
+					else track('plans_more', { scope });
 				});
+
+				apis[pane.id] = {
+					// 링크(?p=, ?cmp=)로 들어온 요금제가 가려져 있으면 보이게 합니다.
+					show(row) {
+						const g = row.dataset.g ?? '';
+						if (st.g !== 'all' && st.g !== g) st.g = def === 'all' ? 'all' : g;
+						st.conds.clear();
+						st.all = true;
+						apply();
+					},
+				};
+				apply();
+			});
+
+			// 탭: 고른 쪽만 보입니다. 주소 끝에 #prepaid, #postpaid 를 남겨서 링크로 보내도 같은 탭이 열려요.
+			const tabs = Array.from(document.querySelectorAll<HTMLAnchorElement>('.ptabs a'));
+			function activate(id: string, viaClick: boolean) {
+				if (id !== 'prepaid' && id !== 'postpaid') return;
+				root.setAttribute('data-pane', id);
+				tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.pane === id)));
+				store.set('plans-pane', id);
+				if (viaClick) {
+					history.replaceState(null, '', `#${id}`);
+					// 탭 줄이 화면 위에 붙어 있을 만큼 내려와 있었다면 그 묶음의 처음으로 올려 줍니다.
+					const bar = document.getElementById('ptabs');
+					const pane = document.getElementById(id);
+					if (bar && pane && pane.getBoundingClientRect().top < bar.getBoundingClientRect().bottom) pane.scrollIntoView({ block: 'start' });
+					track('plans_tab', { pane: id });
+				}
+			}
+			tabs.forEach((t) => t.addEventListener('click', (e) => {
+				e.preventDefault();
+				activate(t.dataset.pane ?? '', true);
+			}));
+			activate(root.getAttribute('data-pane') ?? 'prepaid', false);
+			window.addEventListener('hashchange', () => activate(location.hash.slice(1), false));
+
+			document.addEventListener('plan:reveal', (e) => {
+				const card = (e as CustomEvent<HTMLElement>).detail;
+				const row = card?.closest<HTMLElement>('.prow');
+				const pane = card?.closest<HTMLElement>('.pane');
+				if (!row || !pane) return;
+				apis[pane.id]?.show(row);
+				activate(pane.id, false);
+			});
 		</script>
 	</body>
 </html>

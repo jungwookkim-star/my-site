@@ -1,0 +1,254 @@
+---
+// "이 요금제로 개통하기" 안내창 (2026-12-07, 홈페이지 꾸미기 10차 2번)
+// 요금제 카드의 [이 요금제로 개통하기](.pick)를 누르면 열립니다. 고른 요금제 이름, 살 유심, 준비물, 첫 달에 드는 돈을
+// 한 장에 모아 보여 주고 셀프개통 사이트로 보냅니다. 개통 사이트에서는 요금제를 다시 골라야 해서 이름을 복사해 갈 수 있게 했어요.
+// 선불 요금제에만 붙습니다(셀프개통 안내가 선불 기준이라서요). Footer 에 한 번만 넣습니다.
+//
+// 사실 근거(새로 지어낸 내용 없음):
+//   유심 이름과 파는 곳, 유심비 8,800원, 퀵 배송(배송비 무료, 전국 신청, 내 지역은 문의): 글 usim-delivery, PlanCards 의 첫 달 영수증
+//   준비물: PrepCard(준비물 카드)   개통 화면에서 고를 것: src/data/guideSteps.ts 의 2, 13, 15번
+//   eSIM 2,750원은 LG망 선불만: 글 esim-vs-usim, PlanCards   접수 시간: src/lib/activationHours.ts
+//   외국인과 미성년자는 예약 후 방문 개통: guideSteps 3번, /visit/
+// 고른 요금제는 이 브라우저에만 기억합니다(src/lib/pickStore.ts). 홈 첫 화면의 "이어서 개통하기" 알약이 그 기억을 씁니다.
+import Icon from './Icon.astro';
+import { SELF_ACTIVATION_URL, KAKAO_CHAT_URL } from '../consts';
+import { RULES, fmtClock } from '../lib/activationHours';
+
+const hoursNew = `${fmtClock(RULES.new.open)}~${fmtClock(RULES.new.close)}`;
+const hoursPort = `${fmtClock(RULES.port.open)}~${fmtClock(RULES.port.close)}`;
+const openHour = RULES.new.open / 60;
+---
+
+<dialog class="pick-sheet" id="pick-sheet" aria-labelledby="pick-title">
+	<div class="ps-in">
+		<div class="ps-head">
+			<p class="ps-eyebrow">고른 요금제</p>
+			<button type="button" class="ps-close" aria-label="닫기" data-pick-close>×</button>
+		</div>
+		<div class="ps-plan">
+			<h2 id="pick-title" data-ps="name"></h2>
+			<button type="button" class="ps-copy" data-ps-copy>이름 복사</button>
+		</div>
+		<p class="ps-line" data-ps="line"></p>
+		<p class="ps-note" id="pick-note" role="status" aria-live="polite"></p>
+
+		<ol class="ps-steps">
+			<li data-ps-net="KT">
+				<b>유심은 KT 바로유심</b>
+				<p>CU, 이마트24, GS25, 세븐일레븐에서 살 수 있고, 퀵 배송으로도 받을 수 있어요. 유심비는 8,800원이에요. 퀵 배송은 배송비가 무료이고 전국에서 신청할 수 있어요. 내 지역이 궁금하면 문의해 주세요.</p>
+			</li>
+			<li data-ps-net="LG">
+				<b>유심은 LG 모두의 유심 원칩</b>
+				<p>이마트24, 배민B마트, 스토리웨이 등에서 살 수 있고, 퀵 배송으로도 받을 수 있어요. 유심비는 8,800원이에요. 퀵 배송은 배송비가 무료이고 전국에서 신청할 수 있어요. 내 지역이 궁금하면 문의해 주세요.</p>
+			</li>
+			<li>
+				<b>준비물</b>
+				<p>신분증(주민등록증이나 운전면허증), 간편인증 수단 1가지(카카오, 토스, 네이버, PASS, 국민, 신한), 안면인증이 되는 휴대폰</p>
+			</li>
+			<li>
+				<b>개통 화면에서 고를 것</b>
+				<p>통신망은 <strong data-ps="net"></strong>, 가입 유형은 <strong>[선불]</strong>을 골라요. 요금제 고르는 화면에서 위 이름을 찾으면 돼요. 이름이 비슷한 요금제가 있으니 데이터 양도 같이 봐 주세요. 목록에 안 보이면 카톡으로 물어봐 주세요.</p>
+			</li>
+			<li>
+				<b>첫 달에 드는 돈</b>
+				<p class="ps-sum"><span>유심 8,800원 + 한 달 요금 <span data-ps="price"></span></span><span class="ps-total">합계 <strong data-ps="first"></strong></span></p>
+				<p>개통한 날 충전이 필요해요. 약정과 위약금은 없어요.</p>
+				<p class="ps-esim" data-ps="esimbox" hidden>eSIM으로 개통하면 유심 대신 eSIM 비용 2,750원이라 합계 <strong data-ps="esim"></strong>이에요. eSIM이 되는 폰만 돼요. <a href="/blog/esim-vs-usim/">eSIM과 유심 차이 보기</a></p>
+			</li>
+		</ol>
+
+		<p class="ps-small">접수 시간은 신규가입 {hoursNew}, 번호이동 {hoursPort}예요. 번호이동은 일요일과 신정, 설, 추석 당일에 쉬어요.</p>
+		<p class="ps-small">외국인과 미성년자는 셀프개통이 안 되고, 예약한 뒤 방문 개통으로 진행해요. <a href="/visit/">방문 개통 안내</a></p>
+		<p class="ps-links">
+			<a href="/guide/#screens" data-ps-link="screens">개통 화면 미리 보기</a>
+			<a href={KAKAO_CHAT_URL} target="_blank" rel="noopener" data-ps-link="kakao">카톡으로 물어보기</a>
+		</p>
+		<p class="ps-mem">고른 요금제는 이 휴대폰에만 기억해 둬요. <button type="button" data-ps-forget>기억 지우기</button></p>
+	</div>
+	<div class="ps-acts">
+		<a class="ps-go" data-self-cta data-ps-go href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />유심이 있어요, 바로 개통하기</a>
+		<a class="ps-night" data-night-cta data-ps-night href="/guide/#prep-list"><span class="mn" aria-hidden="true"></span>셀프개통은 아침 {openHour}시부터예요. 준비물 챙겨 두기</a>
+		<a class="ps-sim" data-ps-sim href="/blog/usim-delivery/">유심이 아직 없어요. 유심 받는 법 보기</a>
+	</div>
+</dialog>
+
+<style>
+	.pick-sheet { box-sizing: border-box; border: 0; padding: 0; border-radius: 22px; width: min(460px, calc(100vw - 1.6rem)); max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow: auto; overscroll-behavior: contain; background: var(--surface); color: var(--ink); box-shadow: 0 24px 60px rgba(10, 20, 70, 0.35); margin: auto; text-align: left; }
+	.pick-sheet::backdrop { background: rgba(8, 16, 50, 0.55); backdrop-filter: blur(2px); }
+	.ps-in { padding: 1.1rem 1.2rem 0.4rem; }
+	.ps-head { display: flex; justify-content: space-between; align-items: center; }
+	.ps-eyebrow { margin: 0; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.02em; color: var(--accent); }
+	.ps-close { border: 0; background: var(--surface-2); width: 34px; height: 34px; border-radius: 50%; font-size: 1.4rem; line-height: 1; cursor: pointer; color: var(--ink); }
+	.ps-plan { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.15rem; }
+	.ps-plan h2 { margin: 0; flex: 1; min-width: 0; font-size: 1.3rem; line-height: 1.3; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; text-align: left; }
+	.ps-copy { flex: 0 0 auto; border: 0; padding: 0.4rem 0.8rem; border-radius: 999px; background: var(--surface-2); color: var(--accent); font: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+	.ps-copy:hover { box-shadow: inset 0 0 0 1.5px var(--accent); }
+	.ps-line { margin: 0.25rem 0 0; font-size: 0.92rem; font-weight: 700; color: rgb(var(--gray-dark)); }
+	.ps-note { margin: 0.35rem 0 0; min-height: 1.15em; font-size: 0.8rem; font-weight: 700; color: var(--green); }
+	.ps-note:empty { display: none; }
+
+	.ps-steps { list-style: none; counter-reset: ps; margin: 0.8rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+	.ps-steps li { counter-increment: ps; position: relative; padding: 0.65rem 0.8rem 0.7rem 2.75rem; border-radius: 14px; background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--line); }
+	.ps-steps li[hidden] { display: none; }
+	.ps-steps li::before { content: counter(ps); position: absolute; left: 0.75rem; top: 0.68rem; width: 1.45rem; height: 1.45rem; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 0.78rem; font-weight: 800; line-height: 1; }
+	.ps-steps b { display: block; font-size: 0.95rem; line-height: 1.4; }
+	.ps-steps p { margin: 0.2rem 0 0; font-size: 0.84rem; line-height: 1.6; color: rgb(var(--gray-dark)); }
+	.ps-steps p strong { color: var(--ink); }
+	.ps-steps .ps-sum { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.1rem 0.8rem; font-variant-numeric: tabular-nums; }
+	.ps-steps .ps-total { font-weight: 700; color: var(--ink); white-space: nowrap; }
+	.ps-steps .ps-total strong { font-size: 1.15rem; color: var(--accent); }
+	.ps-steps .ps-esim { margin-top: 0.45rem; padding-top: 0.45rem; border-top: 1px dashed var(--line); font-size: 0.8rem; }
+	.ps-esim[hidden] { display: none; }
+	.pick-sheet a { color: var(--accent); font-weight: 700; }
+	.ps-small { margin: 0.6rem 0 0; font-size: 0.78rem; line-height: 1.6; color: rgb(var(--gray)); }
+	.ps-links { display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; margin: 0.8rem 0 0; }
+	.ps-links a { padding: 0.42rem 0.9rem; border-radius: 999px; background: var(--surface-2); font-size: 0.82rem; text-decoration: none; }
+	.ps-mem { margin: 0.7rem 0 0; font-size: 0.76rem; color: rgb(var(--gray)); }
+	.ps-mem button { border: 0; background: none; padding: 0.1rem 0.2rem; font: inherit; font-weight: 700; color: rgb(var(--gray-dark)); text-decoration: underline; cursor: pointer; }
+
+	/* 아래 버튼 묶음은 안내창을 내려 읽는 동안에도 아래에 붙어 있어요. */
+	.ps-acts { position: sticky; bottom: 0; display: grid; gap: 0.5rem; padding: 0.7rem 1.2rem 1rem; background: var(--surface); box-shadow: 0 -10px 18px -12px rgba(10, 20, 70, 0.28); }
+	.ps-acts a { display: flex; justify-content: center; align-items: center; gap: 0.35rem; padding: 0.8rem 0.8rem; border-radius: 999px; font-size: 0.95rem; font-weight: 800; line-height: 1.3; text-align: center; text-decoration: none; }
+	.ps-acts .ps-go { background: #d92d20; color: #fff; }
+	.ps-acts .ps-night { background: var(--night-btn); color: #fff; font-size: 0.88rem; }
+	.ps-acts .ps-sim { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); font-size: 0.9rem; padding: 0.65rem 0.8rem; }
+	@media (max-width: 720px) {
+		.pick-sheet { margin: auto auto 0; width: 100%; max-width: 100%; max-height: calc(100vh - 1.2rem); max-height: calc(100dvh - 1.2rem); border-radius: 22px 22px 0 0; animation: pickup 0.22s ease-out; }
+		.ps-acts { padding-bottom: calc(0.9rem + env(safe-area-inset-bottom)); }
+	}
+	@keyframes pickup { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+	@media (prefers-reduced-motion: reduce) { .pick-sheet { animation: none; } }
+
+	/* 홈 첫 화면 아래의 "이어서 개통하기" 알약 (index.astro 의 #pick-resume). 이름이 길면 이름만 줄여요. */
+	:global(.pickres) { display: flex; align-items: center; gap: 0.5rem; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 1rem auto 0; padding: 0.5rem 0.6rem 0.5rem 1rem; border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 0.9rem; font-weight: 700; text-decoration: none; box-shadow: var(--box-shadow), inset 0 0 0 1.5px var(--accent); }
+	:global(.pickres[hidden]) { display: none; }
+	:global(.pickres small) { flex: 0 0 auto; font-size: 0.72rem; font-weight: 800; color: var(--accent); }
+	:global(.pickres b) { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	:global(.pickres span) { flex: 0 0 auto; padding: 0.3rem 0.75rem; border-radius: 999px; background: var(--accent); color: #fff; font-size: 0.8rem; font-weight: 800; white-space: nowrap; }
+</style>
+
+<script>
+	import { readPick, savePick, clearPick, pickUrl } from '../lib/pickStore';
+
+	const dlg = document.getElementById('pick-sheet') as HTMLDialogElement | null;
+	const note = document.getElementById('pick-note');
+	const track = (name: string, params: Record<string, string> = {}) => {
+		const g = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
+		if (g) g('event', name, { page_path: location.pathname, ...params });
+	};
+	type PickData = { plan: string; net: string; price: string; first: string; esim: string };
+	let cur: PickData | null = null;
+
+	const fromBtn = (b: HTMLElement): PickData => ({
+		plan: b.dataset.plan ?? '',
+		net: b.dataset.net ?? '',
+		price: b.dataset.price ?? '',
+		first: b.dataset.first ?? '',
+		esim: b.dataset.esim ?? '',
+	});
+	const whereOf = (b: HTMLElement) =>
+		b.closest('.cmp-dialog') ? 'compare' : b.closest('.mypath') ? 'path' : b.closest('.prow') ? 'list' : b.closest('#featured') ? 'featured' : b.closest('#tools') ? 'finder' : 'card';
+
+	function openSheet(d: PickData, where: string) {
+		if (!dlg || typeof dlg.showModal !== 'function' || !d.plan || (d.net !== 'KT' && d.net !== 'LG')) return;
+		cur = d;
+		const set = (key: string, text: string) => dlg.querySelectorAll<HTMLElement>(`[data-ps="${key}"]`).forEach((el) => { el.textContent = text; });
+		set('name', d.plan);
+		set('line', `${d.net}망 선불, 월 ${d.price}`);
+		set('net', `[${d.net}]`);
+		set('price', d.price);
+		set('first', d.first);
+		set('esim', d.esim);
+		dlg.querySelectorAll<HTMLElement>('[data-ps="esimbox"]').forEach((el) => { el.hidden = !d.esim; });
+		dlg.querySelectorAll<HTMLElement>('[data-ps-net]').forEach((el) => { el.hidden = el.dataset.psNet !== d.net; });
+		if (note) note.textContent = '';
+		savePick(d.plan, d.net);
+		paintPill();
+		if (!dlg.open) dlg.showModal();
+		dlg.scrollTop = 0;
+		track('pick_open', { plan: d.plan, where });
+	}
+
+	// 홈 첫 화면 아래의 알약: 고른 요금제가 있으면 "이어서 개통하기"를 보여 줍니다.
+	function paintPill() {
+		const pill = document.getElementById('pick-resume') as HTMLAnchorElement | null;
+		if (!pill) return;
+		const p = readPick();
+		const name = pill.querySelector('b');
+		if (p && name) {
+			name.textContent = p.n;
+			pill.href = pickUrl(p.n);
+			pill.hidden = false;
+			const old = document.getElementById('resume');
+			if (old) old.hidden = true;
+		} else pill.hidden = true;
+	}
+	paintPill();
+	document.getElementById('pick-resume')?.addEventListener('click', () => track('pick_resume_click'));
+
+	if (dlg && typeof dlg.showModal === 'function') {
+		document.addEventListener('click', (e) => {
+			const el = e.target as HTMLElement;
+			const btn = el.closest<HTMLElement>('.pick');
+			if (btn) {
+				openSheet(fromBtn(btn), whereOf(btn));
+				return;
+			}
+			if (!dlg.open) return;
+			if (el === dlg || el.closest('[data-pick-close]')) {
+				dlg.close();
+				return;
+			}
+			if (!dlg.contains(el)) return;
+			const plan = cur?.plan ?? '';
+			if (el.closest('[data-ps-copy]')) {
+				const done = (ok: boolean) => {
+					if (note) note.textContent = ok ? '요금제 이름을 복사했어요.' : '이름을 길게 눌러 복사해 주세요.';
+					if (!ok) {
+						const h = dlg.querySelector('[data-ps="name"]');
+						if (h) { const r = document.createRange(); r.selectNodeContents(h); const s = getSelection(); s?.removeAllRanges(); s?.addRange(r); }
+					}
+				};
+				try { navigator.clipboard.writeText(plan).then(() => done(true), () => done(false)); } catch { done(false); }
+				track('pick_copy', { plan });
+				return;
+			}
+			if (el.closest('[data-ps-forget]')) {
+				clearPick();
+				paintPill();
+				if (note) note.textContent = '기억을 지웠어요.';
+				track('pick_forget');
+				return;
+			}
+			if (el.closest('[data-ps-go]')) return track('pick_go', { plan });
+			if (el.closest('[data-ps-night]')) { track('pick_night', { plan }); dlg.close(); return; }
+			if (el.closest('[data-ps-sim]')) { track('pick_need_sim', { plan }); dlg.close(); return; }
+			const link = el.closest<HTMLElement>('[data-ps-link]');
+			if (link) {
+				track('pick_link', { plan, to: link.dataset.psLink ?? '' });
+				if (link.getAttribute('target') !== '_blank') dlg.close();
+			}
+		});
+
+		// 홈의 "이어서 개통하기"로 들어온 경우(/plans/?p=이름&pick=1): 그 요금제의 지금 요금으로 안내창을 엽니다.
+		const qs = new URLSearchParams(location.search);
+		const want = qs.get('pick') === '1' ? qs.get('p') : null;
+		if (want) {
+			let done = false;
+			const go = () => {
+				if (done) return;
+				done = true;
+				setTimeout(() => {
+					const b = Array.from(document.querySelectorAll<HTMLElement>('.pick')).find((x) => x.dataset.plan === want);
+					if (b) openSheet(fromBtn(b), 'resume');
+					else clearPick(); // 그 요금제가 목록에서 빠졌으면 기억을 지웁니다.
+				}, 450);
+			};
+			if (document.readyState === 'complete') go();
+			else {
+				document.addEventListener('DOMContentLoaded', go);
+				window.addEventListener('load', go);
+			}
+		}
+	}
+</script>

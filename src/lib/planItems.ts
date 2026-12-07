@@ -1,6 +1,7 @@
 // 요금제 목록(선불·알뜰)을 한 곳에서 만듭니다. 요금 찾기·절약 계산기가 같은 기준을 씁니다.
 import { ktPrepaid, lgPrepaid, type PrepaidPlan } from '../data/prepaidPlans';
 import { postpaidPartners } from '../data/postpaidPlans';
+import { gbOf, priceOf } from './planMeta';
 
 // 사용량 단계: 1 통화·문자 위주 / 2 가벼운 인터넷 / 3 영상·SNS 많이
 const prepaidTier: Record<string, number> = {
@@ -18,15 +19,8 @@ const prepaidTier: Record<string, number> = {
 	'L망 5G 선불 20GB+': 3,
 };
 const alddeulTier = (tier: string) => (/일2GB|100GB/.test(tier) ? 3 : 2);
-const won = (p: PrepaidPlan) => Number(p.price.replace(/[^0-9]/g, ''));
-// 월 데이터량(GB) 추정: 기본 제공량 + 일 제공량 x 30
-const gbOf = (p: PrepaidPlan) => {
-	const gb = p.data.match(/([\d.]+)\s*GB/);
-	const mb = p.data.match(/([\d.]+)\s*MB/);
-	const daily = p.data.match(/일\s*(\d+)\s*GB/);
-	const base = gb ? Number(gb[1]) : mb ? Number(mb[1]) / 1000 : 0;
-	return base + (daily ? Number(daily[1]) * 30 : 0);
-};
+// 요금과 데이터량 계산은 planMeta 와 같은 것을 씁니다(요금제 목록의 정렬과 같은 기준).
+const won = priceOf;
 
 export interface Item {
 	plan: PrepaidPlan;
