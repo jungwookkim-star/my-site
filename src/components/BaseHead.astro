@@ -38,8 +38,9 @@ const business = {
 	address: { '@type': 'PostalAddress', addressCountry: 'KR', addressRegion: '서울특별시', addressLocality: '금천구', streetAddress: '가산동 234-34' },
 	areaServed: { '@type': 'Country', name: '대한민국' },
 	// 같은 곳이 운영하는 공식 채널들입니다. 2026-12-04 티스토리(커넥트모바일 개통 노트) 추가.
-	// 네이버 플레이스와 구글 비즈니스 프로필 주소는 사장님께 주소를 받은 뒤 넣어요.
-	sameAs: [KAKAO_URL, 'https://blog.naver.com/connect_mobile', 'https://connectmobile.tistory.com'],
+	// 2026-12-08 구글 비즈니스 프로필 추가: 구글 지도에 "커넥트 모바일"(가산동 234-34)로 공개돼 있는 것을 확인하고 그 장소 번호(cid) 주소를 넣었어요.
+	// 네이버 플레이스 주소는 사장님께 주소를 받은 뒤 넣어요.
+	sameAs: [KAKAO_URL, 'https://blog.naver.com/connect_mobile', 'https://connectmobile.tistory.com', 'https://www.google.com/maps?cid=12853435256290303584'],
 	contactPoint: { '@type': 'ContactPoint', telephone: PHONE, contactType: 'customer service', availableLanguage: 'Korean', hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '09:00', closes: '22:00' } },
 };
 const schemas = [business, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
