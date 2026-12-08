@@ -1,6 +1,8 @@
 ---
-import { BUSINESS_NO, SELF_ACTIVATION_URL } from '../consts';
+import { BUSINESS_NO, SELF_ACTIVATION_URL, PRECON_CERT_URL } from '../consts';
 // "믿어 주세요"가 아니라 "직접 확인해 보세요"를 보여 주는 3단계. 모두 방문자가 스스로 확인할 수 있는 것만 담습니다.
+// 2026-12-08: 1번에 앤텔레콤 공식 사이트의 승낙서 쪽으로 가는 단추를 넣었어요(우리 사이트 그림과 통신사 사이트의 원본을 견줘 볼 수 있게).
+const certHost = new URL(PRECON_CERT_URL).hostname;
 ---
 
 <section class="verify" id="verify" aria-labelledby="verify-h">
@@ -8,7 +10,10 @@ import { BUSINESS_NO, SELF_ACTIVATION_URL } from '../consts';
 	<ol>
 		<li>
 			<strong>사전승낙서를 확인하세요</strong>
-			<p>위에 있는 승낙서에서 승인 판매점 이름, 승인 사업자(앤텔레콤), 승낙일을 볼 수 있어요.</p>
+			<p>위에 있는 승낙서에서 승인 판매점 이름, 승인 사업자(앤텔레콤), 승낙일을 볼 수 있어요. 같은 승낙서가 앤텔레콤 공식 사이트에도 올라와 있어요. 열린 화면의 주소창이 <b>{certHost}</b>인지 확인하세요.</p>
+			<div class="v-row">
+				<a class="v-link" data-ev="verify_cert" href={PRECON_CERT_URL} target="_blank" rel="noopener noreferrer">앤텔레콤 사이트에서 승낙서 보기</a>
+			</div>
 		</li>
 		<li>
 			<strong>사업자 상태를 직접 조회하세요</strong>
@@ -35,6 +40,8 @@ import { BUSINESS_NO, SELF_ACTIVATION_URL } from '../consts';
 	.verify li::before { content: counter(v); position: absolute; left: 0; top: 0.05rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 800; font-size: 0.85rem; display: grid; place-items: center; }
 	.verify li strong { display: block; font-size: 0.98rem; }
 	.verify li p { margin: 0.2rem 0 0; font-size: 0.88rem; line-height: 1.55; color: rgb(var(--gray-dark)); }
+	/* 주소창과 견줘 볼 사이트 주소는 줄 가운데에서 끊기지 않게 해요. */
+	.verify li p b { white-space: nowrap; }
 	.v-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
 	.v-row code { background: var(--surface); padding: 0.3rem 0.7rem; border-radius: 8px; font-size: 0.95rem; font-weight: 700; box-shadow: inset 0 0 0 1px var(--line-green); }
 	.v-copy, .v-link { border: 0; font: inherit; font-weight: 700; font-size: 0.82rem; padding: 0.4rem 0.9rem; border-radius: 999px; cursor: pointer; text-decoration: none; }
@@ -58,6 +65,6 @@ import { BUSINESS_NO, SELF_ACTIVATION_URL } from '../consts';
 		}),
 	);
 	document.querySelectorAll<HTMLAnchorElement>('.v-link').forEach((a) =>
-		a.addEventListener('click', () => g()?.('event', 'verify_hometax', { page_path: location.pathname })),
+		a.addEventListener('click', () => g()?.('event', a.dataset.ev ?? 'verify_hometax', { page_path: location.pathname })),
 	);
 </script>

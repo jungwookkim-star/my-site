@@ -17,6 +17,11 @@ export const BUSINESS_INFO = `상호: 커넥트모바일 | 대표자: 김정욱 
 export const REPRESENTATIVE = '김정욱';
 export const EMAIL = 'jungwook.kim01@gmail.com';
 export const BIZ_ADDRESS = '서울특별시 금천구 가산동 234-34 (두산로9길 66)';
+// 앤텔레콤 공식 사이트(info.n-telecom.co.kr)에 올라와 있는 커넥트모바일 사전승낙서 쪽이에요.
+// 2026-12-08 사장님이 알려 준 주소이고, 같은 날 열어서 확인했어요: 로그인 없이 열리고,
+// 승인판매점 이름, 주소, 승낙일(2026년 9월 29일), 왼쪽 위 번호가 public/trust/sajeon-seungnak.webp와 같아요.
+// 앤텔레콤이 쪽 주소를 바꾸면 이 주소도 같이 바꿔야 해요(바깥 링크라 check:links가 살펴보지 않아요).
+export const PRECON_CERT_URL = 'https://info.n-telecom.co.kr/ntelecom-asp/customers/event_view.aspx?idx=631';
 
 // 앤텔레콤 공식 요금제 페이지와 사이트 요금 데이터를 마지막으로 대조한 날(모두 같을 때만 scripts/stamp-verified.mjs가 갱신합니다)
 export const PRICES_VERIFIED = '2026-12-08';
