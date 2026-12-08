@@ -12,6 +12,11 @@ const SRC: Record<string, string> = {
 	sign: '간판',
 	sms: '문자',
 	kakao: '카카오 채널',
+	// 2026-12-08 새 채널(티스토리, 유튜브 쇼츠, 인스타그램 릴스, 구글 비즈니스 프로필)
+	tistory: '티스토리',
+	youtube: '유튜브',
+	instagram: '인스타그램',
+	gbp: '구글 지도',
 };
 
 export function visitSourceLabel(): string {
@@ -28,6 +33,8 @@ export function visitSourceLabel(): string {
 	if (/blog\.naver/.test(r)) return '네이버 블로그';
 	if (/(map|place)\.naver/.test(r)) return '플레이스';
 	if (/search\.naver/.test(r)) return '네이버 검색';
+	if (/tistory\.com/.test(r)) return '티스토리';
+	if (/daum\.net/.test(r)) return '다음 검색';
 	if (/google\./.test(r)) return '구글 검색';
 	return '홈페이지';
 }

@@ -277,7 +277,7 @@ const situations = [
 				if (hit) setTimeout(function () { hit.scrollIntoView({ block: 'start', behavior: 'instant' }); }, 0);
 				var val = function (id) { return (document.getElementById(id).value || '').trim(); };
 				// 손님이 들어온 경로를 메시지에 한 줄로 넣습니다. 목록에 없는 값은 그대로 쓰지 않습니다. (src/lib/visitSource.ts 와 같은 목록)
-				var SRC = { place: '플레이스', naver_blog: '네이버 블로그', naver: '네이버 블로그', daangn: '당근', poster: '포스터 QR', a4: 'A4 안내문 QR', card: '명함', flyer: '전단지', sign: '간판', sms: '문자', kakao: '카카오 채널' };
+				var SRC = { place: '플레이스', naver_blog: '네이버 블로그', naver: '네이버 블로그', daangn: '당근', poster: '포스터 QR', a4: 'A4 안내문 QR', card: '명함', flyer: '전단지', sign: '간판', sms: '문자', kakao: '카카오 채널', tistory: '티스토리', youtube: '유튜브', instagram: '인스타그램', gbp: '구글 지도' };
 				var fromWhere = function () {
 					var s = '';
 					try { s = (new URLSearchParams(location.search).get('utm_source') || sessionStorage.getItem('first_src') || '').toLowerCase(); } catch (e) { /* 저장소를 못 써도 아래로 넘어갑니다 */ }
@@ -288,6 +288,8 @@ const situations = [
 					if (/blog\.naver/.test(r)) return '네이버 블로그';
 					if (/(map|place)\.naver/.test(r)) return '플레이스';
 					if (/search\.naver/.test(r)) return '네이버 검색';
+					if (/tistory\.com/.test(r)) return '티스토리';
+					if (/daum\.net/.test(r)) return '다음 검색';
 					if (/google\./.test(r)) return '구글 검색';
 					return '홈페이지';
 				};

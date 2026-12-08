@@ -18,9 +18,10 @@ const rows = [
 	{ use: 'KT망으로 쓰고 싶을 때', plan: pick(ktPrepaid, '선불 LTE 기본1'), net: 'KT망 (실물 유심)' },
 ].filter((r) => r.plan);
 
-const title = '세컨드 번호 만들기 | 폰 하나에 번호 두 개, 업무용·인증용 두 번째 번호 | 커넥트모바일';
+// 2026-12-08 검색 제목에 "투폰"을 넣고 설명에 "세컨폰"을 넣었어요(월 검색량 투폰 1,360, 세컨폰 1,180). 세컨폰은 블로그 글(second-phone-prepaid)이 제목으로 맡고 있어서 이 쪽 제목에는 넣지 않았어요.
+const title = '투폰, 세컨드 번호 만들기 | 공기계나 eSIM 듀얼심으로 업무용 인증용 번호 하나 더 | 커넥트모바일';
 const description =
-	'업무용, 인증용, 중고거래용으로 두 번째 번호가 필요하신가요? eSIM 듀얼심이나 공기계로 쓰던 번호는 그대로 두고 선불 번호를 하나 더 만드는 방법, 비용, 준비물, 주의할 점을 앤텔레콤 공식 안내 기준으로 정리했습니다.';
+	'투폰이나 세컨폰처럼 두 번째 번호가 필요하신가요? 업무용, 인증용, 중고거래용 번호를 공기계에 넣거나 eSIM 듀얼심으로 폰 하나에 더하는 방법, 비용, 준비물, 주의할 점을 앤텔레콤 공식 안내 기준으로 정리했습니다.';
 
 const faqs = [
 	{ q: '세컨드 번호는 어떻게 만드나요?', a: '쓰던 번호와 통신사는 그대로 두고, 선불 요금제로 번호를 하나 더 개통합니다. eSIM을 지원하는 휴대폰이라면 기존 번호는 실물 유심으로 두고 두 번째 번호를 eSIM으로 추가해 한 휴대폰에서 번호 두 개를 쓸 수 있습니다. eSIM이 안 되는 휴대폰이나 공기계는 실물 유심으로 개통합니다.' },
@@ -87,7 +88,7 @@ const crumbs = {
 	<body>
 		<Header />
 		<main id="main" class="wide">
-			<PageHead title="세컨드 번호, 폰 하나에 번호 두 개" sub="쓰던 번호는 그대로 두고 업무용·인증용 번호를 하나 더 만드세요.">
+			<PageHead title="세컨드 번호, 폰 하나에 번호 두 개" sub="쓰던 번호는 그대로 두고 업무용, 인증용 번호를 하나 더 만드세요.">
 				<div class="cta">
 					<a class="btn self" href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a>
 					<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener"><Icon name="chat" />카카오톡 문의</a>
@@ -103,7 +104,7 @@ const crumbs = {
 					<div class="card"><span class="tag">거래</span><h3>택배·중고거래용</h3><p>중고거래나 배송 연락에 개인 번호를 쓰고 싶지 않을 때</p></div>
 					<div class="card"><span class="tag">계정</span><h3>본계정과 부계정</h3><p>메신저나 서비스 계정을 나눠 쓰고 싶을 때</p></div>
 				</div>
-				<p class="note">쓰던 번호와 통신사는 그대로 유지하고 번호만 하나 더 추가하는 방식입니다. 모든 번호는 본인 명의로 개통합니다.</p>
+				<p class="note">휴대폰 두 대를 쓰는 투폰이든, 폰 하나에 번호 두 개를 쓰는 듀얼심이든 쓰던 번호와 통신사는 그대로 유지하고 번호만 하나 더 추가하는 방식입니다. 모든 번호는 본인 명의로 개통합니다.</p>
 			</section>
 
 			<section>
@@ -173,7 +174,7 @@ const crumbs = {
 				<h2 class="sec">함께 보면 좋은 글</h2>
 				<div class="chips">
 					<a href="/blog/esim-vs-usim/">eSIM 개통 방법과 유심 차이</a>
-					<a href="/blog/second-phone-prepaid/">세컨폰·서브폰으로 선불폰 쓰기</a>
+					<a href="/blog/second-phone-prepaid/">세컨폰, 서브폰으로 선불폰 쓰기</a>
 					<a href="/blog/second-number-guide/">세컨드 번호 만드는 법</a>
 					<a href="/blog/work-number-separate/">업무용 번호 따로 만들기</a>
 					<a href="/guide/">개통 과정 안내</a>
