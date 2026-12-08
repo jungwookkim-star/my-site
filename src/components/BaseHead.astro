@@ -40,7 +40,9 @@ const business = {
 	// 같은 곳이 운영하는 공식 채널들입니다. 2026-12-04 티스토리(커넥트모바일 개통 노트) 추가.
 	// 2026-12-08 구글 비즈니스 프로필 추가: 구글 지도에 "커넥트 모바일"(가산동 234-34)로 공개돼 있는 것을 확인하고 그 장소 번호(cid) 주소를 넣었어요.
 	// 네이버 플레이스 주소는 사장님께 주소를 받은 뒤 넣어요.
-	sameAs: [KAKAO_URL, 'https://blog.naver.com/connect_mobile', 'https://connectmobile.tistory.com', 'https://www.google.com/maps?cid=12853435256290303584'],
+	// 2026-12-08 유튜브 채널 추가: "커넥트모바일"(@connectmobile_kr). 첫 쇼츠가 올라간 것을 공개 화면에서 확인했어요.
+	// 핸들(@이름)은 바꿀 수 있어서, 바뀌지 않는 채널 번호 주소(유튜브가 대표 주소로 쓰는 것)를 넣었어요.
+	sameAs: [KAKAO_URL, 'https://blog.naver.com/connect_mobile', 'https://connectmobile.tistory.com', 'https://www.google.com/maps?cid=12853435256290303584', 'https://www.youtube.com/channel/UCiaNROpp4kWcJjTrKSeTgpg'],
 	contactPoint: { '@type': 'ContactPoint', telephone: PHONE, contactType: 'customer service', availableLanguage: 'Korean', hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '09:00', closes: '22:00' } },
 };
 const schemas = [business, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
