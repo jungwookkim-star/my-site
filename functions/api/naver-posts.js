@@ -1,12 +1,13 @@
 // 네이버 블로그 최신 통신 글 목록을 JSON으로 줍니다. 주소: /api/naver-posts
 // 홈페이지의 "네이버 블로그 최신 글"이 배포 없이도 새 글을 보여 주도록, 화면이 열릴 때 이 주소를 부릅니다.
 // 거르는 기준은 src/lib/naverBlog.ts 와 같아요. (IT 카테고리 제외, 제목에 통신 단어가 있어야 함) 한쪽을 고치면 같이 고쳐 주세요.
+// 2026-12-10: '휴대폰 IT정보' 카테고리는 제외 목록에서 뺐습니다. (11월 21일부터 개통, 유심, 이심 문제 해결 글이 이 카테고리에 올라가요. 까닭은 naverBlog.ts 에 적어 두었어요)
 // 네이버에 너무 자주 묻지 않도록 30분 동안 저장해 두고 씁니다.
 
 const RSS_URL = 'https://rss.blog.naver.com/connect_mobile.xml';
 const squash = (t) => t.replace(/\s+/g, '');
-const EXCLUDE_CATEGORIES = ['IT', 'IT꿀팁', 'IT 정보', '아이티', '휴대폰 IT 정보', '휴대폰 IT정보'].map(squash);
-const TELECOM = /선불|후불|알뜰|유심|개통|요금제|번호이동|앤텔레콤|멤버십/;
+const EXCLUDE_CATEGORIES = ['IT', 'IT꿀팁', 'IT 정보', '아이티'].map(squash);
+const TELECOM = /선불|후불|알뜰|유심|이심|SIM|듀얼심|APN|엠세이퍼|개통|요금제|번호이동|앤텔레콤|멤버십/i;
 const KEEP_SECONDS = 1800;
 
 const pick = (xml, tag) => {
