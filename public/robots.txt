@@ -1,3 +1,4 @@
+#DaumWebMasterTool:c908de510f8d74fc9786f6a8ff9c9696377766a441da97ae3fa1419c48ccfd07:m1kAuN4/ycfn4VlxFsfN/g==
 User-agent: *
 Allow: /
 Disallow: /links/
