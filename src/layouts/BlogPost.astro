@@ -149,6 +149,9 @@ const ld = isPost
 			.tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 0.8rem; }
 			.tool { display: flex; flex-direction: column; gap: 0.3rem; background: linear-gradient(135deg, #f1f3ff, #f6efff); border: 1px solid rgba(35, 55, 255, 0.14); border-radius: 16px; padding: 1.1rem 1.2rem; text-decoration: none; transition: translate 0.15s, box-shadow 0.15s; }
 			.tool:hover { translate: 0 -3px; box-shadow: 0 10px 26px rgba(35, 55, 255, 0.14); }
+			/* 어두운 화면: 카드 바탕이 밝은 색으로 고정돼 있어 제목(밝은 글씨)이 안 보였어요. 바탕만 어둡게 바꿉니다. (2026-12-11) */
+			html[data-theme='dark'] .tool { background: linear-gradient(135deg, #1e2648, #272149); border-color: rgba(120, 135, 255, 0.3); }
+			@media (prefers-color-scheme: dark) { html:not([data-theme='light']) .tool { background: linear-gradient(135deg, #1e2648, #272149); border-color: rgba(120, 135, 255, 0.3); } }
 			.tool strong { color: rgb(var(--black)); font-size: 1.02rem; line-height: 1.4; }
 			.tool span { color: rgb(var(--gray-dark)); font-size: 0.88rem; line-height: 1.55; }
 			.tool em { margin-top: auto; padding-top: 0.5rem; font-style: normal; font-weight: 800; color: var(--accent); font-size: 0.9rem; }
