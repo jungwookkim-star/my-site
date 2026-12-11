@@ -4,6 +4,7 @@
 // 중국어, 베트남어, 일본어 쪽은 src/layouts/ForeignPage.astro 를 씁니다(모양 CSS 가 그쪽에도 한 벌 있어요).
 import BaseHead from '../components/BaseHead.astro';
 import { PHONE, PHONE_LINK, REPRESENTATIVE, BIZ_ADDRESS } from '../consts';
+import { pairOf } from '../data/langPairs';
 
 interface Props {
 	title: string;
@@ -16,6 +17,8 @@ interface Props {
 const { title, description, jsonLd = [], alternates = [], crumb } = Astro.props;
 const site = 'https://connectmobile.kr';
 const path = Astro.url.pathname.replace(/\/?$/, '/');
+// 위쪽 "한국어" 버튼이 가는 곳: 짝이 되는 한국어 쪽이 있으면 그쪽, 없으면 한국어 첫 쪽 (짝 표는 src/data/langPairs.ts)
+const koHref = pairOf(path)?.ko ?? '/';
 
 const NAV = [
 	{ href: '/en/', label: 'Overview' },
@@ -119,7 +122,7 @@ const crumbs = crumb
 		<div class="en-top">
 			<div>
 				<a class="brand" href="/en/"><img src="/brand/mark.png" alt="" width="36" height="36" />Connect Mobile</a>
-				<a class="ko" href="/" hreflang="ko" lang="ko">한국어</a>
+				<a class="ko" href={koHref} hreflang="ko" lang="ko">한국어</a>
 			</div>
 		</div>
 		<nav class="en-nav" aria-label="English pages">

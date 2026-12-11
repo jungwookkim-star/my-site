@@ -7,6 +7,7 @@ import { SITE_TITLE, PHONE, KAKAO_URL, GA_ID, NAVER_WA_ID, EMAIL } from '../cons
 import { Font } from 'astro:assets';
 import { existsSync } from 'node:fs';
 import { ogKey } from '../lib/ogKey';
+import { pairAlternates } from '../data/langPairs';
 
 interface Props {
 	title: string;
@@ -47,6 +48,9 @@ const business = {
 	contactPoint: { '@type': 'ContactPoint', telephone: PHONE, contactType: 'customer service', availableLanguage: 'Korean', hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '09:00', closes: '22:00' } },
 };
 const schemas = [business, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+// 다른 언어 쪽 표시(hreflang). 쪽에서 직접 준 목록이 있으면 그것을 쓰고,
+// 없으면 한국어 쪽과 영어 쪽의 짝 표(src/data/langPairs.ts)에서 찾습니다. 짝이 없는 쪽에는 아무것도 넣지 않아요.
+const hreflangs = alternates.length ? alternates : pairAlternates(Astro.url.pathname, site);
 ---
 
 <!-- Global Metadata -->
@@ -95,7 +99,7 @@ const schemas = [business, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonL
 <!-- Structured data -->
 {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
 <meta property="og:locale" content={locale} />
-{alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+{hreflangs.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
 <meta property="og:site_name" content="커넥트모바일" />
 
 <!-- Google Analytics (실제 사이트에서만 동작) -->

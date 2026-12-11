@@ -40,6 +40,9 @@ const toolCalc = { href: '/saving/', t: '내 통신비, 얼마나 줄일 수 있
 const toolCheck = { href: '/#check', t: '나는 셀프개통이 될까?', d: '4가지만 눌러 보면 셀프개통인지, 방문 개통인지 바로 알려 드려요.', go: '개통 가능 여부 진단하기' };
 const calcFirst = category === '요금제 비교·추천' || category === '알뜰폰 기초';
 const tools = calcFirst ? [toolCalc, toolCheck] : [toolCheck, toolCalc];
+// 글쓴이 표시(2026-12-11): 글 제목 아래 한 줄과 글 끝의 상자에 같은 이름을 씁니다. 글(isPost)에만 보이고 센터 소개 쪽에는 안 보여요.
+const AUTHOR_NAME = '커넥트모바일 선후불개통센터';
+const AUTHOR_PAGE = '/about/';
 const org = { '@type': 'Organization', name: '커넥트모바일 선후불개통센터', logo: { '@type': 'ImageObject', url: site + '/logo-512.png' } };
 // 2026-11-23: 글마다 만든 공유 그림(public/og/blog-<글>.jpg)이 있으면 검색엔진에 알리는 대표 그림도 그것으로 씁니다.
 const postOg = `/og/${ogKey(`/blog/${currentId ?? ''}/`)}.jpg`;
@@ -56,7 +59,8 @@ const ld = isPost
 				dateModified: (updatedDate ?? pubDate).toISOString(),
 				inLanguage: 'ko',
 				mainEntityOfPage: `${site}/blog/${currentId}/`,
-				author: { '@type': 'Organization', name: '커넥트모바일', url: site },
+				// 글쓴이는 가게(단체)입니다. 이름은 화면의 글쓴이 표시와 같게, 주소는 글쓴이를 소개하는 쪽(/about/)으로 둡니다. (2026-12-11)
+				author: { '@type': 'Organization', name: AUTHOR_NAME, url: site + AUTHOR_PAGE },
 				publisher: org,
 			},
 			{
@@ -128,6 +132,17 @@ const ld = isPost
 			.toc a { text-decoration: none; color: rgb(var(--gray-dark)); }
 			.toc a:hover { color: var(--accent); text-decoration: underline; }
 			.prose :global(h2) { scroll-margin-top: 4.5rem; }
+			/* 글쓴이 표시: 제목 아래 한 줄, 글 끝 상자 */
+			.title .by { margin: 0.7em 0 0; font-size: 0.86rem; line-height: 1.5; color: rgba(255, 255, 255, 0.82); }
+			.title .by a { color: #fff; font-weight: 700; text-underline-offset: 3px; }
+			.by-box { display: flex; gap: 0.9rem; align-items: flex-start; margin: 2.4rem 0 0; padding: 1.1rem 1.2rem; background: var(--surface); border: 1px solid rgba(var(--gray), 0.14); border-radius: 16px; box-shadow: var(--box-shadow); }
+			.by-box img { flex: none; width: 44px; height: 44px; margin: 0.1rem 0 0; border-radius: 12px; }
+			.by-box > div { min-width: 0; }
+			.by-box .by-label { display: block; font-size: 0.78rem; font-weight: 800; color: var(--accent); }
+			.by-box strong { display: block; color: rgb(var(--black)); font-size: 1.02rem; line-height: 1.4; }
+			.by-box p { margin: 0.35rem 0 0; font-size: 0.9rem; line-height: 1.65; color: rgb(var(--gray-dark)); }
+			.by-box p.by-links { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin-top: 0.6rem; }
+			.by-box .by-links a { font-weight: 700; }
 			.share-row { text-align: center; margin: 2rem 0 0; }
 			.post-tools { margin-top: 2.5rem; }
 			.post-tools h3 { margin: 0 0 0.8rem; font-size: 1.15rem; }
@@ -192,6 +207,7 @@ const ld = isPost
 						</div>}
 						{isPost && <a class="cat" href={`/blog/#${encodeURIComponent(category)}`}>{category}</a>}
 						<h1>{title}</h1>
+						{isPost && <p class="by">글쓴이 <a href={AUTHOR_PAGE}>{AUTHOR_NAME}</a></p>}
 						<hr />
 					</div>
 					{toc.length >= 3 && (
@@ -201,6 +217,15 @@ const ld = isPost
 						</nav>
 					)}
 					<slot />
+					{isPost && <aside class="by-box no-gloss" aria-label="이 글을 쓴 곳">
+						<img src="/brand/mark.png" alt="" width="44" height="44" loading="lazy" />
+						<div>
+							<span class="by-label">이 글을 쓴 곳</span>
+							<strong>{AUTHOR_NAME}</strong>
+							<p>앤텔레콤 사전승낙을 받은 온라인 판매점이에요. 요금은 앤텔레콤 공식 요금제 페이지와 맞춰 보고, 개통 조건은 앤텔레콤 안내를 기준으로 적어요. 요금은 바뀔 수 있으니, 지금 요금은 요금제 비교에서 확인해 주세요.</p>
+							<p class="by-links"><a href="/about/#verified">센터 소개와 사전승낙서 보기</a><a href="/plans/">요금제 비교 보기</a></p>
+						</div>
+					</aside>}
 					{isPost && <p class="share-row"><ShareButton title={title} /></p>}
 					{isPost && <section class="post-tools">
 						<h3>직접 확인해 보세요</h3>

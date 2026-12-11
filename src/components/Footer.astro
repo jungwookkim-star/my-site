@@ -5,7 +5,10 @@ import PickSheet from './PickSheet.astro';
 import SearchBox from './SearchBox.astro';
 import SignalBar from './SignalBar.astro';
 import { SITE_TITLE, PHONE, PHONE_LINK, HOURS, BUSINESS_INFO, BIZ_ADDRESS, EMAIL, SELF_ACTIVATION_URL, KAKAO_URL } from '../consts';
+import { pairOf } from '../data/langPairs';
 const today = new Date();
+// 아래 "English" 링크가 가는 곳: 짝이 되는 영어 쪽이 있으면 그쪽, 없으면 영어 첫 쪽 (짝 표는 src/data/langPairs.ts)
+const enHref = pairOf(Astro.url.pathname)?.en ?? '/en/';
 ---
 
 <footer>
@@ -49,7 +52,7 @@ const today = new Date();
 			</div>
 			<div>
 				<h3>Language</h3>
-				<a href="/en/" hreflang="en" lang="en">English</a>
+				<a href={enHref} hreflang="en" lang="en">English</a>
 				<a href="/zh/" hreflang="zh-CN" lang="zh-CN">中文</a>
 				<a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a>
 				<a href="/ja/" hreflang="ja" lang="ja">日本語</a>
