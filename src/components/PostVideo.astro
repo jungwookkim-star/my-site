@@ -1,0 +1,56 @@
+---
+// 글 위쪽의 "30초 영상으로 먼저 보기" 칸(2026-12-15). 처음에는 그림과 버튼만 보이고, 누르면 그 자리에서 유튜브 영상이 열려요.
+// 누르기 전에는 유튜브 파일을 받지 않아서 글이 느려지지 않아요(youtube-nocookie 주소로 엶).
+import type { PostVideo as V } from '../data/postVideos';
+interface Props { video: V }
+const { video } = Astro.props;
+const watch = `https://www.youtube.com/shorts/${video.id}`;
+---
+<aside class="pv no-gloss" aria-label="30초 영상" data-id={video.id} data-title={video.title}>
+	<button type="button" class="pv-thumb" aria-label={`영상 재생: ${video.title}`}>
+		<img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt="" width="480" height="360" loading="lazy" decoding="async" />
+		<span class="pv-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span>
+	</button>
+	<div class="pv-text">
+		<span class="pv-label">30초 영상으로 먼저 보기</span>
+		<strong>{video.title}</strong>
+		<p>{video.note}</p>
+		<a class="pv-yt" href={watch} target="_blank" rel="noopener noreferrer">유튜브에서 보기</a>
+	</div>
+</aside>
+
+<style>
+	.pv { display: flex; gap: 1rem; align-items: center; background: var(--surface-3); border: 1px solid var(--surface-2); border-radius: 14px; padding: 0.8rem; margin: 0 0 1.5rem; }
+	.pv-thumb { position: relative; flex: none; width: 96px; aspect-ratio: 9 / 16; max-width: 100%; border: 0; padding: 0; border-radius: 10px; overflow: hidden; background: #111; cursor: pointer; }
+	.pv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+	.pv-play { position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 50%; background: rgba(0, 0, 0, 0.6); color: #fff; display: flex; align-items: center; justify-content: center; }
+	.pv-text { min-width: 0; line-height: 1.45; }
+	.pv-label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--accent); margin-bottom: 0.15rem; }
+	.pv-text strong { display: block; font-size: 1rem; color: rgb(var(--black)); }
+	.pv-text p { margin: 0.25rem 0 0.4rem; font-size: 0.9rem; color: rgb(var(--gray-dark)); }
+	.pv-yt { font-size: 0.85rem; }
+	.pv.open { display: block; }
+	.pv.open .pv-text { margin-top: 0.7rem; }
+	/* 영상 칸은 누른 뒤 스크립트가 만들어서 :global로 꾸며요 */
+	.pv :global(.pv-frame) { width: min(100%, 300px); height: auto; aspect-ratio: 9 / 16; margin: 0 auto; display: block; border: 0; border-radius: 12px; background: #000; }
+</style>
+
+<script>
+	const g = () => (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
+	document.querySelectorAll<HTMLElement>('.pv').forEach((box) => {
+		const id = box.dataset.id ?? '';
+		box.querySelector('.pv-thumb')?.addEventListener('click', (e) => {
+			const btn = e.currentTarget as HTMLElement;
+			const f = document.createElement('iframe');
+			f.className = 'pv-frame';
+			f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`;
+			f.title = box.dataset.title ?? '영상';
+			f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+			f.allowFullscreen = true;
+			btn.replaceWith(f);
+			box.classList.add('open');
+			g()?.('event', 'post_video_play', { video_id: id, page_path: location.pathname });
+		});
+		box.querySelector('.pv-yt')?.addEventListener('click', () => g()?.('event', 'post_video_youtube', { video_id: id, page_path: location.pathname }));
+	});
+</script>

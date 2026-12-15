@@ -13,6 +13,8 @@ import ShareButton from '../components/ShareButton.astro';
 import GlossTips from '../components/GlossTips.astro';
 import { existsSync } from 'node:fs';
 import { ogKey } from '../lib/ogKey';
+import PostVideo from '../components/PostVideo.astro';
+import { videoForPost } from '../data/postVideos';
 
 type Props = CollectionEntry<'blog'>['data'] & { id?: string; seoTitle?: string; hideDate?: boolean; headings?: { depth: number; slug: string; text: string }[] };
 
@@ -28,6 +30,8 @@ const CTA: Record<string, { h: string; p: string; link: [string, string] }> = {
 };
 const cta = CTA[category];
 const toc = headings.filter((h) => h.depth === 2);
+// 글에 맞는 30초 영상(2026-12-15, src/data/postVideos.ts)
+const video = isPost ? videoForPost(currentId ?? '') : undefined;
 const all = (await getCollection('blog'))
 	.filter((p) => p.id !== currentId)
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
@@ -219,6 +223,7 @@ const ld = isPost
 							<ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
 						</nav>
 					)}
+					{video && <PostVideo video={video} />}
 					<slot />
 					{isPost && <aside class="by-box no-gloss" aria-label="이 글을 쓴 곳">
 						<img src="/brand/mark.png" alt="" width="44" height="44" loading="lazy" />
