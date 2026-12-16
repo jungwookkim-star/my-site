@@ -623,11 +623,12 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 					<summary><Icon name="user" />상황별로 자세히 보기</summary>
 					<p class="sub" style="margin-top:0.8rem">상황이 달라도 먼저 편하게 문의해 주세요.</p>
 					<div class="who">
-					<div><strong><Icon name="wallet" />미납이나 연체가 있어요</strong><p>선불 요금제는 다른 통신사 미납이 있어도 개통할 수 있는 것으로 안내됩니다. 알뜰(후불)은 조건이 달라 상담이 필요합니다.</p></div>
+					<div><strong><Icon name="wallet" />미납이나 연체가 있어요</strong><p>다른 통신사에 미납이 있어도 선불폰은 개통할 수 있어요. 앤텔레콤 자체 미납이 있으면 어렵고, 알뜰폰(후불)은 다른 통신사 체납이 있으면 개통할 수 없어요. <a href="/blog/unpaid-overdue-activation/">선불과 후불 차이 보기</a></p></div>
+					<div><strong><Icon name="phone" />휴대폰이 다른 사람 명의예요</strong><p>본인 명의 폰이 아니면 간편인증이 막힐 수 있어요. 그럴 땐 신분증을 가지고 예약 후 방문하시면 본인 명의로 선불폰을 개통해 드려요. <a href="/visit/#auth">방문 개통 보기</a></p></div>
 					<div><strong><Icon name="globe" />외국인이에요</strong><p>외국인은 대면 개통만 가능해요. 가산 사업장은 방문 전에 꼭 예약해야 하고, 전국 대면 사업장은 지역별 안내에서 확인하고 예약해 주세요.</p></div>
 					<div><strong><Icon name="user" />미성년자예요</strong><p>미성년자는 대면 개통만 가능해요. 법정대리인 서류가 필요하고, 방문 전에 꼭 예약해 주세요.</p></div>
 					<div><strong><Icon name="phone" />번호가 하나 더 필요해요</strong><p>업무용이나 인증용 두 번째 번호를 쓰던 번호 그대로 두고 만들 수 있어요. <a href="/second-number/">세컨드 번호 보기</a></p></div>
-					<div><strong><Icon name="badge" />약정이 부담돼요</strong><p>약정과 위약금 없이 필요한 기간만 사용할 수 있습니다.</p></div>
+					<div><strong><Icon name="badge" />약정이 부담돼요</strong><p>약정도, 위약금도 없어요. 필요한 기간만 쓰시면 돼요.</p></div>
 				</div>
 				</details>
 			</section>
@@ -647,12 +648,13 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 					<div class="hs"><PlanCards plans={popularPostpaid} /></div>
 				</div>
 				<p style="text-align:center;margin-top:1.5rem"><a class="btn ghost" href="/plans/">전체 요금제 보기<Icon name="arrow" /></a></p>
+				<p class="sub" style="margin-top:1rem">인증만 필요하시면 선불 월 {heroPrepaidMin}원, 알뜰 월 {heroPostpaidMin}원 요금제도 있어요. 문자 30건, 통화 50분이 들어 있어요.</p>
 					<p class="sub" style="margin-top:1rem">어떤 게 맞는지 모르겠다면 <a href={KAKAO_URL} target="_blank" rel="noopener">카카오톡</a>이나 <a href={PHONE_LINK}>전화</a>로 물어보세요.</p>
 			</section>
 
 			<section id="steps">
 				<h2 class="sec">개통 절차</h2>
-				<p class="sub">문의부터 개통 완료까지 담당자가 함께합니다.</p>
+				<p class="sub">문의부터 개통 완료까지 담당자가 함께해요.</p>
 				<ol class="flow">
 					<li>
 						<span class="fi"><Icon name="chat" /></span>
@@ -711,7 +713,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 				</a>
 				<details class="fold" id="prep">
 					<summary><Icon name="check" />개통 전 준비물과 유심 구매처</summary>
-					<p class="sub" style="margin-top:0.8rem">셀프개통은 준비물만 갖추면 약 10분이면 끝납니다.</p>
+					<p class="sub" style="margin-top:0.8rem">셀프개통은 준비물만 갖추면 약 10분이면 끝나요.</p>
 					<div class="prepcards">
 					<a href="/guide/"><img src="/cards/self-prep.webp" alt="셀프개통 전 준비물 체크: 간편인증, 신분증, 사용 휴대폰, 유심" width="900" height="900" loading="lazy" /></a>
 					<a href="/blog/usim-delivery/"><img src="/cards/sim-prep.webp" alt="KT 바로유심, LG 모두의 유심 원칩 구매처와 유심비 안내" width="900" height="900" loading="lazy" /></a>

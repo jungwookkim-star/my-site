@@ -11,7 +11,7 @@ export const KAKAO_CHAT_URL = 'http://pf.kakao.com/_QKvfX/chat';
 export const SELF_ACTIVATION_URL = 'https://www.n-telecom.co.kr/connect';
 export const ADDRESS = '전국 어디서나 비대면 개통 가능';
 export const HOURS = '오전 9:00 ~ 오후 10:00';
-export const HOLIDAY_NOTE = '명절 연휴에는 개통이 일부 제한될 수 있습니다.';
+export const HOLIDAY_NOTE = '명절 연휴에는 개통이 일부 제한될 수 있어요.';
 export const BUSINESS_NO = '499-37-01511';
 export const BUSINESS_INFO = `상호: 커넥트모바일 | 대표자: 김정욱 | 사업자등록번호: ${BUSINESS_NO}`;
 export const REPRESENTATIVE = '김정욱';
@@ -24,7 +24,7 @@ export const BIZ_ADDRESS = '서울특별시 금천구 가산동 234-34 (두산�
 export const PRECON_CERT_URL = 'https://info.n-telecom.co.kr/ntelecom-asp/customers/event_view.aspx?idx=631';
 
 // 앤텔레콤 공식 요금제 페이지와 사이트 요금 데이터를 마지막으로 대조한 날(모두 같을 때만 scripts/stamp-verified.mjs가 갱신합니다)
-export const PRICES_VERIFIED = '2026-12-15';
+export const PRICES_VERIFIED = '2026-12-16';
 
 // 월간 소식 글의 최신 주소(매달 새 소식을 올릴 때 이 값을 바꿉니다)
 export const LATEST_NEWS = '/blog/news-2026-11/';
