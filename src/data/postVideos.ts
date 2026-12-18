@@ -48,6 +48,7 @@ const BY_POST: Record<string, keyof typeof VIDEOS> = {
 	'self-activation-troubleshooting': 'msafer',
 	'number-portability': 'msafer',
 	'foreigner-minor-activation': 'visit',
+	'foreigner-prepaid-activation': 'visit',
 	'visit-activation-reservation': 'visit',
 };
 

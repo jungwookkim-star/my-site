@@ -212,7 +212,7 @@ const BLOG_TOPIC: Record<string, Topic> = {
 	'ntelecom-app-activation': 'app', 'membership-app-guide': 'app', 'after-activation-account': 'app',
 	'visit-activation-reservation': 'visit',
 	'senior-welfare-plans': 'card',
-	'foreigner-minor-activation': 'foreign', 'prepaid-international-call': 'foreign',
+	'foreigner-minor-activation': 'foreign', 'foreigner-prepaid-activation': 'foreign', 'prepaid-international-call': 'foreign',
 	'number-portability': 'port', 'mvno-to-mvno-portability': 'port',
 	'second-number-guide': 'second', 'work-number-separate': 'second', 'second-phone-prepaid': 'second',
 	'what-is-mvno': 'faq', 'what-is-prepaid-phone': 'faq', 'prepaid-not-for-you': 'faq', 'unpaid-overdue-activation': 'faq',
