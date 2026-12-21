@@ -82,7 +82,7 @@ const images = [...new Set(guideSteps.flatMap((s) => s.imgs))].map((f) => `/guid
 				const urls = [...images, '/guide/sim-input-card.webp', '/brand/mascot.webp', '/brand/mark.png', ...assets];
 				let done = 0;
 				for (const u of urls) {
-					try { const r = await fetch(u); if (r.ok) await c.put(u, r); } catch { /* 한 장 실패해도 계속 */ }
+					try { const r = await fetch(u, { cache: 'reload' }); if (r.ok) await c.put(u, r); } catch { /* 한 장 실패해도 계속 */ }
 					done++;
 					if (done % 5 === 0) note.textContent = `저장하는 중이에요 (${done}/${urls.length})`;
 				}

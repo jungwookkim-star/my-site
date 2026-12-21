@@ -51,9 +51,18 @@ self.addEventListener('fetch', (e) => {
 		e.respondWith(
 			(async () => {
 				const cache = await caches.open(CACHE);
-				const hit = await cache.match(req);
-				if (hit) return hit;
-				return fetch(req);
+				// "최신으로 다시 저장"을 누르면(cache: 'reload') 저장본 말고 인터넷에서 새로 받습니다.
+				const hit = req.cache === 'reload' ? null : await cache.match(req);
+				if (!hit) return fetch(req);
+				// 안내 그림은 이름이 같아도 내용이 바뀔 수 있어서, 저장본을 먼저 보여 주고 뒤에서 새 그림으로 바꿔 둡니다.
+				if (url.pathname.startsWith('/guide/')) {
+					e.waitUntil(
+						fetch(req.url, { cache: 'no-cache' })
+							.then((res) => (res.ok ? cache.put(req, res) : undefined))
+							.catch(() => {}),
+					);
+				}
+				return hit;
 			})(),
 		);
 	}
