@@ -210,7 +210,7 @@ const BLOG_TOPIC: Record<string, Topic> = {
 	'prepaid-overage-fee': 'calc', 'prepaid-daily-fee': 'calc',
 	'prepaid-charge-guide': 'charge', 'prepaid-virtual-account-charge': 'charge',
 	'ntelecom-app-activation': 'app', 'membership-app-guide': 'app', 'after-activation-account': 'app',
-	'visit-activation-reservation': 'visit',
+	'visit-activation-reservation': 'visit', 'minor-prepaid-activation': 'visit',
 	'senior-welfare-plans': 'card',
 	'foreigner-minor-activation': 'foreign', 'foreigner-prepaid-activation': 'foreign', 'prepaid-international-call': 'foreign',
 	'number-portability': 'port', 'mvno-to-mvno-portability': 'port',
