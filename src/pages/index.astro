@@ -21,14 +21,13 @@ import PrepCard from '../components/PrepCard.astro';
 import PhoneQr from '../components/PhoneQr.astro';
 import { ktPrepaid, lgPrepaid } from '../data/prepaidPlans';
 import { postpaidPartners } from '../data/postpaidPlans';
-import { ktPrepaidMore, lgPrepaidMore, ktPostpaid, lgPostpaid } from '../data/morePlans';
+import { ktPrepaidMore, lgPrepaidMore } from '../data/morePlans';
 import { homeFaqs, faqGroups } from '../data/faqs';
-// 첫 화면 큰 문구 아래 작은 줄에 쓰는 가장 싼 월 요금입니다. 선불과 알뜰(후불)을 따로 계산해요.
-// (2026-12-05 큰 문구를 "집에서 10분, 선불폰 셀프개통"으로 바꾸면서 나눴어요. 선불폰 옆에 알뜰 요금제 값이 붙지 않게 하려는 거예요.)
+// 첫 화면 큰 문구 아래 작은 줄과 요금제 칸 아래 안내에 쓰는 선불 요금제의 가장 싼 월 요금입니다.
+// (2026-12-05 큰 문구를 "집에서 10분, 선불폰 셀프개통"으로 바꾸면서 선불과 알뜰(후불)을 나눴고, 2026-12-22 사용자 결정으로 알뜰 시작 값은 뺐어요.)
 const minPriceOf = (plans: { price: string }[]) =>
 	Math.min(...plans.map((x) => Number(x.price.replace(/[^0-9]/g, ''))).filter((n) => n > 0)).toLocaleString('ko-KR');
 const heroPrepaidMin = minPriceOf([...ktPrepaid, ...lgPrepaid, ...ktPrepaidMore, ...lgPrepaidMore]);
-const heroPostpaidMin = minPriceOf([...ktPostpaid, ...lgPostpaid, ...postpaidPartners.flatMap((x) => x.plans)]);
 import { REGIONS } from '../data/regions';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
@@ -565,7 +564,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 					<span class="badge">약정 0원, 위약금 0원</span>
 					<span class="winter-chip" data-winter hidden>❄ 추운 날엔 매장 안 가도 돼요</span>
 					<h1>집에서 10분,<br />선불폰 셀프개통</h1>
-					<p>선불폰은 월 {heroPrepaidMin}원부터, 알뜰폰은 월 {heroPostpaidMin}원부터예요.</p>
+					<p>선불폰은 월 {heroPrepaidMin}원부터예요.</p>
 					<div class="hb-cta">
 						<a class="btn self lg" data-self-cta href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a>
 						<PhoneQr />
@@ -648,7 +647,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 					<div class="hs"><PlanCards plans={popularPostpaid} /></div>
 				</div>
 				<p style="text-align:center;margin-top:1.5rem"><a class="btn ghost" href="/plans/">전체 요금제 보기<Icon name="arrow" /></a></p>
-				<p class="sub" style="margin-top:1rem">인증만 필요하시면 선불 월 {heroPrepaidMin}원, 알뜰 월 {heroPostpaidMin}원 요금제도 있어요. 문자 30건, 통화 50분이 들어 있어요.</p>
+				<p class="sub" style="margin-top:1rem">인증만 필요하시면 선불 월 {heroPrepaidMin}원 요금제도 있어요. 문자 30건, 통화 50분이 들어 있어요.</p>
 					<p class="sub" style="margin-top:1rem">어떤 게 맞는지 모르겠다면 <a href={KAKAO_URL} target="_blank" rel="noopener">카카오톡</a>이나 <a href={PHONE_LINK}>전화</a>로 물어보세요.</p>
 			</section>
 

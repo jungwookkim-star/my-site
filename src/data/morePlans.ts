@@ -40,11 +40,11 @@ export const lgPrepaidMore: PrepaidPlan[] = [
 
 // KT망 알뜰(후불) 일반 요금제. 기준: 앤텔레콤 공식 요금제 페이지 K망 후불 LTE 요금제 (2026-10-04 확인).
 // 스마트디바이스·시니어·패드·복지 요금제는 대상이 달라서 싣지 않았습니다.
+// 월 9,000원 LTE 기본은 2026-12-22 사용자 결정으로 안내하지 않아서 뺐습니다(첫 화면의 알뜰 시작 값 줄도 같이 뺌).
 const UV30 = '유무선 기본제공 (+영상/부가 30분)';
 const UV200 = '유무선 기본제공 (+영상/부가 200분)';
 const CARRY = '미사용 데이터 이월';
 export const ktPostpaid: PrepaidPlan[] = [
-	{ name: 'LTE 기본', voice: '50분', sms: '30건', data: '300MB', price: '9,000원', daily: '일 300원' },
 	{ name: 'LTE 실속데이터1', voice: '50분', sms: '30건', data: '1GB', price: '16,400원', daily: '일 547원' },
 	{ name: 'LTE 222', voice: '160분', sms: '200건', data: '750MB', price: '22,200원', daily: '일 740원' },
 	{ name: 'LTE 망내231', voice: '망내 무선 기본제공 / 망외 130분', sms: '기본제공', data: '750MB', note: CARRY, price: '23,100원', daily: '일 770원' },

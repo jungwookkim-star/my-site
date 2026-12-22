@@ -13,7 +13,7 @@ const faqs = [
 	{ q: 'Do I need to make a reservation?', a: 'Yes. Every in-person location requires a reservation in advance. Walk-ins may not be possible. Contact us on KakaoTalk or by phone with your name, phone number, preferred area, date and time, and the plan you want.' },
 	{ q: 'What should I bring?', a: 'Bring your ID, the SIM fee (10,000 KRW), money for the first top-up, and the phone you will use. The SIM is prepared at the location. The exact documents depend on your situation, so we tell you when you reserve.' },
 	{ q: 'How many lines can I open?', a: 'A foreign resident can open one line.' },
-	{ q: 'Is there a contract or a cancellation fee?', a: 'No. There is no contract commitment and no cancellation penalty.' },
+	{ q: 'Is there a contract or a cancellation fee?', a: 'No. The prepaid plans listed on this site have no contract commitment and no cancellation penalty.' },
 	{ q: 'Do I have to top up on the day I activate?', a: 'Yes. Prepaid plans need a top-up on the activation day. If you do not top up, the number may be suspended or cancelled the next day. When a line is cancelled, any remaining balance expires and is not refunded.' },
 	{ q: 'Which language do you use?', a: 'Our service is in Korean. Please use the reservation card on this page, which makes a Korean message for you, or ask a Korean-speaking friend to help you with the reservation.' },
 ];
@@ -41,8 +41,8 @@ const site = 'https://connectmobile.kr';
 >
 	<section class="en-hero">
 		<span class="tag">For foreign residents in Korea</span>
-		<h1>Prepaid phone plans in Korea, no contract</h1>
-		<p>Open a prepaid line in person on the KT or LG network. No contract, no cancellation fee. Reserve first, then visit.</p>
+		<h1>Prepaid phone plans in Korea with no contract</h1>
+		<p>Open a prepaid line in person on the KT or LG network. The plans listed here have no contract and no cancellation fee. Reserve first, then visit.</p>
 		<div class="en-cta">
 			<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener">Reserve on KakaoTalk</a>
 			<a class="btn ghost" href={PHONE_LINK}>Call {PHONE}</a>
@@ -55,7 +55,7 @@ const site = 'https://connectmobile.kr';
 			<div class="en-card"><strong>In person only</strong><p>Foreigners activate at a counter, not online. Your documents are checked on site.</p></div>
 			<div class="en-card"><strong>Reservation required</strong><p>Book first by KakaoTalk or phone. Walk-ins may not be possible.</p></div>
 			<div class="en-card"><strong>One line</strong><p>A foreign resident can open one line.</p></div>
-			<div class="en-card"><strong>No contract</strong><p>No contract commitment and no cancellation penalty.</p></div>
+			<div class="en-card"><strong>No contract</strong><p>The prepaid plans listed on this site have no contract commitment and no cancellation penalty.</p></div>
 		</div>
 	</section>
 
@@ -81,7 +81,7 @@ const site = 'https://connectmobile.kr';
 				{planRows.map((r) => <tr><td>{r.net}</td><td>{r.en}</td><td class="price">{r.price} KRW</td></tr>)}
 			</tbody>
 		</table>
-		<p class="en-note">"Included" calls and texts follow each plan's usage conditions. Prices and allowances can change, so we confirm the latest details when you reserve. See <a href="/en/plans/">all prepaid plans and what you pay on the first day</a>, or the full list in Korean on the <a href="/plans/" hreflang="ko">plans page</a>.</p>
+		<p class="en-note">"Included" calls and texts follow each plan's usage conditions. Prices and allowances can change, so we confirm the latest details when you reserve. See <a href="/en/plans/">{EN_PLANS.length} prepaid plans and what you pay on the first day</a>, or the full list in Korean on the <a href="/plans/" hreflang="ko">plans page</a>.</p>
 	</section>
 
 	<section class="en-sec">
@@ -101,7 +101,7 @@ const site = 'https://connectmobile.kr';
 		<div class="en-more">
 			<a href="/en/what-to-bring/"><strong>What to bring</strong><span>ID, SIM fee, first top-up and your phone, with a checklist for the day.</span></a>
 			<a href="/en/how-to-reserve/"><strong>How to reserve</strong><span>What to tell us, when to contact us, and the reservation card.</span></a>
-			<a href="/en/plans/"><strong>Plans &amp; prices</strong><span>All {EN_PLANS.length} prepaid plans on the KT and LG networks, and first-day costs.</span></a>
+			<a href="/en/plans/"><strong>Plans &amp; prices</strong><span>{EN_PLANS.length} prepaid plans on the KT and LG networks, and first-day costs.</span></a>
 			<a href="/en/faq/"><strong>FAQ</strong><span>eSIM, top-ups, changing plans, pausing and cancelling a line.</span></a>
 		</div>
 	</section>
