@@ -155,7 +155,7 @@ const cards: Card[] = [];
 const add = (path: string, topic: Topic, title: string, sub?: string, chip?: string, lang?: Lang) => cards.push({ key: ogKey(path), topic, title, sub, chip, lang });
 
 // 고정 페이지
-add('/', 'home', '선불·알뜰 개통,|한 번에 끝내세요', '약정 NO · 위약금 NO · 약 10분 셀프개통', 'KT망 · LG망 알뜰폰 개통센터');
+add('/', 'home', '선불폰, 알뜰폰 개통|한 번에 끝내세요', '약정 없는 요금제, 약 10분 셀프개통', 'KT망, LG망 알뜰폰 개통센터');
 add('/plans/', 'plans', '선불·알뜰 요금제 한눈에 보기', 'KT망 · LG망 요금표와 제휴 혜택', '요금제');
 add('/saving/', 'calc', '알뜰폰으로 바꾸면 얼마나 아낄까?', '지금 통신비를 넣고 바로 계산해 보세요', '요금 절약 계산기');
 add('/faq/', 'faq', '자주 묻는 질문', '개통 · 충전 · 해지 · 번호이동 · 미납', 'FAQ');
@@ -166,17 +166,18 @@ add('/blog/', 'home', '개통 · 요금제 이야기', '알뜰폰·선불폰 개
 add('/glossary/', 'faq', '알뜰폰·선불폰 용어 설명', '처음 보는 말도 쉽게', '용어 설명');
 add('/terms/', 'trust', '이용·환불·해지 안내', '선불 요금 충전, 해지와 환불 기준', '이용 안내');
 add('/privacy/', 'trust', '개인정보·방문 통계 안내', '수집 항목과 이용 목적', '개인정보 안내');
-add('/en/', 'foreign', 'Prepaid phone plans in Korea', 'For foreign residents|No contract · In-person activation', 'Connect Mobile', 'en');
+add('/en/', 'foreign', 'Prepaid phone plans in Korea', 'For foreign residents|No-contract plans, in-person activation', 'Connect Mobile', 'en');
 // 2026-12-04 추가: 영어 쪽을 네 장으로 나눔 (준비물, 예약 방법, 요금, 자주 묻는 질문)
 add('/en/what-to-bring/', 'foreign', 'What to bring|for a prepaid SIM', 'ID, SIM fee, first top-up|and your phone', 'Connect Mobile', 'en');
 add('/en/how-to-reserve/', 'foreign', 'How to reserve|your activation', 'Reservation required|One KakaoTalk message', 'Connect Mobile', 'en');
-add('/en/plans/', 'foreign', 'Prepaid plans|and prices in Korea', 'KT and LG networks|No contract', 'Connect Mobile', 'en');
+add('/en/plans/', 'foreign', 'Prepaid plans|and prices in Korea', 'KT and LG networks|No-contract plans', 'Connect Mobile', 'en');
 add('/en/faq/', 'foreign', 'Prepaid phone FAQ|for foreign residents', 'eSIM, top-ups, changing plans|and cancelling', 'Connect Mobile', 'en');
 // 2026-11-23 추가: 외국어 페이지는 src/data/foreignLang.ts 의 제목과 설명 문장을 그대로 씁니다.
 // 2026-11-26: 작은 제목은 문장이 끝나는 곳에서 줄을 바꾸도록 '|'만 더했습니다(글자는 그대로).
-add('/ja/', 'foreign', '韓国在住の外国人向け|プリペイドSIM', '契約の縛りも解約金もありません。|事前予約が必要です。', 'Connect Mobile', 'ja');
-add('/zh/', 'foreign', '在韩国办理|预付费手机卡（外国人）', '无合约、无解约金，提供KT和LG网络套餐，|需提前预约。', 'Connect Mobile', 'zh');
-add('/vi/', 'foreign', 'SIM điện thoại trả trước cho người nước ngoài tại Hàn Quốc', 'Không hợp đồng, không phí hủy. Cần đặt lịch trước.', 'Connect Mobile', 'vi');
+// 2026-12-22: ja, zh, vi 작은 제목은 페이지 문장을 줄이고 '이 사이트의 요금제'로 범위를 좁힌 말로 바꿨습니다(foreignLang.ts 문장과 똑같지 않음).
+add('/ja/', 'foreign', '韓国在住の外国人向け|プリペイドSIM', 'このサイトのプランは縛りも解約金もなし。|事前予約が必要です。', 'Connect Mobile', 'ja');
+add('/zh/', 'foreign', '在韩国办理|预付费手机卡（外国人）', '本网站列出的套餐无合约、无解约金，|提供KT和LG网络套餐，需提前预约。', 'Connect Mobile', 'zh');
+add('/vi/', 'foreign', 'SIM điện thoại trả trước cho người nước ngoài tại Hàn Quốc', 'Các gói trên trang này không có hợp đồng.|Cần đặt lịch trước.', 'Connect Mobile', 'vi');
 // 2026-11-23 추가: 카톡으로 자주 보내는 페이지
 add('/card/', 'card', '대신 챙겨 줄 분께|보내는 개통 카드', '부모님, 자녀, 외국인 가족 폰의 준비물과 순서', '개통 준비 카드');
 add('/visit/', 'visit', '셀프개통이 안 될 때|방문 개통 안내', '외국인, 미성년자, 간편인증이 없을 때는 예약하고 방문해요', '방문 개통');

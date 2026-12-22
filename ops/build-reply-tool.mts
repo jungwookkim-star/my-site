@@ -37,7 +37,7 @@ for (const g of faqGroups) for (const f of g.items) add(`FAQ · ${g.title}`, f.q
 // ---------- 3. 요금제 안내 (요금제 데이터에서 자동 생성) ----------
 const line = (p: PrepaidPlan) => `· ${p.name} | 월 ${p.price} | 데이터 ${p.data}${p.note ? ` (${p.note})` : ''}`;
 const detail = (p: PrepaidPlan) => `${p.name}\n월 ${p.price}${p.daily ? ` (${p.daily})` : ''}\n데이터: ${p.data}${p.dataNote ? ` · ${p.dataNote}` : ''}\n음성: ${p.voice}\n문자: ${p.sms}${p.note ? `\n※ ${p.note}` : ''}`;
-const notice = `\n\n※ 요금과 제공량은 통신사 사정에 따라 바뀔 수 있어요. 개통 전에 최신 내용을 다시 안내드립니다.\n※ 커넥트모바일은 약정·위약금이 없습니다.`;
+const notice = `\n\n※ 요금과 제공량은 통신사 사정에 따라 바뀔 수 있어요. 개통 전에 최신 내용을 다시 안내드립니다.\n※ 위 요금제는 약정도, 위약금도 없어요.`;
 
 const kt = [...ktPrepaid, ...ktPrepaidMore];
 const lg = [...lgPrepaid, ...lgPrepaidMore];

@@ -17,11 +17,11 @@ const lowest = EN_PLANS.reduce((a, b) => (num(b) < num(a) ? b : a), EN_PLANS[0])
 
 <EnLayout
 	title="Prepaid Phone Plan Prices in Korea: KT & LG Network | Connect Mobile"
-	description={`Monthly prices for ${EN_PLANS.length} prepaid phone plans on the KT and LG networks in Korea, from ${lowest.price} KRW. No contract. See what you pay on the first day: the SIM fee and your first top-up.`}
+	description={`Monthly prices for ${EN_PLANS.length} no-contract prepaid phone plans on the KT and LG networks in Korea, from ${lowest.price} KRW. See what you pay on the first day: the SIM fee and your first top-up.`}
 	crumb="Plans & prices"
 >
 	<section class="en-hero">
-		<span class="tag">No contract, no cancellation fee</span>
+		<span class="tag">No-contract plans</span>
 		<h1>Prepaid plans and prices</h1>
 		<p>{EN_PLANS.length} prepaid plans on the KT and LG networks, from {lowest.price} KRW a month. You pay first, then use.</p>
 	</section>

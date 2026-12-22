@@ -5,7 +5,7 @@ import { PRICES_VERIFIED } from '../consts';
 const { heading = true } = Astro.props;
 const [y, m, d] = PRICES_VERIFIED.split('-').map(Number);
 const items = [
-	{ t: '약정과 위약금이 없어요', d: '선불과 알뜰 요금제 모두 약정 없이 안내해요.' },
+	{ t: '약정 없는 요금제만 올려요', d: '요금제 페이지에 있는 선불과 알뜰 요금제는 모두 약정과 위약금이 없어요.' },
 	{ t: '요금은 공식 페이지와 대조해요', d: `${y}년 ${m}월 ${d}일에 앤텔레콤 공식 요금제 페이지와 맞춰 봤어요.`, href: '/plans/', link: '요금제 보기' },
 	{ t: '판매 자격과 사업자 정보를 공개해요', d: '앤텔레콤 사전승낙서와 사업자등록번호를 누구나 확인할 수 있어요.', href: '/about/#verified', link: '직접 확인하기' },
 	{ t: '서류 번호와 사진을 미리 받지 않아요', d: '방문 개통 서류는 예약할 때 안내하고, 방문한 날 직접 확인해요.' },

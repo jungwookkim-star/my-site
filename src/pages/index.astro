@@ -91,7 +91,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 	<head>
 		<BaseHead
 			title="선불폰, 알뜰폰 개통센터 | 커넥트모바일"
-			description="KT망과 LG망 선불폰, 알뜰 요금제 개통센터입니다. 유심만 있으면 10분 셀프개통, 미납이나 연체가 있어도 상담 가능, 외국인과 미성년자는 대면 개통. 약정과 위약금 없이 시작하세요."
+			description="KT망과 LG망 선불폰, 알뜰 요금제 개통센터입니다. 유심만 있으면 10분 셀프개통, 미납이나 연체가 있어도 상담 가능, 외국인과 미성년자는 대면 개통. 약정 없는 요금제로 시작하세요."
 			jsonLd={[faqSchema]}
 			alternates={[
 				{ hreflang: 'ko', href: 'https://connectmobile.kr/' },
@@ -599,7 +599,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 				<div class="hero-text">
 					<span class="orb orb-sm" aria-hidden="true"></span>
 					<a class="mini-mascot" data-ask="mascot_mobile" href={KAKAO_URL} target="_blank" rel="noopener" aria-label="궁금한 점 고르고 상담하기"><span><em class="ph-d">뭐가 궁금하세요?</em><em class="ph-n">아침에 먼저 답해요</em></span><img src="/brand/mascot.webp" alt="" width="209" height="360" fetchpriority="high" /></a>
-					<span class="badge">약정 0원, 위약금 0원</span>
+					<span class="badge">약정 없는 요금제</span>
 					<span class="winter-chip" data-winter hidden>❄ 추운 날엔 매장 안 가도 돼요</span>
 					<h1>집에서 10분,<br />선불폰 셀프개통</h1>
 					<p>인증용은 월 {heroPrepaidMin}원부터예요.</p>
@@ -675,7 +675,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 					<div><strong><Icon name="globe" />외국인이에요</strong><p>외국인은 대면 개통만 가능해요. 가산 사업장은 방문 전에 꼭 예약해야 하고, 전국 대면 사업장은 지역별 안내에서 확인하고 예약해 주세요.</p></div>
 					<div><strong><Icon name="user" />미성년자예요</strong><p>미성년자는 대면 개통만 가능해요. 법정대리인 서류가 필요하고, 방문 전에 꼭 예약해 주세요.</p></div>
 					<div><strong><Icon name="phone" />번호가 하나 더 필요해요</strong><p>업무용이나 인증용 두 번째 번호를 쓰던 번호 그대로 두고 만들 수 있어요. <a href="/second-number/">세컨드 번호 보기</a></p></div>
-					<div><strong><Icon name="badge" />약정이 부담돼요</strong><p>약정도, 위약금도 없어요. 필요한 기간만 쓰시면 돼요.</p></div>
+					<div><strong><Icon name="badge" />약정이 부담돼요</strong><p>요금제 페이지에 있는 요금제는 약정도, 위약금도 없어요. 필요한 기간만 쓰시면 돼요.</p></div>
 				</div>
 				</details>
 			</section>
@@ -827,7 +827,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 					</details>
 
 					<details class="drawer" id="trustgroup">
-						<summary><span class="dr-ic"><Icon name="badge" /></span><span class="dr-t"><h2>믿고 맡길 수 있는 이유</h2><small>사전승낙 판매점, 약정 0원, 개통 전 약속 5가지</small></span></summary>
+						<summary><span class="dr-ic"><Icon name="badge" /></span><span class="dr-t"><h2>믿고 맡길 수 있는 이유</h2><small>사전승낙 판매점, 약정 없는 요금제, 개통 전 약속 5가지</small></span></summary>
 						<div class="dr-body">
 							<div class="statswrap"><HomeStats /></div>
 							<TrustStrip />
