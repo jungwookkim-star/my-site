@@ -28,6 +28,11 @@ import { homeFaqs, faqGroups } from '../data/faqs';
 const minPriceOf = (plans: { price: string }[]) =>
 	Math.min(...plans.map((x) => Number(x.price.replace(/[^0-9]/g, ''))).filter((n) => n > 0)).toLocaleString('ko-KR');
 const heroPrepaidMin = minPriceOf([...ktPrepaid, ...lgPrepaid, ...ktPrepaidMore, ...lgPrepaidMore]);
+// 2026-12-22 사장님 요청: 첫 화면 작은 줄은 "인증용은 월 ○원부터예요"로 쓰고, 그 아래에 가장 인기 있는 선불 396 요금제를 반짝이는 칸으로 보여 줘요.
+// 요금과 데이터는 요금제 정보(prepaidPlans.ts)에서 그대로 가져와요. KT망과 LG망 396 요금제는 월 요금과 데이터가 같아요.
+// 굵은 줄에 데이터 양(10.3GB)을 같이 써요. 같은 39,600원인 "LTE 선불 396"(300MB)과 이름이 비슷해서, 개통 화면에서 헷갈리지 않게요.
+const heroPopular = ktPrepaid.find((p) => p.name === 'LTE 선불 396 10.3GB');
+const heroPopularGb = heroPopular?.data.split(' ')[0];
 import { REGIONS } from '../data/regions';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
@@ -391,6 +396,39 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 			}
 			@media (min-width: 721px) and (prefers-reduced-motion: reduce) { .hero-big img, .hb-bubble { animation: none; } }
 
+			/* 첫 화면 반짝이는 인기 요금제 칸 (2026-12-22 사장님 요청 "396 요금제를 반짝반짝 눈에 띄게").
+			   금색 칸에 빛이 한 번씩 지나가고 모서리 별이 깜빡여요. 밝은 화면, 파란 PC 화면, 노을, 밤, 다크 모드 모두 같은 금색이에요. 동작 줄이기 설정이면 멈춰요. */
+			.hpop { position: relative; z-index: 2; display: block; max-width: 500px; margin-top: 1.1rem; border-radius: 16px; text-decoration: none; color: #2a1c00; }
+			.hpop-in { position: relative; display: flex; align-items: center; gap: 0.65rem; padding: 0.6rem 0.8rem 0.6rem 0.65rem; border: 2px solid transparent; border-radius: 16px; overflow: hidden; text-align: left;
+				background: linear-gradient(135deg, #fffbeb, #ffefb8) padding-box, linear-gradient(115deg, #ffd45c, #eea213 38%, #fff1bd 56%, #e09612) border-box; box-shadow: 0 8px 22px rgba(214, 140, 10, 0.3); transition: box-shadow 0.2s, transform 0.2s; }
+			.hpop-in::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 36%, rgba(255, 255, 255, 0.9) 50%, transparent 64%); transform: translateX(-130%); animation: hpop-shine 4s ease-in-out 1s infinite; }
+			.hpop:hover .hpop-in { box-shadow: 0 12px 28px rgba(214, 140, 10, 0.42); transform: translateY(-1px); }
+			.hpop:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+			/* 파란 띠(PC)와 밤 화면에서는 파란 테두리가 묻혀서 흰색으로 */
+			@media (min-width: 721px) { .hpop:focus-visible { outline-color: #fff; } }
+			:global(html[data-phase='night']) .hpop:focus-visible { outline-color: #fff; }
+			.hpop-tag { flex: 0 0 auto; padding: 0.22rem 0.55rem; border-radius: 999px; background: #123f9e; color: #fff; font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
+			.hpop-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+			.hpop-txt b { font-size: 1rem; font-weight: 800; color: #2a1c00; }
+			.hpop-txt small { font-size: 0.76rem; color: #6b4a0c; }
+			.hpop-p { white-space: nowrap; }
+			.hpop-go { margin-left: auto; padding-left: 0.2rem; font-size: 1.35rem; font-weight: 800; line-height: 1; color: #b97700; }
+			.hpop-tw { position: absolute; width: 14px; height: 14px; pointer-events: none; filter: drop-shadow(0 0 3px rgba(255, 196, 30, 0.95)); animation: hpop-tw 2.6s ease-in-out infinite; animation-fill-mode: backwards; }
+			.hpop-tw::before { content: ''; position: absolute; inset: 0; background: #ffc21a; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+			.hpop-tw.t1 { top: -8px; right: 22px; }
+			.hpop-tw.t2 { top: 10px; right: -6px; width: 10px; height: 10px; animation-delay: 0.9s; }
+			.hpop-tw.t3 { bottom: -6px; left: 34%; width: 11px; height: 11px; animation-delay: 1.7s; }
+			.hpop + .hb-cta { margin-top: 1.1rem; }
+			@keyframes hpop-shine { 0%, 50% { transform: translateX(-130%); } 80%, 100% { transform: translateX(130%); } }
+			@keyframes hpop-tw { 0%, 100% { transform: scale(0.55) rotate(0deg); opacity: 0.4; } 50% { transform: scale(1.1) rotate(25deg); opacity: 1; } }
+			@media (max-width: 720px) {
+				/* 휴대폰: 오른쪽 토끼(높이 약 183px) 발 아래에서 시작해요. 겨울 줄이 보일 때와 숨을 때 간격이 달라요. */
+				.hc .hpop { max-width: none; margin-top: 4rem; }
+				.hc .winter-chip:not([hidden]) ~ .hpop { margin-top: 1.95rem; }
+				.hc .hpop + .hb-cta { margin-top: 0.9rem; }
+			}
+			@media (prefers-reduced-motion: reduce) { .hpop-in::after { display: none; animation: none; } .hpop-tw { animation: none; opacity: 0.9; } .hpop-in { transition: none; } }
+
 			/* 토끼 움직임 (2026-12-02 사장님 "토끼 좀더 활발하게"): 살랑살랑 흔들리다가 6.5초마다 콩콩 두 번 뛰고, 뛰기 전에 웅크리고 착지하면 살짝 눌렸다 펴져요.
 			   발끝을 축으로 움직이고, --hop은 뛰는 높이예요(큰 토끼일수록 높게). 마우스를 올리면 신나서 계속 뛰어요. 동작 줄이기 설정이면 모두 멈춥니다. */
 			.hero-big img, .mini-mascot img, .final-mascot img, .sec-mascot img { transform-origin: 50% 100%; animation: bunny 6.5s ease-in-out infinite; }
@@ -564,7 +602,17 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 					<span class="badge">약정 0원, 위약금 0원</span>
 					<span class="winter-chip" data-winter hidden>❄ 추운 날엔 매장 안 가도 돼요</span>
 					<h1>집에서 10분,<br />선불폰 셀프개통</h1>
-					<p>선불폰은 월 {heroPrepaidMin}원부터예요.</p>
+					<p>인증용은 월 {heroPrepaidMin}원부터예요.</p>
+					{heroPopular && (
+						<a class="hpop" href="#featured" data-hero-plan>
+							<span class="hpop-in">
+								<span class="hpop-tag"><span aria-hidden="true">✦ </span>가장 인기</span>
+								<span class="hpop-txt"><b>396 {heroPopularGb} 요금제 <span class="hpop-p">월 {heroPopular.price}</span></b><small>통화와 문자 기본제공</small></span>
+								<span class="hpop-go" aria-hidden="true">›</span>
+							</span>
+							<span class="hpop-tw t1" aria-hidden="true"></span><span class="hpop-tw t2" aria-hidden="true"></span><span class="hpop-tw t3" aria-hidden="true"></span>
+						</a>
+					)}
 					<div class="hb-cta">
 						<a class="btn self lg" data-self-cta href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a>
 						<PhoneQr />
@@ -634,7 +682,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 
 			<section id="featured" class="band">
 				<h2 class="sec">인기 요금제</h2>
-				<p class="sub">선불은 396, 459 요금제가 가장 인기 있어요. 알뜰 요금제는 제휴처별로 비교해 보세요. 옆으로 넘겨 보세요.</p>
+				<p class="sub">선불은 396 요금제가 가장 인기 있고, 459 요금제도 인기 있어요. 알뜰 요금제는 제휴처별로 비교해 보세요. 옆으로 넘겨 보세요.</p>
 				<VerifiedStamp />
 				<div class="ftabs" role="tablist" aria-label="요금제 종류">
 					<button type="button" role="tab" aria-selected="true" data-t="pre" class="on">선불 요금제</button>
@@ -942,19 +990,27 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 			// 선불/알뜰 탭 전환
 			const tabs = document.querySelectorAll<HTMLButtonElement>('.ftabs button');
 			const panels = document.querySelectorAll<HTMLElement>('.fpanel');
-			tabs.forEach((b) =>
-				b.addEventListener('click', () => {
-					tabs.forEach((x) => {
-						const on = x === b;
-						x.classList.toggle('on', on);
-						x.setAttribute('aria-selected', String(on));
-					});
-					panels.forEach((p) => {
-						p.hidden = p.dataset.p !== b.dataset.t;
-						if (!p.hidden) p.querySelector('.plan-grid')?.scrollTo({ left: 0 });
-					});
-				}),
-			);
+			const showTab = (b: HTMLButtonElement) => {
+				tabs.forEach((x) => {
+					const on = x === b;
+					x.classList.toggle('on', on);
+					x.setAttribute('aria-selected', String(on));
+				});
+				panels.forEach((p) => {
+					p.hidden = p.dataset.p !== b.dataset.t;
+					if (!p.hidden) p.querySelector('.plan-grid')?.scrollTo({ left: 0 });
+				});
+			};
+			tabs.forEach((b) => b.addEventListener('click', () => showTab(b)));
+
+			// 첫 화면 인기 요금제 칸: 아래 "인기 요금제"의 선불 탭을 열어 두고 이동해요. 누른 수도 잽니다.
+			// 탭 단추를 .click()으로 누르면 손님이 누르지 않은 탭 클릭이 home_click에 잡혀서, 탭만 직접 바꿔요.
+			document.querySelector<HTMLAnchorElement>('[data-hero-plan]')?.addEventListener('click', () => {
+				const pre = document.querySelector<HTMLButtonElement>('.ftabs button[data-t="pre"]');
+				if (pre) showTab(pre);
+				const gtag = (window as unknown as { gtag?: (...x: unknown[]) => void }).gtag;
+				if (gtag) gtag('event', 'hero_plan_click', { page_path: location.pathname, target: 'prepaid_396' });
+			});
 
 			// 데스크톱용 좌우 이동 버튼
 			document.querySelectorAll<HTMLElement>('.hs').forEach((hs) => {
