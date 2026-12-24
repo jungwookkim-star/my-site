@@ -155,7 +155,12 @@ const enHref = pairOf(Astro.url.pathname)?.en ?? '/en/';
 	import { SELF_ACTIVATION_URL, KAKAO_URL } from '../consts';
 
 	// 처음 들어온 경로를 기억해 방문 개통 준비 카드에 넣습니다.
-	try { const s = new URLSearchParams(location.search).get('utm_source'); if (s) sessionStorage.setItem('first_src', s); } catch { /* 저장 못 해도 사이트는 그대로 동작합니다 */ }
+	// 꼬리표 없이 네이버 카페 글에서 바로 들어온 경우도 "카페"로 기억합니다(2026-12-24, 다른 경로는 예전처럼 그 페이지의 referrer로 봅니다).
+	try {
+		const s = new URLSearchParams(location.search).get('utm_source');
+		if (s) sessionStorage.setItem('first_src', s);
+		else if (!sessionStorage.getItem('first_src') && /cafe\.naver/.test(document.referrer)) sessionStorage.setItem('first_src', 'cafe');
+	} catch { /* 저장 못 해도 사이트는 그대로 동작합니다 */ }
 
 	// 주요 버튼 클릭을 Google Analytics 이벤트로 기록합니다.
 	function track(name: string, params: Record<string, string> = {}) {

@@ -17,6 +17,8 @@ const SRC: Record<string, string> = {
 	youtube: '유튜브',
 	instagram: '인스타그램',
 	gbp: '구글 지도',
+	// 2026-12-24 네이버 카페 글(카페 매니저가 홈페이지 링크를 허락한 뒤 /go/cafe/… 짧은 주소로 씀)
+	cafe: '카페',
 };
 
 export function visitSourceLabel(): string {
@@ -30,6 +32,7 @@ export function visitSourceLabel(): string {
 	if (s.startsWith('partner-')) return '제휴처';
 	if (s) return '기타 링크';
 	const r = document.referrer || '';
+	if (/cafe\.naver/.test(r)) return '카페';
 	if (/blog\.naver/.test(r)) return '네이버 블로그';
 	if (/(map|place)\.naver/.test(r)) return '플레이스';
 	if (/search\.naver/.test(r)) return '네이버 검색';
