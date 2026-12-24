@@ -44,7 +44,7 @@ async function cover(w: number, h: number, name: string) {
 ${t(cx, big ? 330 : 280, '커넥트모바일', big ? 78 : 76, NAVY, 800, 'middle')}
 ${t(cx, big ? 380 : 328, 'CONNECT MOBILE', 28, BLUE, 700, 'middle')}
 <rect x="${cx - 190}" y="${big ? 412 : 358}" width="380" height="58" rx="29" fill="url(#navy)"/>${t(cx, big ? 452 : 398, '선후불 개통센터', 32, '#ffffff', 800, 'middle')}
-${t(cx, big ? 534 : 490, '약정 NO · 위약금 NO · 10분 셀프개통', 30, DEEP, 800, 'middle')}
+${t(cx, big ? 534 : 490, '약정 없는 요금제, 10분 셀프개통', 30, DEEP, 800, 'middle')}
 ${t(cx, big ? 584 : 534, `상담 ${HOURS}`, 24, MUTED, 600, 'middle')}`;
 	const m = await mascot(big ? 250 : 210);
 	const mm = await sharp(m).metadata();
@@ -240,12 +240,24 @@ const welcomeButtons: [string, string][] = [
 	['셀프개통 시작하기', SELF_ACTIVATION_URL],
 ];
 const len = (s: string) => [...s].length;
+// 2026-12-24 공개 채널 화면의 소개 글은 "약정 위약금 없는 선불폰 개통!"으로 시작해요. 그 앞부분만 이 말로 바꾸고, 뒤의 번호와 해시태그는 그대로 둬요.
+const introFix = '약정 없는 요금제로 선불폰 개통!';
+// 아래 두 글은 10/30에 만든 소개 문구 안(지금 채널에는 안 쓰임)을 같은 기준으로 고친 것(2026-12-24, 약정 범위는 홈페이지 표준 문구, 가운뎃점 없음)
+const introOne = `선불폰과 알뜰폰 개통, 약정 없는 요금제로 10분 셀프개통. 상담 ${HOURS}`;
+const introLong = `커넥트모바일 선후불 개통센터입니다.
+KT망과 LG망 선불 요금제, 알뜰(후불) 요금제를 안내해 드려요.
+- 커넥트모바일 요금제 페이지에 있는 요금제는 약정도, 위약금도 없어요
+- 유심만 준비하시면 약 10분이면 셀프개통
+- 미납이나 연체가 있어도 선불은 개통 상담 가능
+- 외국인과 미성년자는 방문(대면) 개통 예약
+상담 시간: ${HOURS} (${HOLIDAY_NOTE})
+홈페이지: https://connectmobile.kr`;
 if (len(welcomeMsg) > 400) throw new Error(`웰컴메시지가 ${len(welcomeMsg)}자입니다. 400자 안으로 줄여 주세요.`);
 const btnTable = (b: [string, string][]) => `| 버튼 이름 | 연결 주소 |\n|---|---|\n${b.map(([n, u]) => `| ${n} | ${u} |`).join('\n')}`;
 
 const md = `# 카카오톡 채널 꾸미기 자료 (${new Date().toISOString().slice(0, 10)} 생성)
 
-> 이 문서는 \`ops/build-kakao-channel.mts\`로 만듭니다. 문구는 사이트 FAQ·상수와 같은 기준입니다.
+> 이 문서는 \`ops/build-kakao-channel.mts\`로 만듭니다. 문구는 사이트 FAQ와 상수와 같은 기준입니다.
 > 채널 주소: ${KAKAO_URL} (현재 공개 페이지에서 확인되는 이름: "커넥트 모바일")
 
 ## 1. 이미지 (ops/kakao-channel/)
@@ -257,18 +269,17 @@ const md = `# 카카오톡 채널 꾸미기 자료 (${new Date().toISOString().s
 관리자 화면에서 안내하는 권장 크기가 다르면 알려 주세요. 맞춰서 다시 만듭니다. (배경 이미지는 두 비율을 모두 만들어 두었습니다.)
 
 ## 2. 채널 소개 문구
-**한 줄 소개**
-> 선불·알뜰폰 개통, 약정·위약금 없이 10분 셀프개통. 상담 ${HOURS}
+2026-12-24 바꿈: 약정, 위약금 문구를 홈페이지 표준 문구("요금제 페이지에 있는 요금제는 약정도, 위약금도 없어요", "약정 없는 요금제")로 바꾸고 가운뎃점을 뺐어요. 배경 그림 두 장도 같은 문구로 다시 만들었어요.
 
-**상세 소개**
-> 커넥트모바일 선후불 개통센터입니다.
-> KT망·LG망 선불 요금제와 알뜰(후불) 요금제를 안내해 드려요.
-> · 약정·위약금 없음
-> · 유심만 준비하시면 약 10분이면 셀프개통
-> · 미납·연체가 있어도 선불은 개통 상담 가능
-> · 외국인·미성년자는 방문(대면) 개통 예약
-> 상담 시간: ${HOURS} (${HOLIDAY_NOTE})
-> 홈페이지: https://connectmobile.kr
+**지금 채널 소개 글 고치기(12/24 공개 화면 기준)**: 소개 글 앞부분 "약정 위약금 없는 선불폰 개통!"을 "${introFix}"으로 바꾸고, 뒤의 번호와 해시태그는 그대로 둬요. 바꿀 말은 ops/kakao-channel/소개글-붙여넣기/ 폴더에 있어요.
+
+아래 두 글은 10/30에 만든 소개 문구 안이에요(지금 채널에는 안 쓰임). 같은 기준으로 고쳐 두었어요.
+
+**한 줄 소개** (${len(introOne)}자)
+> ${introOne}
+
+**상세 소개** (${len(introLong)}자)
+${introLong.split('\n').map((l) => '> ' + l).join('\n')}
 
 **검색 키워드 제안 (채널 검색용)**
 선불폰, 알뜰폰, 선불유심, 알뜰폰 개통, 선불폰 개통, KT선불, LG선불, 셀프개통, 번호이동, 커넥트모바일
@@ -442,4 +453,8 @@ await profile();
 await cover(800, 800, '2-배경-800x800');
 await cover(1280, 720, '2-배경-1280x720');
 await welcome();
-console.log('만듦: ops/kakao-channel/ (이미지 4장, 첫답장-붙여넣기 폴더), ops/카카오채널-꾸미기.md');
+// 채널 소개 글 붙여넣기 파일(2026-12-24)
+const INTRO = `${OUT}/소개글-붙여넣기`;
+mkdirSync(INTRO, { recursive: true });
+writeFileSync(`${INTRO}/소개 글 앞부분 바꿀 말.txt`, introFix);
+console.log('만듦: ops/kakao-channel/ (이미지 4장, 첫답장-붙여넣기 폴더, 소개글-붙여넣기 폴더), ops/카카오채널-꾸미기.md');
