@@ -57,10 +57,7 @@ const crumbs = crumb
 			.en h1, .en h2, .en h3 { word-break: normal; text-wrap: balance; }
 			.en-hero { text-align: center; padding: 2.2rem 0 1rem; }
 			.en-hero .tag { display: inline-block; background: var(--surface-2); color: var(--accent); font-weight: 800; font-size: 0.82rem; padding: 0.3rem 0.9rem; border-radius: 999px; }
-			.en-hero h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0.8rem 0 0.6rem; background: linear-gradient(90deg, #1b2bd6, #6d3df0); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-			/* 어두운 화면에서는 제목 색을 밝게 (짙은 파랑은 어두운 바탕에서 잘 안 보여요) */
-			html[data-theme='dark'] .en-hero h1 { background-image: linear-gradient(90deg, #8ea0ff, #b79bff); }
-			@media (prefers-color-scheme: dark) { html:not([data-theme='light']) .en-hero h1 { background-image: linear-gradient(90deg, #8ea0ff, #b79bff); } }
+			.en-hero h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0.8rem 0 0.6rem; background: linear-gradient(90deg, var(--title-a), var(--title-b)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 			.en-hero p { color: rgb(var(--gray-dark)); margin: 0 auto; max-width: 560px; }
 			.en-cta { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-top: 1.4rem; }
 			.en-cta .btn { display: inline-block; padding: 0.75rem 1.4rem; border-radius: 999px; font-weight: 800; text-decoration: none; background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(35, 55, 255, 0.25); }
@@ -110,7 +107,7 @@ const crumbs = crumb
 			.en summary { cursor: pointer; font-weight: 700; }
 			.en details p { margin: 0.6rem 0 0; font-size: 0.93rem; }
 			.en h3.grp { font-size: 1.05rem; margin: 1.8rem 0 0.7rem; color: rgb(var(--gray-dark)); }
-			.en-foot { background: linear-gradient(rgba(var(--gray-light), 50%), #fff); padding: 2rem 1rem 3rem; text-align: center; color: rgb(var(--gray)); font-size: 0.85rem; }
+			.en-foot { background: linear-gradient(rgba(var(--gray-light), 50%), var(--surface)); padding: 2rem 1rem 3rem; text-align: center; color: rgb(var(--gray)); font-size: 0.85rem; }
 			.en-foot p { margin: 0.2rem 0; }
 			@media (max-width: 720px) {
 				.en-table th, .en-table td { padding: 0.6rem 0.6rem; font-size: 0.86rem; }

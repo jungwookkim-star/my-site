@@ -141,7 +141,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 			.wtag { font-size: 0.78rem; font-weight: 800; color: var(--accent); background: var(--surface-2); padding: 0.2rem 0.7rem; border-radius: 999px; }
 			.way.visit .wtag { color: var(--teal); background: var(--tint-green); }
 			.way.app { border-top-color: #5a9a1f; }
-			.way.app .wtag { color: #3f7a12; background: var(--tint-green); }
+			.way.app .wtag { color: var(--olive); background: var(--tint-green); }
 			#trustgroup :global(.trust) { margin-top: 1.2rem; }
 			.way h3 { margin: 0.7rem 0 0.5rem; font-size: 1.2rem; }
 			.way ul { margin: 0 0 1rem; padding-left: 1.1rem; font-size: 0.92rem; color: rgb(var(--gray-dark)); flex: 1; }
@@ -211,7 +211,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 				.sec-mascot { display: block; position: absolute; right: 1.5rem; top: -0.4rem; width: 104px; pointer-events: none; }
 				.sec-mascot img { width: 100%; height: auto; margin: 0; display: block; filter: drop-shadow(0 8px 12px rgba(20, 40, 120, 0.22)); }
 				.sec-mascot span { position: absolute; right: 84px; top: 0.4rem; background: #fff; color: #0e2150; font-size: 0.78rem; font-weight: 800; line-height: 1.35; padding: 0.5rem 0.8rem; border-radius: 14px; box-shadow: 0 6px 16px rgba(20, 40, 120, 0.16); white-space: nowrap; text-align: left; animation: bubblebob 3.4s ease-in-out infinite; }
-				.sec-mascot span::after { content: ''; position: absolute; right: -6px; top: 14px; width: 12px; height: 12px; background: var(--surface); border-radius: 2px; transform: rotate(45deg); }
+				.sec-mascot span::after { content: ''; position: absolute; right: -6px; top: 14px; width: 12px; height: 12px; background: #fff; border-radius: 2px; transform: rotate(45deg); }
 			}
 			@media (prefers-reduced-motion: reduce) { .sec-mascot span { animation: none !important; } }
 			/* 2026-12-07 문답 네 개를 하나로: 예전 주소(#finder, #check)는 이 칸 맨 위에 둔 빈 표시로 받습니다. */
@@ -334,7 +334,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 				.mini-mascot { display: block; position: absolute; right: -2px; top: 1.5rem; width: 106px; text-decoration: none; }
 				.mini-mascot img { width: 100%; height: auto; margin: 0; display: block; filter: drop-shadow(0 6px 10px rgba(20, 40, 120, 0.22)); }
 				.mini-mascot > span { position: absolute; right: 6px; top: -1.8rem; font-size: 0.72rem; background: #fff; color: #0e2150; font-size: 0.66rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(20, 40, 120, 0.18); white-space: nowrap; animation: bubblebob 3.4s ease-in-out infinite; }
-				.mini-mascot > span::after { content: ''; position: absolute; right: 26px; bottom: -5px; width: 10px; height: 10px; background: var(--surface); border-radius: 2px; transform: rotate(45deg); }
+				.mini-mascot > span::after { content: ''; position: absolute; right: 26px; bottom: -5px; width: 10px; height: 10px; background: #fff; border-radius: 2px; transform: rotate(45deg); }
 				.hc .hb-note { text-align: left; }
 			}
 

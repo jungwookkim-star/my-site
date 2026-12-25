@@ -170,7 +170,7 @@ function dataPct(text: string): number {
 	.plink { border: 0; background: transparent; color: rgb(var(--gray)); font: inherit; font-size: 0.8rem; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0.2rem 0.3rem; }
 	.plink:hover { color: var(--accent); }
 	.plan.flash { animation: planflash 2.6s ease; }
-	@keyframes planflash { 0%, 100% { box-shadow: var(--box-shadow); } 20%, 70% { box-shadow: 0 0 0 4px #2337ff, 0 10px 28px rgba(35, 55, 255, 0.28); } }
+	@keyframes planflash { 0%, 100% { box-shadow: var(--box-shadow); } 20%, 70% { box-shadow: 0 0 0 4px var(--accent), 0 10px 28px rgba(35, 55, 255, 0.28); } }
 	.cmp-l { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-top: 0.6rem; font-size: 0.85rem; font-weight: 700; color: rgb(var(--gray-dark)); cursor: pointer; }
 	.cmp-l input { width: 1.05rem; height: 1.05rem; accent-color: var(--accent); }
 
@@ -260,7 +260,7 @@ function dataPct(text: string): number {
 	.cmp-tray button { border: 0; font: inherit; font-weight: 700; cursor: pointer; border-radius: 999px; padding: 0.45rem 1rem; }
 	.cmp-tray .go { background: #fff; color: #0f1219; }
 	.cmp-tray .go:disabled { opacity: 0.4; cursor: not-allowed; }
-	.cmp-tray .clr { background: transparent; color: var(--line); padding: 0.45rem 0.4rem; }
+	.cmp-tray .clr { background: transparent; color: #cfd6ff; padding: 0.45rem 0.4rem; }
 	@media (max-width: 720px) { .cmp-tray { bottom: 4.6rem; } }
 	.cmp-dialog { border: 0; border-radius: 18px; padding: 0; width: min(920px, calc(100% - 1.5rem)); max-height: 88vh; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); }
 	.cmp-dialog::backdrop { background: rgba(15, 18, 25, 0.55); }

@@ -79,6 +79,7 @@ const enHref = pairOf(Astro.url.pathname)?.en ?? '/en/';
 	.fs-btn { border: 1.5px solid rgb(var(--gray)); background: transparent; color: inherit; font: inherit; font-weight: 700; padding: 0.35rem 1rem; border-radius: 999px; cursor: pointer; margin: 0.4rem 0; }
 	.fs-btn[aria-pressed='true'] { background: #0f1219; color: #fff; border-color: #0f1219; }
 	html[data-theme='dark'] .fs-btn[aria-pressed='true'] { background: #dfe5ff; color: #0d1224; border-color: #dfe5ff; }
+	@media (prefers-color-scheme: dark) { html:not([data-theme='light']) .fs-btn[aria-pressed='true'] { background: #dfe5ff; color: #0d1224; border-color: #dfe5ff; } }
 	.to-top { position: fixed; right: 1rem; bottom: 1.2rem; z-index: 45; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #0f1219; color: #fff; font-size: 1.2rem; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28); opacity: 0.9; }
 	.to-top:hover { opacity: 1; transform: translateY(-2px); }
 	@media (max-width: 720px) { .to-top { bottom: 5.4rem; right: 0.8rem; width: 40px; height: 40px; } }

@@ -71,7 +71,7 @@ const cards = await Promise.all(apps.map(async (a) => ({ ...a, qrA: await qr(a.a
 	.tabno p { margin: 0; font-size: 0.92rem; color: var(--ink); }
 	.tabrow { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; justify-content: center; }
 	.tnum { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.12em; color: var(--green); user-select: all; }
-	#tabno-copy { border: 0; cursor: pointer; padding: 0.5rem 1rem; border-radius: 999px; font-weight: 700; background: var(--green); color: #fff; }
+	#tabno-copy { border: 0; cursor: pointer; padding: 0.5rem 1rem; border-radius: 999px; font-weight: 700; background: var(--green); color: var(--surface); }
 	.acards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1rem; margin-top: 1.2rem; }
 	.appi > .acards:first-child { margin-top: 0; }
 	.acard { min-width: 0; background: var(--surface); border-radius: 22px; box-shadow: inset 0 0 0 1px var(--line); padding: 1.2rem 1rem; display: grid; justify-items: center; gap: 0.8rem; }

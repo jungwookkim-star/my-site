@@ -37,7 +37,7 @@ const certHost = new URL(PRECON_CERT_URL).hostname;
 	.verify h3 { margin: 0 0 0.6rem; font-size: 1.05rem; color: var(--teal); }
 	.verify ol { margin: 0; padding: 0; list-style: none; counter-reset: v; display: grid; gap: 0.8rem; }
 	.verify li { counter-increment: v; position: relative; padding-left: 2.2rem; }
-	.verify li::before { content: counter(v); position: absolute; left: 0; top: 0.05rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 800; font-size: 0.85rem; display: grid; place-items: center; }
+	.verify li::before { content: counter(v); position: absolute; left: 0; top: 0.05rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--teal); color: var(--surface); font-weight: 800; font-size: 0.85rem; display: grid; place-items: center; }
 	.verify li strong { display: block; font-size: 0.98rem; }
 	.verify li p { margin: 0.2rem 0 0; font-size: 0.88rem; line-height: 1.55; color: rgb(var(--gray-dark)); }
 	/* 주소창과 견줘 볼 사이트 주소는 줄 가운데에서 끊기지 않게 해요. */
