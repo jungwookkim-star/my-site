@@ -30,6 +30,9 @@ const CTA: Record<string, { h: string; p: string; link: [string, string] }> = {
 };
 const cta = CTA[category];
 const toc = headings.filter((h) => h.depth === 2);
+// 소제목에 "1. "처럼 번호가 이미 있는 글은 목록 번호를 꺼요. 안 그러면 "1. 1. "로 두 번 보여요.
+const numbered = (s: string) => /^\d+\.\s/.test(s);
+const ownNumbers = toc.some((h) => numbered(h.text));
 // 글에 맞는 30초 영상(2026-12-15, src/data/postVideos.ts)
 const video = isPost ? videoForPost(currentId ?? '') : undefined;
 const all = (await getCollection('blog'))
@@ -133,6 +136,9 @@ const ld = isPost
 			.toc strong { display: block; margin-bottom: 0.4rem; color: rgb(var(--black)); }
 			.toc ol { margin: 0; padding-left: 1.2rem; font-size: 0.93rem; }
 			.toc li { margin-bottom: 0.25rem; }
+			.toc ol.own { list-style: none; padding-left: 0; font-variant-numeric: tabular-nums; }
+			.toc ol.own li { padding-left: 1.1em; }
+			.toc ol.own li.n { text-indent: -1.1em; }
 			.toc a { text-decoration: none; color: rgb(var(--gray-dark)); }
 			.toc a:hover { color: var(--accent); text-decoration: underline; }
 			.prose :global(h2) { scroll-margin-top: 4.5rem; }
@@ -220,7 +226,7 @@ const ld = isPost
 					{toc.length >= 3 && (
 						<nav class="toc" aria-label="목차">
 							<strong>목차</strong>
-							<ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+							<ol class:list={{ own: ownNumbers }}>{toc.map((h) => <li class:list={{ n: ownNumbers && numbered(h.text) }}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
 						</nav>
 					)}
 					{video && <PostVideo video={video} />}
