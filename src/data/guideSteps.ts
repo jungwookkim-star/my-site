@@ -2,6 +2,7 @@
 // 단계 설명은 직접 만든 개통 순서 안내를 그대로 옮긴 것입니다. 화면이 바뀌면 이미지와 이 목록을 함께 고치세요.
 // tip 은 "이 화면에서 자주 막히는 것" 한 줄과, 그 내용을 자세히 다룬 쪽의 주소입니다(2026-12-04).
 // 새로 지어낸 내용이 아니라 자주 묻는 질문(src/data/faqs.ts)과 블로그 글에 이미 있는 내용만 한 줄로 줄였어요.
+import { LOOKUP_MENU, LOOKUP_NAME } from '../consts';
 export interface GuideStep {
 	n: number;
 	title: string;
@@ -29,6 +30,6 @@ export const guideSteps: GuideStep[] = [
 	{ n: 16, title: '이용약관 동의', desc: '[전체 동의]를 누른 뒤 다음 단계로 이동하세요.', imgs: ['step-16.webp'] },
 	{ n: 17, title: '가입자 정보 확인', desc: '자동으로 입력된 정보를 확인하고, 비어 있는 항목을 입력하세요.', imgs: ['step-17.webp'] },
 	{ n: 18, title: '전화번호 선택', desc: '원하는 전화번호 뒤 4자리를 조회한 뒤 마음에 드는 번호를 예약하세요.', imgs: ['step-18.webp'], tip: { text: '원하는 번호가 안 나오면 다른 숫자로 조회해 보세요. 특별한 번호는 검색되지 않을 수 있어요.', href: '/blog/self-activation-number-choice/', label: '번호 고르는 법' } },
-	{ n: 19, title: '셀프개통 신청', desc: '요금제와 유심 정보를 확인한 뒤 [셀프 개통 신청]을 누르세요.', imgs: ['step-19.webp'], tip: { text: '신청한 뒤 처리에 5~10분쯤 걸려요. 접수번호로 결과를 조회할 수 있어요.', href: '/blog/self-activation-check-result/', label: '개통 결과 확인하는 법' } },
+	{ n: 19, title: '셀프개통 신청', desc: '요금제와 유심 정보를 확인한 뒤 [셀프 개통 신청]을 누르세요.', imgs: ['step-19.webp'], tip: { text: `신청한 뒤 처리에 5~10분쯤 걸려요. 결과는 셀프개통 페이지 메뉴의 ${LOOKUP_MENU}에서 볼 수 있어요. 화면에는 "신청내역 조회"라고 적혀 있지만 메뉴 이름은 "${LOOKUP_NAME}"예요.`, href: '/blog/self-activation-check-result/', label: '개통 결과 확인하는 법' } },
 	{ n: 20, title: '커넥트모바일 채널 추가', desc: '빠른 개통 문의와 이용 안내를 받으려면 카카오톡에서 "커넥트 모바일" 채널을 추가해 두세요.', imgs: ['step-20.webp'], tip: { text: '선불 요금제는 개통한 날 충전까지 끝내야 해요.', href: '/blog/prepaid-charge-guide/', label: '충전 방법' } },
 ];

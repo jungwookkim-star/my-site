@@ -1,10 +1,10 @@
 ---
 // 폰 하나로 개통하는 분이 개통 중에 갤러리에서 열어 볼 수 있게, 준비물과 순서를 한 장 이미지로 만들어 줍니다.
 // 이미지는 이 기기 안에서만 만들어지고(서버로 보내지 않음), 내용은 사이트의 개통 안내와 같은 기준입니다.
-import { PHONE } from '../consts';
+import { LOOKUP_MENU, PHONE } from '../consts';
 ---
 
-<div class="pc" id="pc" data-phone={PHONE}>
+<div class="pc" id="pc" data-phone={PHONE} data-lookup={LOOKUP_MENU}>
 	<h3 class="pc-h">개통하면서 보는 준비물 카드</h3>
 	<p class="pc-sub">폰 하나로 개통하면 안내 화면을 같이 볼 수 없어요. 내게 맞는 카드를 이미지로 저장해 두고 갤러리에서 열어 보세요.</p>
 	<div class="pc-row">
@@ -48,6 +48,7 @@ import { PHONE } from '../consts';
 		const netEl = $<HTMLSelectElement>('pc-net'), kindEl = $<HTMLSelectElement>('pc-kind'), img = $<HTMLImageElement>('pc-img');
 		const note = $('pc-note'), saveBtn = $('pc-save'), shareBtn = $('pc-share');
 		const PHONE = root.dataset.phone ?? '';
+		const LOOKUP = root.dataset.lookup ?? '';
 		const W = 1080;
 		let blob: Blob | null = null;
 		const track = (name: string, p: Record<string, string> = {}) => {
@@ -75,7 +76,7 @@ import { PHONE } from '../consts';
 					`가입 유형은 ${isNew ? '신규가입' : '번호이동'}, 만 19세 이상 내국인, 선불을 골라요`,
 					'유심번호를 입력하고, 요금제(선불 396, 459가 인기)를 고르고, 약관에 동의해요',
 					isNew ? '전화번호 뒤 4자리를 조회해서 마음에 드는 번호를 예약해요' : '번호이동은 쓰던 번호를 옮기는 방식이에요. 접수 화면 안내에 따라 진행해요',
-					'셀프개통을 신청해요. 처리에 5~10분이 걸리고 접수번호로 결과를 조회할 수 있어요',
+					`셀프개통을 신청해요. 처리에 5~10분이 걸려요. 결과는 오른쪽 위 줄 세 개 버튼 → ${LOOKUP}에서 볼 수 있어요`,
 					'카카오톡 채널에 접수 여부를 알리고, 개통한 날 충전까지 끝내요',
 				],
 			};

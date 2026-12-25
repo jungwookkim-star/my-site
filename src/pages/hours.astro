@@ -11,7 +11,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import ShareButton from '../components/ShareButton.astro';
-import { HOURS, KAKAO_URL, PHONE, PHONE_LINK, SELF_ACTIVATION_URL } from '../consts';
+import { HOURS, KAKAO_URL, LOOKUP_MENU, PHONE, PHONE_LINK, SELF_ACTIVATION_URL } from '../consts';
 import { RULES, DOW, fmtClock, kstNow, upcomingRestDays } from '../lib/activationHours.ts';
 
 const NEW = `${fmtClock(RULES.new.open)}~${fmtClock(RULES.new.close)}`;
@@ -32,7 +32,7 @@ const faqs = [
 	{ q: '설이나 추석 같은 명절에는 어떻게 되나요?', a: '번호이동은 신정(1월 1일)과 설, 추석 당일에 접수되지 않는 것으로 안내되어 있어요. 명절 연휴에는 개통이 일부 제한될 수 있으니, 연휴 앞뒤라면 여유를 두고 접수해 주세요.' },
 	{ q: '번호이동은 왜 저녁에 못 하나요?', a: `번호이동 접수는 ${fmtClock(RULES.port.close)}에 끝나요. 신규가입(${fmtClock(RULES.new.close)})보다 2시간 일찍 닫혀서, 퇴근한 뒤에 시작하면 놓치기 쉬워요. 마감이 지났다면 다음 접수 날 ${fmtClock(RULES.port.open)} 이후에 접수하면 돼요.` },
 	{ q: '마감 시간이 지나면 어떻게 하나요?', a: `시간이 지난 뒤에는 접수가 되지 않아요. 신규가입은 다음 날 ${fmtClock(RULES.new.open)} 이후에, 번호이동은 다음 날 ${fmtClock(RULES.port.open)} 이후에 다시 접수하면 돼요. 다음 날이 일요일이거나 명절 당일이면 번호이동은 그다음 날로 넘어가요.` },
-	{ q: '셀프개통은 얼마나 걸리나요?', a: '유심을 받은 뒤 셀프개통은 약 10분이면 돼요. 신청한 뒤에는 처리에 약 5~10분이 걸리고, 접수번호로 결과를 조회할 수 있는 것으로 안내되어 있어요.' },
+	{ q: '셀프개통은 얼마나 걸리나요?', a: `유심을 받은 뒤 셀프개통은 약 10분이면 돼요. 신청한 뒤에는 처리에 약 5~10분이 걸리고, 결과는 셀프개통 페이지 메뉴의 ${LOOKUP_MENU}에서 볼 수 있어요.` },
 	{ q: '상담은 몇 시까지 하나요?', a: `커넥트모바일 상담은 매일 ${HOURS}에 운영해요. 카카오톡은 언제든 남겨 두시면 운영 시간에 순서대로 답해 드려요.` },
 	{ q: '어느 통신사 기준인가요?', a: '앤텔레콤(KT망, LG망 알뜰폰)의 셀프개통 접수 시간이에요. 커넥트모바일은 앤텔레콤 사전승낙 온라인 판매점이에요.' },
 ];
@@ -300,7 +300,7 @@ const crumbs = {
 					<li><strong>간편인증 수단 1가지</strong>(카카오, 토스, 네이버, PASS, 국민, 신한)와 <strong>신분증</strong>을 챙기고, 인증 앱에 로그인돼 있는지 봐 두세요.</li>
 					<li><strong>유심번호</strong>를 사진으로 찍어 두면 입력할 때 편해요. <a href="/blog/usim-number-input/">유심번호 입력 방법</a></li>
 					<li>2026년 11월 20일 뒤에 다른 휴대폰을 개통한 적이 있다면 <strong>엠세이퍼 가입제한</strong>이 걸려 있을 수 있어요. 걸려 있으면 09:00~22:00에 본인이 직접 풀 수 있어요. <a href="/msafer/">가입제한 푸는 방법</a></li>
-					<li>셀프개통은 <strong>약 10분</strong>이 걸려요. 마감 시간에 딱 맞추기보다 여유 있게 시작해 주세요. 신청한 뒤에는 처리에 약 5~10분이 걸리고, 접수번호로 결과를 조회할 수 있어요.</li>
+					<li>셀프개통은 <strong>약 10분</strong>이 걸려요. 마감 시간에 딱 맞추기보다 여유 있게 시작해 주세요. 신청한 뒤에는 처리에 약 5~10분이 걸리고, 결과는 셀프개통 페이지 메뉴의 {LOOKUP_MENU}에서 볼 수 있어요.</li>
 					<li>궁금한 점은 카카오톡에 미리 남겨 두세요. 상담 시간({HOURS})에 순서대로 답해 드려요.</li>
 				</ol>
 				<div class="warn"><p><strong>선불 요금제는 개통한 날 충전까지 끝내 주세요.</strong> 충전하지 않으면 번호가 정지되거나 해지될 수 있어요. 저녁 늦게 개통했다면 그날 안에 충전해 주세요.</p></div>

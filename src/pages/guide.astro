@@ -19,7 +19,7 @@ import { guideSteps } from '../data/guideSteps';
 import PrepCard from '../components/PrepCard.astro';
 import OfflineGuide from '../components/OfflineGuide.astro';
 import Header from '../components/Header.astro';
-import { PHONE, PHONE_LINK, KAKAO_URL, SELF_ACTIVATION_URL, HOURS, HOLIDAY_NOTE } from '../consts';
+import { PHONE, PHONE_LINK, KAKAO_URL, SELF_ACTIVATION_URL, LOOKUP_NAME, LOOKUP_URL, HOURS, HOLIDAY_NOTE } from '../consts';
 
 const steps = [
 	{
@@ -278,8 +278,8 @@ const howTo = {
 
 			<div class="resultbox">
 				<strong>신청한 뒤에는 결과를 확인하세요</strong>
-				<p>셀프개통을 신청하면 처리에 약 5~10분이 걸리고, 접수번호로 결과를 조회할 수 있어요. 셀프개통 로그인 화면의 "개통결과 조회"에서 확인하고, 카카오톡 채널로 접수 여부를 알려 주시면 충전 방법까지 안내해 드려요.</p>
-				<div class="rb"><a class="btn self sm" href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />개통결과 조회하러 가기</a><a class="btn alt sm" href={KAKAO_URL} target="_blank" rel="noopener"><Icon name="chat" />접수 여부 알리기</a></div>
+				<p>셀프개통을 신청하면 처리에 약 5~10분이 걸려요. 아래 <b>{LOOKUP_NAME}하러 가기</b>를 누르면 결과를 보는 화면이 열려요. 통신망(KT, LG)을 고르고 이름과 인증 전화번호를 넣으세요. 접수번호는 문의할 때 필요하니 적어 두세요. 카카오톡 채널로 접수 여부를 알려 주시면 충전 방법까지 안내해 드려요.</p>
+				<div class="rb"><a class="btn self sm" href={LOOKUP_URL} target="_blank" rel="noopener"><Icon name="rocket" />{LOOKUP_NAME}하러 가기</a><a class="btn alt sm" href={KAKAO_URL} target="_blank" rel="noopener"><Icon name="chat" />접수 여부 알리기</a></div>
 			</div>
 
 			<div style="margin-top:2rem"><ActivationCode /></div>

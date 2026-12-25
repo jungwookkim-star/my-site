@@ -9,6 +9,12 @@ export const PHONE_LINK = 'tel:01028486849';
 export const KAKAO_URL = 'http://pf.kakao.com/_QKvfX';
 export const KAKAO_CHAT_URL = 'http://pf.kakao.com/_QKvfX/chat';
 export const SELF_ACTIVATION_URL = 'https://www.n-telecom.co.kr/connect';
+// 셀프개통을 신청한 뒤 결과를 보는 화면이에요(셀프개통 페이지 메뉴 이름 그대로 적어요).
+// 2026-12-25에 처음 온 휴대폰처럼 열어 봤어요: 통신망(KT, LG), 이름, 인증 전화번호를 넣고 문자로 인증하는 화면이고, 접수번호 칸은 없어요.
+// 앤텔레콤이 주소나 메뉴 이름을 바꾸면 여기를 고치고, 글 두 편(self-activation-check-result, prepaid-activation-day-todo)은 손으로 따로 고쳐요. 바깥 링크라 check:links가 살펴보지 않아요.
+export const LOOKUP_NAME = '개통내역 조회';
+export const LOOKUP_MENU = `고객센터 → ${LOOKUP_NAME}`;
+export const LOOKUP_URL = `${SELF_ACTIVATION_URL}/view/check/signcheck_selfopen.aspx`;
 export const ADDRESS = '전국 어디서나 비대면 개통 가능';
 export const HOURS = '오전 9:00 ~ 오후 10:00';
 export const HOLIDAY_NOTE = '명절 연휴에는 개통이 일부 제한될 수 있어요.';

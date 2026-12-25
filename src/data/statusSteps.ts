@@ -1,5 +1,6 @@
 // 개통 진행 상황 안내(/status/)와 링크 만들기(/status-link/)가 함께 쓰는 단계 목록입니다.
 // 시간과 금액은 사이트 다른 곳과 같은 기준(신규 08:00~21:50, 번호이동 10:00~19:50, 유심비 8,800원, 방문 유심비 1만원)입니다.
+import { LOOKUP_MENU } from '../consts';
 export type StatusStep = { title: string; desc: string; todo: string[]; link?: { t: string; href: string } };
 export type StatusKind = 'self' | 'visit';
 
@@ -27,7 +28,7 @@ export const STEPS: Record<StatusKind, StatusStep[]> = {
 		{
 			title: '개통 처리 중',
 			desc: '접수가 끝나고 개통이 처리되는 중이에요.',
-			todo: ['보통 5~10분 안팎이에요. 접수번호로 진행 상태를 확인할 수 있어요.', '오래 걸리거나 오류가 나오면 접수번호와 화면을 캡처해서 문의해 주세요.'],
+			todo: [`보통 5~10분 안팎이에요. 결과는 셀프개통 페이지 메뉴의 ${LOOKUP_MENU}에서 볼 수 있어요.`, '오래 걸리거나 오류가 나오면 접수번호와 화면을 캡처해서 문의해 주세요.'],
 			link: { t: '개통이 안 될 때 확인할 것', href: '/blog/self-activation-troubleshooting/' },
 		},
 		{
