@@ -367,7 +367,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 			/* PC 첫 화면: 브랜드 파랑 히어로 + 큰 마스코트 */
 			.hero-big { display: none; }
 			@media (min-width: 721px) {
-				:global(html) { overflow-x: clip; }
+				:global(html), :global(body) { overflow-x: clip; }
 				.hb { position: relative; padding: 3.2rem 0 5.2rem; min-height: 470px; grid-template-columns: 1.1fr 0.9fr; }
 				.hb::before { content: ''; position: absolute; z-index: -1; top: -54px; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); border-radius: 0 0 56px 56px / 0 0 36px 36px;
 					background: radial-gradient(900px 420px at 85% 10%, rgba(120, 190, 255, 0.45), transparent 60%), radial-gradient(600px 360px at 8% 100%, rgba(47, 123, 255, 0.5), transparent 65%), linear-gradient(135deg, #0b1d4d 0%, #123f9e 55%, #1c63e0 100%); }

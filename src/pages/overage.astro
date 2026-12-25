@@ -180,8 +180,15 @@ const pool = items
 					if (!last) return;
 					var t = '요금제 상담 부탁드려요.\n(한 달 사용량: 통화 ' + last.v + '분 / 문자 ' + last.s + '건 / 데이터 ' + last.d + 'GB)' + (last.best ? '\n(계산기 추천: ' + last.best + ')' : '');
 					try { navigator.clipboard.writeText(t).then(function () {
+						var old = document.querySelector('.ask-toast'); if (old) old.remove();
 						var el = document.createElement('div'); el.className = 'ask-toast'; el.textContent = '사용량이 복사됐어요. 카톡 채팅창에 붙여넣기 해 주세요.';
-						document.body.appendChild(el); setTimeout(function () { el.remove(); }, 4000);
+						document.body.appendChild(el);
+						// 카톡 창이 바로 이 화면을 가리니, 이 화면이 보이는 동안만 4초를 셉니다. 카톡에 다녀와도 안내가 남아 있어요.
+						var timer, count = function () {
+							clearTimeout(timer);
+							if (!document.hidden) timer = setTimeout(function () { document.removeEventListener('visibilitychange', count); el.remove(); }, 4000);
+						};
+						document.addEventListener('visibilitychange', count); count();
 					}, function () {}); } catch (e) { /* 복사를 못 해도 채팅창은 열립니다 */ }
 					if (window.gtag) window.gtag('event', 'overage_ask', { page_path: location.pathname });
 				});

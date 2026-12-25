@@ -186,6 +186,8 @@ h3 { font-size: clamp(1.2rem, 2.5vw + 0.5rem, 1.5rem); }
 .btn.alt:hover { color: #191919; }
 .btn.self { box-shadow: 0 4px 12px rgba(255, 59, 48, 0.35); }
 .btn.ghost:hover { color: var(--accent); }
+/* 복사 안내 창(요금제 상담, 초과 요금 계산기): 여러 화면에서 쓰니 여기 둡니다. */
+.ask-toast { position: fixed; left: 50%; bottom: 5.5rem; transform: translateX(-50%); z-index: 100; width: max-content; max-width: calc(100% - 2rem); box-sizing: border-box; background: rgba(15, 18, 25, 0.92); color: #fff; padding: 0.8rem 1.2rem; border-radius: 12px; font-size: 0.9rem; text-align: center; text-wrap: balance; line-height: 1.5; pointer-events: none; }
 @media (max-width: 720px) {
 	.cta { flex-direction: column; align-items: stretch; }
 	.cta .btn { text-align: center; }
@@ -231,7 +233,7 @@ body {
 	box-shadow: 0 0 0 100vmax var(--surface);
 	background: var(--surface);
 }
-.band .plan, .band .card, .band details { box-shadow: 0 1px 2px rgba(var(--gray), 10%), 0 6px 18px rgba(var(--gray), 12%); }
+.band .plan, .band .card { box-shadow: 0 1px 2px rgba(var(--gray), 10%), 0 6px 18px rgba(var(--gray), 12%); }
 .hero h1 { background: linear-gradient(90deg, #1b2bd6, #6d3df0); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 
 /* ---------- 트렌드 다듬기 (2026-10): 구조는 그대로, 질감·움직임·타이포만 정리 ---------- */
@@ -244,9 +246,9 @@ section[id] { scroll-margin-top: 5.5rem; }
 h1, h2, h3, .sub { text-wrap: balance; }
 p, li { text-wrap: pretty; }
 
-/* 헤더: 데스크톱에서만 스크롤을 따라오는 반투명 유리 질감 */
+/* 헤더: 데스크톱에서만 스크롤을 따라오는 반투명 유리 질감. 요금 카드 안의 <header>에는 걸리지 않게 맨 위 것만 고릅니다. */
 @media (min-width: 721px) {
-	header {
+	body > header {
 		position: sticky; top: 0; z-index: 40;
 		background: var(--header-bg);
 		-webkit-backdrop-filter: saturate(180%) blur(14px);
@@ -273,8 +275,8 @@ details[open] { border-color: rgba(35, 55, 255, 0.3); }
 	.card:hover, .way:hover, .who div:hover, .plan:hover { transform: none; }
 }
 
-/* 주 버튼: 은은한 그라데이션과 눌림 반응 */
-.btn:not(.alt):not(.self):not(.ghost) { background: linear-gradient(135deg, #2337ff 0%, #5a4bff 100%); }
+/* 주 버튼: 은은한 그라데이션과 눌림 반응. 네이버 예약 버튼(.nb)은 제 색을 그대로 써요. :where는 이 줄이 더 세져서 다른 버튼 색을 덮는 것을 막아요. */
+.btn:not(.alt):not(.self):not(.ghost):where(:not(.nb)) { background: linear-gradient(135deg, #2337ff 0%, #5a4bff 100%); }
 .btn:active { transform: translateY(0) scale(0.98); }
 
 /* 섹션 제목 아래 작은 포인트 막대 */

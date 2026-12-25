@@ -218,10 +218,6 @@ function dataPct(text: string): number {
 	.r-foot a { color: var(--accent); font-weight: 700; }
 </style>
 
-<style is:global>
-	.ask-toast { position: fixed; left: 50%; bottom: 5.5rem; transform: translateX(-50%); z-index: 100; background: rgba(15, 18, 25, 0.92); color: #fff; padding: 0.8rem 1.2rem; border-radius: 12px; font-size: 0.9rem; max-width: calc(100% - 2rem); text-align: center; line-height: 1.5; }
-</style>
-
 <script>
 	function showToast(msg: string) {
 		document.querySelector('.ask-toast')?.remove();
