@@ -125,7 +125,6 @@ const situations = [
 			.vs-act .kk { background: #fee500; color: #191919; }
 			.vs-act .tel { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
 			.vs-act svg { width: 1.1em; height: 1.1em; }
-			.vs-toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); z-index: 50; background: #191919; color: #fff; font-weight: 700; font-size: 0.9rem; padding: 0.7rem 1.1rem; border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); max-width: calc(100% - 2rem); text-align: center; }
 			.vs-steps { margin: 0.4rem 0 0; padding-left: 1.3rem; display: grid; gap: 0.35rem; font-size: 0.92rem; line-height: 1.6; }
 			.vs-nb { border-radius: 14px; padding: 0.95rem 1rem; background: var(--tint-green); box-shadow: inset 0 0 0 1px var(--line-green); scroll-margin-top: 90px; }
 			.vs-nb b { display: block; font-size: 1rem; }
@@ -322,8 +321,15 @@ const situations = [
 					var t = build();
 					try {
 						navigator.clipboard.writeText(t).then(function () {
-							var el = document.createElement('div'); el.className = 'vs-toast'; el.textContent = '예약 내용이 복사됐어요. 카톡 채팅창에 붙여넣기 해 주세요.';
-							document.body.appendChild(el); setTimeout(function () { el.remove(); }, 4000);
+							var old = document.querySelector('.ask-toast'); if (old) old.remove();
+							var el = document.createElement('div'); el.className = 'ask-toast'; el.textContent = '예약 내용이 복사됐어요. 카톡\u00a0채팅창에 붙여넣기 해 주세요.'; // \u00a0: 휴대폰에서 문장이 끝난 자리에서 줄이 바뀌게
+							document.body.appendChild(el);
+							// 카톡 창이 바로 이 화면을 가리니, 이 화면이 보이는 동안만 4초를 셉니다. 카톡에 다녀와도 안내가 남아 있어요.
+							var timer, count = function () {
+								clearTimeout(timer);
+								if (!document.hidden) timer = setTimeout(function () { document.removeEventListener('visibilitychange', count); el.remove(); }, 4000);
+							};
+							document.addEventListener('visibilitychange', count); count();
 						}, function () {});
 					} catch (e) { /* 복사를 못 해도 채팅창은 열립니다 */ }
 					if (window.gtag) window.gtag('event', 'visit_ask', { page_path: location.pathname, situation: sit.value, source: fromWhere() });

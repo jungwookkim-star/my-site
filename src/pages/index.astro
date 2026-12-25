@@ -171,9 +171,11 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 			.rsearch input { width: 100%; padding: 0.7rem 1rem; border: 2px solid var(--line); border-radius: 999px; font-size: 1rem; background: var(--surface); }
 			.rsearch input:focus { outline: none; border-color: var(--accent); }
 			.rsearch ul { list-style: none; margin: 0.4rem 0 0; padding: 0.3rem; position: absolute; left: 0; right: 0; z-index: 5; background: var(--surface); border-radius: 12px; box-shadow: var(--box-shadow); }
-			.rsearch li a { display: block; padding: 0.55rem 0.8rem; border-radius: 8px; text-decoration: none; color: var(--black); }
-			.rsearch li a:hover, .rsearch li a.on { background: var(--surface-2); }
-			.rsearch li.none { padding: 0.55rem 0.8rem; color: rgb(var(--gray)); font-size: 0.9rem; }
+			/* 결과 줄은 아래 스크립트가 만들어 넣으므로 :global()이 있어야 모양이 들어가요. */
+			.rsearch :global(li a) { display: block; padding: 0.55rem 0.8rem; border-radius: 8px; font-size: 1rem; text-decoration: none; color: rgb(var(--black)); }
+			.rsearch :global(li a:hover), .rsearch :global(li a.on) { background: var(--surface-2); }
+			.rsearch :global(li.none) { padding: 0.55rem 0.8rem; color: rgb(var(--gray)); font-size: 0.9rem; }
+			.rsearch ul.empty { position: static; } /* "아래에서 눌러 보세요" 안내가 아래 지역 단추를 덮지 않게 */
 			.rbtns { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(120px, 45%), 1fr)); gap: 0.6rem; }
 			.rbtns a { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.75rem 0.4rem; background: var(--surface); border-radius: 12px; box-shadow: var(--box-shadow); text-decoration: none; color: var(--black); transition: transform 0.15s, background 0.15s; }
 			.rbtns a:hover { transform: translateY(-2px); background: var(--surface-2); }
@@ -1057,15 +1059,21 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 				}
 				return out;
 			}
+			let wait = 0;
+			const close = () => { clearTimeout(wait); if (res) res.hidden = true; };
 			function show() {
 				if (!q || !res) return;
 				const v = q.value;
-				if (!v.trim()) { res.hidden = true; return; }
+				close();
+				if (!v.trim()) return;
 				const m = find(v);
 				res.innerHTML = m.length
 					? m.map((e, i) => `<li><a href="/region/${e.slug}/" class="${i === 0 ? 'on' : ''}">${e.label} 선불폰 개통</a></li>`).join('')
 					: '<li class="none">찾는 지역이 없어요. 아래에서 시·도를 눌러 보세요.</li>';
-				res.hidden = false;
+				res.classList.toggle('empty', !m.length);
+				// "서울"을 치는 중간("서우")에는 없다고 하지 않게, 0.5초 멈췄을 때만 알려요.
+				if (m.length) res.hidden = false;
+				else wait = window.setTimeout(() => { res.hidden = false; }, 500);
 			}
 			q?.addEventListener('input', show);
 			q?.addEventListener('keydown', (ev) => {
@@ -1074,7 +1082,9 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 				const a = res?.querySelector<HTMLAnchorElement>('a');
 				if (a) location.href = a.href;
 			});
-			document.addEventListener('click', (ev) => { if (res && !(ev.target as HTMLElement).closest('.rsearch')) res.hidden = true; });
+			document.addEventListener('click', (ev) => { if (!(ev.target as HTMLElement).closest('.rsearch')) close(); });
+			// 탭 키로 목록을 벗어나면 닫아요. 열어 두면 그다음에 고른 지역 단추가 목록 밑에 가려져요.
+			document.addEventListener('keyup', (ev) => { if (ev.key === 'Tab' && !(ev.target as HTMLElement).closest('.rsearch')) close(); });
 		</script>
 		<script>
 			// 홈을 줄이기 전에 데이터를 모읍니다. (2026-10-29)
