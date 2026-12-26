@@ -32,7 +32,7 @@ import { KAKAO_URL } from '../consts';
 	.sc-opts button { border: 2px solid var(--line); background: var(--surface); color: inherit; border-radius: 14px; padding: 0.85rem 1rem; font: inherit; font-weight: 700; font-size: 0.97rem; cursor: pointer; text-align: left; }
 	.sc-opts button:hover { border-color: var(--accent); background: var(--surface-3); }
 	.sc-opts small { display: block; font-weight: 400; color: var(--muted); font-size: 0.8rem; margin-top: 0.15rem; }
-	.sc-res[hidden], .sc-back[hidden] { display: none; }
+	.sc-opts[hidden], .sc-res[hidden], .sc-back[hidden] { display: none; }
 	.sc-tag { display: inline-block; font-size: 0.75rem; font-weight: 800; padding: 0.15rem 0.7rem; border-radius: 999px; background: var(--tint-green); color: var(--green); }
 	.sc-tag.warn { background: var(--tint-amber); color: var(--amber); }
 	.sc-rt { margin: 0.6rem 0 0.5rem; font-size: 1.15rem; line-height: 1.4; }
@@ -105,6 +105,9 @@ import { KAKAO_URL } from '../consts';
 			[qEl, hintEl, optsEl, backEl].forEach((e) => (e.hidden = true));
 			stepEl.textContent = '확인 결과';
 			resEl.hidden = false;
+			// 마지막 답을 빠르게 두 번 누르면, 답이 사라진 자리로 올라온 결과 단추가 바로 눌려요. 0.5초 동안은 받지 않습니다.
+			resEl.style.pointerEvents = 'none';
+			setTimeout(() => { resEl.style.pointerEvents = ''; }, 500);
 			const tag = $('.sc-tag'), rt = $('.sc-rt'), rl = $('.sc-rl'), link = $<HTMLAnchorElement>('#sc-link');
 			rl.innerHTML = '';
 			const add = (t: string) => { const li = document.createElement('li'); li.textContent = t; rl.appendChild(li); };

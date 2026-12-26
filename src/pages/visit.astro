@@ -205,11 +205,12 @@ const situations = [
 						<label>상황
 							<select id="vs-sit">{situations.map((s) => <option value={s.v}>{s.label}</option>)}</select>
 						</label>
+						{/* 직접 쓰는 세 칸에는 autocomplete="off"를 쓰지 않아요. 쓰면 다른 쪽에 갔다가 뒤로 왔을 때 브라우저가 쓴 글을 되살리지 않아요. */}
 						<label>방문 희망 지역
-							<input id="vs-area" type="text" maxlength="30" placeholder="예: 경기 수원" autocomplete="off" />
+							<input id="vs-area" type="text" maxlength="30" placeholder="예: 경기 수원" />
 						</label>
 						<label>희망 날짜와 시간
-							<input id="vs-when" type="text" maxlength="40" placeholder="예: 토요일 오후 2시" autocomplete="off" />
+							<input id="vs-when" type="text" maxlength="40" placeholder="예: 토요일 오후 2시" />
 						</label>
 						<label>가입
 							<select id="vs-kind"><option>상담 후 결정</option><option>새 번호</option><option>쓰던 번호 옮기기</option></select>
@@ -218,7 +219,7 @@ const situations = [
 							<select id="vs-net"><option>상담 후 결정</option><option>KT망</option><option>LG망</option></select>
 						</label>
 						<label>요금제
-							<input id="vs-plan" type="text" maxlength="40" placeholder="정하지 않았으면 비워 두세요" autocomplete="off" />
+							<input id="vs-plan" type="text" maxlength="40" placeholder="정하지 않았으면 비워 두세요" />
 						</label>
 						<label>사용할 휴대폰
 							<select id="vs-phone"><option>가져갈 수 있어요</option><option>아직 없어요</option></select>
