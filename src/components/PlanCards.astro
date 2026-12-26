@@ -103,7 +103,7 @@ function dataPct(text: string): number {
 					{r && <button type="button" class="pick" data-plan={p.name} data-net={net} data-price={p.price} data-first={won(r.self)} data-esim={r.esim ? won(r.esim) : ""}><Icon name="rocket" />이 요금제로 개통하기</button>}
 					<button type="button" class="ask" data-plan={p.name} data-kakao={KAKAO_URL}><Icon name="chat" />이 요금제로 문의하기</button>
 				</div>
-				{compare && <div class="cmp-row"><label class="cmp-l"><input type="checkbox" class="cmp" />비교에 담기</label><button type="button" class="plink" data-name={p.name}>링크 복사</button></div>}
+				{compare && <div class="cmp-row"><label class="cmp-l"><input type="checkbox" class="cmp" name={p.name} />비교에 담기</label><button type="button" class="plink" data-name={p.name}>링크 복사</button></div>}
 			</article>
 			);
 			return rowMode ? (
@@ -262,7 +262,11 @@ function dataPct(text: string): number {
 	.cmp-tray .go { background: #fff; color: #0f1219; }
 	.cmp-tray .go:disabled { opacity: 0.4; cursor: not-allowed; }
 	.cmp-tray .clr { background: transparent; color: #cfd6ff; padding: 0.45rem 0.4rem; }
-	@media (max-width: 720px) { .cmp-tray { bottom: 4.6rem; } }
+	@media (max-width: 720px) {
+		.cmp-tray { bottom: 4.6rem; }
+		/* 비교함이 떠 있으면 안내를 그 위로 올려요. 같은 자리에 두면 [비교하기]를 덮습니다. */
+		.cmp-tray ~ .ask-toast { bottom: 10.5rem; }
+	}
 	.cmp-dialog { border: 0; border-radius: 18px; padding: 0; width: min(920px, calc(100% - 1.5rem)); max-height: 88vh; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); }
 	.cmp-dialog::backdrop { background: rgba(15, 18, 25, 0.55); }
 	.cmp-head { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.3rem; border-bottom: 1px solid rgb(var(--gray-light)); position: sticky; top: 0; background: var(--surface); z-index: 2; }
@@ -327,7 +331,8 @@ function dataPct(text: string): number {
 		if (!tray) {
 			tray = document.createElement('div');
 			tray.className = 'cmp-tray';
-			document.body.appendChild(tray);
+			// 안내가 먼저 떠 있으면 그 앞에 넣어요. 안내를 비교함 위로 올리는 모양(.cmp-tray ~ .ask-toast)은 뒤에 있는 것에만 닿습니다.
+			document.body.insertBefore(tray, document.querySelector('body > .ask-toast'));
 		}
 		tray.innerHTML = '';
 		const label = document.createElement('span');
@@ -497,6 +502,19 @@ function dataPct(text: string): number {
 		renderTray();
 	});
 
+	// 다른 쪽에 갔다가 뒤로 오면 브라우저가 체크만 되살리고 비교함은 비어 있어요. 체크와 비교함이 다른 요금제만 다시 맞춥니다.
+	// 빠진 것부터 빼고(false) 체크된 것을 담아요(true). 거꾸로 하면 세 칸이 꽉 차서 못 담는 때가 있습니다.
+	// 체크 칸에는 name(요금제 이름)이 꼭 있어야 해요. 없으면 브라우저가 자리 차례로 되살려서, 탭이나 정렬을 누른 뒤에는 고르지 않은 요금제가 체크됩니다.
+	const syncPicked = () => {
+		[false, true].forEach((on) => {
+			document.querySelectorAll<HTMLInputElement>('.cmp').forEach((box) => {
+				const name = box.closest<HTMLElement>('.plan')?.dataset.name ?? '';
+				if (box.checked === on && picked.has(name) !== on) box.dispatchEvent(new Event('change', { bubbles: true }));
+			});
+		});
+	};
+	window.addEventListener('pageshow', syncPicked);
+
 	// 링크(?p=요금제 이름, ?cmp=이름|이름)로 들어오면 해당 카드를 펼쳐서 보여 주고 비교창도 엽니다.
 	const findCard = (name: string) => Array.from(document.querySelectorAll<HTMLElement>('.plan')).find((c) => c.dataset.name === name);
 	function reveal(card: HTMLElement) {
@@ -532,13 +550,14 @@ function dataPct(text: string): number {
 			cmpNames.split('|').slice(0, MAX).forEach((n) => {
 				const c = findCard(n);
 				const box = c?.querySelector<HTMLInputElement>('.cmp');
-				if (c && box && !box.checked) {
+				// 뒤로 온 쪽은 브라우저가 체크를 먼저 되살려 두기도 해서, 체크가 아니라 비교함에 담겼는지로 봅니다.
+				if (c && box && !picked.has(n)) {
 					reveal(c);
 					box.checked = true;
 					box.dispatchEvent(new Event('change', { bubbles: true }));
 				}
 			});
-			if (picked.size >= 2) setTimeout(openDialog, 250);
+			if (picked.size >= 2) setTimeout(() => { syncPicked(); openDialog(); }, 250);
 		}
 	}
 	// 쪽의 다른 스크립트(요금제 목록의 탭과 조건)가 모두 준비된 다음에 한 번만 실행합니다.

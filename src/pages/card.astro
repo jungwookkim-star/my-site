@@ -213,10 +213,11 @@ const cards = [
 				var main = document.getElementById('main');
 				function gtag() { if (window.gtag) window.gtag.apply(null, arguments); }
 				function toast(msg) {
+					var old = document.querySelector('.ask-toast'); if (old) old.remove();
 					var t = document.createElement('div');
+					t.className = 'ask-toast'; // 다른 쪽과 같은 안내 모양(global.css)
 					t.textContent = msg;
 					t.setAttribute('role', 'status');
-					t.style.cssText = 'position:fixed;left:50%;bottom:5.5rem;transform:translateX(-50%);z-index:200;background:rgba(15,18,25,.92);color:#fff;padding:.6rem 1.1rem;border-radius:999px;font-size:.9rem;font-weight:700;max-width:calc(100% - 2rem);text-align:center';
 					document.body.appendChild(t);
 					setTimeout(function () { t.remove(); }, 2400);
 				}
@@ -261,7 +262,7 @@ const cards = [
 					var title = (document.getElementById(k + '-h') || {}).textContent || '개통 준비 카드';
 					function copy() {
 						if (navigator.clipboard) {
-							navigator.clipboard.writeText(url).then(function () { toast('링크를 복사했어요. 카톡 대화창에 붙여 넣어 보내 주세요.'); }, function () { window.prompt('링크를 복사해 주세요', url); });
+							navigator.clipboard.writeText(url).then(function () { toast('링크를 복사했어요. 카톡\u00a0대화창에\u00a0붙여 넣어 보내 주세요.'); }, function () { window.prompt('링크를 복사해 주세요', url); });
 						} else { window.prompt('링크를 복사해 주세요', url); }
 					}
 					if (s && navigator.share) {
