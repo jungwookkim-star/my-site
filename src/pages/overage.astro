@@ -176,8 +176,10 @@ const pool = items
 						render();
 					});
 				});
+				// 다른 쪽에 갔다가 뒤로 오면 브라우저가 칸만 되살리고 알려 주지 않아요. 계산한 숫자와 칸의 숫자가 다르면 다시 계산합니다.
+				var sync = function () { if (num($('ov-v')) !== last.v || num($('ov-s')) !== last.s || num($('ov-d')) !== last.d) render(); };
 				$('ov-ask').addEventListener('click', function () {
-					if (!last) return;
+					sync();
 					var t = '요금제 상담 부탁드려요.\n(한 달 사용량: 통화 ' + last.v + '분 / 문자 ' + last.s + '건 / 데이터 ' + last.d + 'GB)' + (last.best ? '\n(계산기 추천: ' + last.best + ')' : '');
 					try { navigator.clipboard.writeText(t).then(function () {
 						var old = document.querySelector('.ask-toast'); if (old) old.remove();
@@ -193,6 +195,7 @@ const pool = items
 					if (window.gtag) window.gtag('event', 'overage_ask', { page_path: location.pathname });
 				});
 				render();
+				window.addEventListener('pageshow', sync);
 			})();
 		</script>
 	</body>

@@ -96,12 +96,16 @@ const ANY = '상담 때 말씀드릴게요';
 		lines.push('성함과 연락처는 이 채팅으로 알려 드릴게요.');
 		return lines.join('\n');
 	};
-	const paint = () => { if (msg) msg.textContent = build(); };
+	// 글이 달라졌을 때만 다시 씁니다. 같은 글을 다시 쓰면, 복사가 막혔을 때 선택해 둔 글이 풀려요.
+	const paint = () => { const text = build(); if (msg && msg.textContent !== text) msg.textContent = text; };
 	form?.addEventListener('input', paint);
 	fee?.addEventListener('change', paint);
 	paint();
+	// 다른 쪽에 갔다가 뒤로 오면 브라우저가 칸만 되살리고 알려 주지 않아요. 쪽이 다 열리면 칸을 다시 읽어 그립니다.
+	window.addEventListener('pageshow', paint);
 
 	const ask = () => {
+		paint(); // 복사 버튼은 화면에 보이는 글을 가져가요. 누르는 순간의 칸으로 맞춰 둡니다.
 		const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
 		if (gtag) gtag('event', 'visit_ask', { page_path: location.pathname, situation: 'foreign', source: visitSourceLabel() });
 	};

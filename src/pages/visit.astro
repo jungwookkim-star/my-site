@@ -114,6 +114,8 @@ const situations = [
 			.vs-table th { width: 32%; white-space: nowrap; }
 			.vs-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; margin-top: 0.4rem; }
 			.vs-form label { display: grid; gap: 0.3rem; font-weight: 800; font-size: 0.88rem; }
+			/* 위의 display 가 숨김(hidden)을 덮어서, 이 줄이 없으면 고르지 않은 상황의 질문까지 모두 보입니다. */
+			.vs-form label[hidden] { display: none; }
 			.vs-form select, .vs-form input { font: inherit; font-size: 0.95rem; padding: 0.55rem 0.8rem; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: inherit; min-width: 0; }
 			.vs-check { display: flex; gap: 0.5rem; align-items: flex-start; margin-top: 0.8rem; font-size: 0.9rem; font-weight: 700; }
 			.vs-check input { width: 1.1rem; height: 1.1rem; margin: 0.15rem 0 0; flex: none; }
@@ -317,6 +319,8 @@ const situations = [
 				document.querySelector('.vs-form').addEventListener('input', paint);
 				document.getElementById('vs-ready').addEventListener('change', paint);
 				paint();
+				// 다른 쪽에 갔다가 뒤로 오면 브라우저가 칸만 되살리고 알려 주지 않아요. 쪽이 다 열리면 칸을 다시 읽어 그립니다.
+				window.addEventListener('pageshow', paint);
 				document.getElementById('vs-ask').addEventListener('click', function () {
 					var t = build();
 					try {
