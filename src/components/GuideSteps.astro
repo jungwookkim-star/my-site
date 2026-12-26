@@ -165,21 +165,27 @@ import { KAKAO_URL, KAKAO_CHAT_URL } from '../consts';
 			document.getElementById('screens')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 		};
 		const toast = (msg: string) => {
-			document.getElementById('gs-toast')?.remove();
+			document.querySelector('.ask-toast')?.remove();
 			const d = document.createElement('div');
-			d.id = 'gs-toast';
+			d.className = 'ask-toast';
 			d.setAttribute('role', 'status');
 			d.textContent = msg;
-			d.style.cssText = 'position:fixed;left:50%;bottom:5.5rem;transform:translateX(-50%);z-index:200;background:rgba(15,18,25,.92);color:#fff;padding:.8rem 1.2rem;border-radius:12px;font-size:.9rem;max-width:calc(100% - 2rem);text-align:center;line-height:1.5';
 			document.body.appendChild(d);
-			setTimeout(() => d.remove(), 3500);
+			// 카톡 창이 바로 이 화면을 가리니, 이 화면이 보이는 동안만 3.5초를 셉니다. 카톡에 다녀와도 안내가 남아 있어요.
+			let timer = 0;
+			const count = () => {
+				clearTimeout(timer);
+				if (!document.hidden) timer = window.setTimeout(() => { document.removeEventListener('visibilitychange', count); d.remove(); }, 3500);
+			};
+			document.addEventListener('visibilitychange', count);
+			count();
 		};
 		document.addEventListener('click', (e) => {
 			const el = e.target as HTMLElement;
 			const copyBtn = el.closest<HTMLElement>('.gs-copy');
 			if (copyBtn) {
 				const url = `${location.origin}/guide/#screen-${copyBtn.dataset.n}`;
-				navigator.clipboard.writeText(url).then(() => toast(`${copyBtn.dataset.n}단계 링크가 복사됐어요. 카톡으로 보내 보세요.`), () => toast('주소: ' + url));
+				navigator.clipboard.writeText(url).then(() => toast(`${copyBtn.dataset.n}단계 링크가 복사됐어요. 카톡으로 보내 보세요.`), () => { window.prompt('링크를 복사해 주세요', url); }); // 복사를 거절당하면 주소를 골라 복사할 수 있는 창으로
 				gtag('event', 'guide_step_link_copy', { page_path: location.pathname, step: copyBtn.dataset.n ?? '' });
 				return;
 			}
@@ -193,7 +199,7 @@ import { KAKAO_URL, KAKAO_CHAT_URL } from '../consts';
 			if (stuck) {
 				const text = `개통 ${stuck.dataset.n}단계(${stuck.dataset.t})에서 막혔어요.
 (막힌 화면이나 문구:  )`;
-				navigator.clipboard.writeText(text).then(() => toast('막힌 단계가 복사됐어요. 카톡 채팅창에 붙여넣기 해 주세요.'), () => {});
+				navigator.clipboard.writeText(text).then(() => toast('막힌 단계가 복사됐어요. 카톡\u00a0채팅창에 붙여넣기 해 주세요.'), () => {}); // \u00a0: 휴대폰에서 문장이 끝난 자리에서 줄이 바뀌게
 				gtag('event', 'guide_step_stuck', { page_path: location.pathname, step: stuck.dataset.n ?? '' });
 			}
 		});

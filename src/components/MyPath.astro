@@ -333,7 +333,14 @@ const rows: PlanRow[] = items.map((i) => ({
 			t.className = 'ask-toast';
 			t.textContent = msg;
 			document.body.appendChild(t);
-			setTimeout(() => t.remove(), 4000);
+			// 카톡 창이 바로 이 화면을 가리니, 이 화면이 보이는 동안만 4초를 셉니다. 카톡에 다녀와도 안내가 남아 있어요.
+			let timer = 0;
+			const count = () => {
+				clearTimeout(timer);
+				if (!document.hidden) timer = window.setTimeout(() => { document.removeEventListener('visibilitychange', count); t.remove(); }, 4000);
+			};
+			document.addEventListener('visibilitychange', count);
+			count();
 		};
 
 		// 고를 요금제 묶음: 틀(template) 안의 줄을 읽어 둡니다. 보여 줄 때는 복사해서 넣어요.
@@ -655,7 +662,7 @@ const rows: PlanRow[] = items.map((i) => ({
 					(names ? `\n(추천받은 요금제: ${names})` : '');
 				track('path_ask', { route: r?.route ?? '' });
 				try {
-					navigator.clipboard.writeText(text).then(() => toast('답하신 내용이 복사됐어요. 카톡 채팅창에 붙여넣기 해 주세요.'), () => {});
+					navigator.clipboard.writeText(text).then(() => toast('답하신 내용이 복사됐어요. 카톡\u00a0채팅창에 붙여넣기 해 주세요.'), () => {}); // \u00a0: 휴대폰에서 문장이 끝난 자리에서 줄이 바뀌게
 				} catch { /* 복사를 못 해도 채팅창은 열립니다 */ }
 			}
 		});
