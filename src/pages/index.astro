@@ -856,7 +856,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 						<div class="dr-body">
 							<p class="sub">지역을 선택해 유심 준비 방법과 개통 안내를 확인하세요. <a href="/region/">지도로 한눈에 보기 ›</a></p>
 							<div class="rsearch">
-								<input id="rq" type="search" placeholder="동네, 구, 시 이름 검색 (예: 가산, 김해, 해운대)" autocomplete="off" aria-label="지역 검색" />
+								<input id="rq" type="search" placeholder="동네, 구, 시 이름 검색 (예: 가산, 김해, 해운대)" aria-label="지역 검색" />
 								<ul id="rres" hidden></ul>
 							</div>
 							<script type="application/json" id="regidx" set:html={JSON.stringify(regionIndex)} />
@@ -1076,10 +1076,18 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 				else wait = window.setTimeout(() => { res.hidden = false; }, 500);
 			}
 			q?.addEventListener('input', show);
+			// 뒤로 오면 쓴 말만 남고 목록은 없을 수 있어요. 저절로 펼치면 아래 지역 단추를 가리니, 칸을 누를 때 펼쳐요.
+			// 쓰는 동안에는 브라우저의 추천 목록을 꺼요(우리 목록과 겹쳐요). 떠날 때도 꺼져 있으면 아이폰과 크롬이 쓴 말을 지워요.
+			const quiet = (on: boolean) => { if (on) q?.setAttribute('autocomplete', 'off'); else q?.removeAttribute('autocomplete'); };
+			q?.addEventListener('focus', () => { quiet(true); if (res?.hidden) show(); });
+			q?.addEventListener('blur', () => quiet(false));
+			window.addEventListener('pagehide', () => quiet(false));
+			window.addEventListener('pageshow', () => { if (q && document.activeElement === q) { quiet(true); if (!res?.childElementCount) show(); } });
 			q?.addEventListener('keydown', (ev) => {
 				if (ev.key !== 'Enter') return;
 				ev.preventDefault();
-				const a = res?.querySelector<HTMLAnchorElement>('a');
+				// 칸을 비웠으면 앞서 찾은 지역으로 가지 않아요.
+				const a = q.value.trim() ? res?.querySelector<HTMLAnchorElement>('a') : null;
 				if (a) location.href = a.href;
 			});
 			document.addEventListener('click', (ev) => { if (!(ev.target as HTMLElement).closest('.rsearch')) close(); });

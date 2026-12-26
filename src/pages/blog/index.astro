@@ -49,7 +49,7 @@ const counts = Object.fromEntries(CATEGORIES.map((c) => [c, posts.filter((p) => 
 				<a href="https://blog.naver.com/connect_mobile" target="_blank" rel="noopener" data-nf="blog_index" style="display:inline-block;margin-top:0.9rem;background:#03c75a;color:#fff;font-weight:800;text-decoration:none;padding:0.55rem 1.3rem;border-radius:999px;font-size:0.9rem">네이버 블로그 이웃 추가 →</a>
 			</PageHead>
 			<div class="tools">
-				<input id="bq" type="search" placeholder="글 검색 (예: 충전, 번호이동, 396)" autocomplete="off" aria-label="블로그 글 검색" />
+				<input id="bq" type="search" placeholder="글 검색 (예: 충전, 번호이동, 396)" aria-label="블로그 글 검색" />
 				<div class="cats" role="group" aria-label="분류">
 					<button type="button" data-c="" class="on">전체<small>{posts.length}</small></button>
 					{CATEGORIES.map((c) => <button type="button" data-c={c}>{c}<small>{counts[c]}</small></button>)}
@@ -99,6 +99,8 @@ const counts = Object.fromEntries(CATEGORIES.map((c) => [c, posts.filter((p) => 
 				}),
 			);
 			q.addEventListener('input', apply);
+			// 글을 읽고 뒤로 오면 브라우저가 찾던 말을 되살려요. 목록도 거기에 맞춥니다. (autocomplete="off"를 쓰면 되살리지 않아요.)
+			window.addEventListener('pageshow', apply);
 			const h = decodeURIComponent(location.hash.slice(1));
 			if (h && btns.some((b) => b.dataset.c === h)) cat = h;
 			apply();

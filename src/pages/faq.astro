@@ -61,7 +61,7 @@ import GlossTips from '../components/GlossTips.astro';
 			<PageHead title="자주 묻는 질문" sub="개통부터 충전, 해지까지 궁금한 점을 눌러 확인하세요." />
 
 			<div class="fsearch">
-				<input id="fq" type="search" placeholder="질문 검색 (예: 미납, 충전, 외국인, 유심비)" autocomplete="off" aria-label="질문 검색" />
+				<input id="fq" type="search" placeholder="질문 검색 (예: 미납, 충전, 외국인, 유심비)" aria-label="질문 검색" />
 				<div class="fchips">
 					{faqGroups.map((g, i) => <a href={`#g${i}`}>{g.title}</a>)}
 				</div>
@@ -102,8 +102,10 @@ import GlossTips from '../components/GlossTips.astro';
 			const q = document.getElementById('fq') as HTMLInputElement;
 			const groups = [...document.querySelectorAll<HTMLElement>('.fg')];
 			const none = document.getElementById('fnone') as HTMLElement;
+			const word = () => q.value.trim().toLowerCase();
+			let shown = '';
 			function apply() {
-				const k = q.value.trim().toLowerCase();
+				const k = (shown = word());
 				let total = 0;
 				groups.forEach((g) => {
 					let n = 0;
@@ -119,6 +121,8 @@ import GlossTips from '../components/GlossTips.astro';
 				none.hidden = total > 0;
 			}
 			q.addEventListener('input', apply);
+			// 뒤로 오면 브라우저가 찾던 말을 되살려요. 목록과 다를 때만 맞춰서, 손님이 펼쳐 둔 질문은 닫지 않아요.
+			window.addEventListener('pageshow', () => { if (word() !== shown) apply(); });
 		</script>
 	</body>
 </html>

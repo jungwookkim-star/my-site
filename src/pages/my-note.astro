@@ -47,11 +47,11 @@ import { KAKAO_CHAT_URL } from '../consts';
 
 			<div class="mn-card">
 				<div class="mn-grid">
-					<label class="mn-l">요금제<input id="mn-plan" maxlength="40" placeholder="예) LTE 선불 396 10.3GB" autocomplete="off" /></label>
+					<label class="mn-l">요금제<input id="mn-plan" maxlength="40" autocomplete="off" placeholder="예) LTE 선불 396 10.3GB" /></label>
 					<label class="mn-l">통신망
-						<select id="mn-net"><option value="">선택 안 함</option><option>KT망</option><option>LG망</option></select>
+						<select id="mn-net"><option value="">선택 안 함</option><option value="KT망">KT망</option><option value="LG망">LG망</option></select>
 					</label>
-					<label class="mn-l">접수번호<small>문의할 때 필요한 번호</small><input id="mn-no" maxlength="30" placeholder="접수 후 받은 번호" autocomplete="off" /></label>
+					<label class="mn-l">접수번호<small>문의할 때 필요한 번호</small><input id="mn-no" maxlength="30" autocomplete="off" placeholder="접수 후 받은 번호" /></label>
 					<label class="mn-l">개통한 날<input id="mn-open" type="date" /></label>
 					<label class="mn-l">다음 충전 예정일<small>선불은 미리 충전해 두세요</small><input id="mn-charge" type="date" /></label>
 					<label class="mn-l mn-wide">메모<textarea id="mn-memo" maxlength="300" placeholder="예) 번호이동 신청함, 유심은 편의점에서 구매"></textarea></label>
@@ -74,19 +74,25 @@ import { KAKAO_CHAT_URL } from '../consts';
 				var $ = function (id) { return document.getElementById('mn-' + id); };
 				var state = $('state');
 				function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
-				function save() {
-					var d = {};
-					ids.forEach(function (k) { d[k] = $(k).value; });
+				function save(e) {
+					// 바꾼 칸만 저장된 노트에 고쳐 써요. 여섯 칸을 통째로 쓰면, 비었거나 오래된 칸이 적어 둔 것을 지울 수 있어요.
+					var d = load();
+					if (d.at) d[e.target.id.slice(3)] = e.target.value;
+					else { d = {}; ids.forEach(function (k) { d[k] = $(k).value; }); }
 					d.at = Date.now();
 					try { localStorage.setItem(KEY, JSON.stringify(d)); state.textContent = '이 기기에 저장됐어요'; } catch (e) { state.textContent = '이 브라우저에서는 저장이 안 돼요. 복사해서 보관해 주세요.'; }
 					dday();
 				}
+				var shown = '';
 				function dday() {
 					var box = $('dday'), v = $('charge').value;
-					if (!v) { box.hidden = true; return; }
+					if (!v) { box.hidden = true; shown = ''; return; }
 					var t = new Date(); t.setHours(0, 0, 0, 0);
 					var p = v.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]);
 					var n = Math.round((d - t) / 86400000);
+					// 남은 날이 그대로면 다시 그리지 않아요. 다시 그리면, 뒤로 왔을 때 키보드로 머물던 "충전 방법 보기" 자리를 놓쳐요.
+					if (shown === String(n)) return;
+					shown = String(n);
 					box.hidden = false; box.className = 'mn-dday'; box.textContent = '';
 					var link = document.createElement('a'); link.href = '/blog/prepaid-charge-guide/'; link.textContent = '충전 방법 보기';
 					if (n > 3) box.textContent = '충전 예정일까지 ' + n + '일 남았어요. ';
@@ -95,10 +101,22 @@ import { KAKAO_CHAT_URL } from '../consts';
 					else { box.classList.add('late'); box.textContent = '충전 예정일이 ' + (-n) + '일 지났어요. 잔액을 확인하고 필요하면 충전해 주세요. '; }
 					box.appendChild(link);
 				}
-				var d = load();
-				ids.forEach(function (k) { if (d[k]) $(k).value = d[k]; $(k).addEventListener('input', save); $(k).addEventListener('change', save); });
+				// 저장된 노트가 있으면 칸을 거기에 맞추고, 지운 노트면 비워요. 뒤로 왔을 때 브라우저가 예전 글을 되살려도 저장된 노트가 이겨요.
+				function fill() {
+					var d = load(), changed = false;
+					if (d.at || d.cleared) ids.forEach(function (k) { var v = d[k] || ''; if ($(k).value !== v) { $(k).value = v; changed = true; } });
+					if (changed) state.textContent = d.at ? '저장된 노트를 불러왔어요' : '노트를 지웠어요';
+					dday();
+					return d;
+				}
+				var d = fill();
+				ids.forEach(function (k) { $(k).addEventListener('input', save); $(k).addEventListener('change', save); });
 				if (d.at) state.textContent = '저장된 노트를 불러왔어요';
-				dday();
+				// 요금제와 접수번호 칸에는 autocomplete="off"가 있어요. 없으면 크롬이 쓴 글을 따로 기억해서, 노트를 지운 뒤에도 추천으로 보여 줘요.
+				// 그런데 아이폰은 뒤로 왔을 때 off인 칸을 비워요. 그래서 이 쪽을 떠나는 순간에만 떼었다가, 돌아오면 다시 붙여요.
+				function quiet(on) { ['plan', 'no'].forEach(function (k) { if (on) $(k).setAttribute('autocomplete', 'off'); else $(k).removeAttribute('autocomplete'); }); }
+				window.addEventListener('pagehide', function () { quiet(false); });
+				window.addEventListener('pageshow', function () { quiet(true); fill(); setTimeout(fill, 200); });
 				$('copy').addEventListener('click', function () {
 					var L = [];
 					if ($('plan').value) L.push('요금제: ' + $('plan').value);
@@ -115,7 +133,8 @@ import { KAKAO_CHAT_URL } from '../consts';
 				$('clear').addEventListener('click', function () {
 					if (!confirm('이 기기에 적어 둔 노트를 모두 지울까요?')) return;
 					ids.forEach(function (k) { $(k).value = ''; });
-					try { localStorage.removeItem(KEY); } catch (e) {}
+					// 지웠다는 표시만 남겨요. 표시가 없으면, 뒤로 가서 예전에 열어 둔 이 쪽을 볼 때 지운 글이 다시 보여요.
+					try { localStorage.setItem(KEY, '{"cleared":1}'); } catch (e) { try { localStorage.removeItem(KEY); } catch (e2) {} }
 					state.textContent = '노트를 지웠어요';
 					dday();
 				});

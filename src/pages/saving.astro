@@ -87,7 +87,7 @@ const minPrice = Math.min(...items.filter((i) => i.kind === 'prepaid').map((i) =
 			<div class="sv" id="sv">
 				<label class="sv-l" for="bill">한 달에 내는 통신비<span class="sv-sub">단말기 할부금은 빼고, 통신 요금만 넣어 주세요.</span></label>
 				<div class="sv-amt">
-					<input id="bill" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 55,000" aria-describedby="sv-hint" />
+					<input id="bill" type="text" inputmode="numeric" placeholder="예: 55,000" aria-describedby="sv-hint" />
 					<span>원</span>
 				</div>
 				<div class="sv-chips" role="group" aria-label="금액 빠른 선택">
@@ -141,9 +141,12 @@ const minPrice = Math.min(...items.filter((i) => i.kind === 'prepaid').map((i) =
 			}
 
 			let lastKey = '';
-			function render() {
+			let shown = '';
+			const state = () => (input.value ? `${input.value}|${document.querySelector('input[name="tier"]:checked').value}` : '');
+			function render(back) {
 				const bill = Number(input.value.replace(/[^0-9]/g, ''));
 				const tier = Number(document.querySelector('input[name="tier"]:checked').value);
+				shown = state();
 				out.replaceChildren();
 				if (!bill || bill < 5000) {
 					out.append(el('p', 'sv-empty', bill ? '5,000원 이상으로 입력해 주세요.' : '금액을 입력하면 결과가 여기에 나타나요.'));
@@ -184,7 +187,7 @@ const minPrice = Math.min(...items.filter((i) => i.kind === 'prepaid').map((i) =
 				out.append(cta);
 
 				const key = `${tier}|${Math.round(bill / 10000)}`;
-				if (key !== lastKey) { lastKey = key; track('savings_calc', { tier: String(tier), bill_bucket: String(Math.round(bill / 10000) * 10000), saved: anySaving ? 'yes' : 'no' }); }
+				if (key !== lastKey) { lastKey = key; if (back !== true) track('savings_calc', { tier: String(tier), bill_bucket: String(Math.round(bill / 10000) * 10000), saved: anySaving ? 'yes' : 'no' }); }
 			}
 
 			input.addEventListener('input', () => {
@@ -197,6 +200,8 @@ const minPrice = Math.min(...items.filter((i) => i.kind === 'prepaid').map((i) =
 				render();
 			}));
 			document.querySelectorAll('input[name="tier"]').forEach((r) => r.addEventListener('change', render));
+			// 뒤로 오면 브라우저가 넣은 금액을 되살려요. 결과가 거기에 안 맞을 때만 다시 계산하고, 통계는 두 번 세지 않아요.
+			window.addEventListener('pageshow', () => { if (state() !== shown) render(true); });
 		</script>
 	</body>
 </html>
