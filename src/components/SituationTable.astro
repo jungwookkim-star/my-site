@@ -1,5 +1,7 @@
 ---
 // 홈의 상황별 개통 기준표. 사실 근거: /visit/ 안내, 사이트 FAQ, 글 foreigner-minor-activation, unpaid-overdue-activation.
+// 3개월과 30일은 앤텔레콤 자주하는 질문 "셀프개통은 누구나 다 가능한가요?"(2026-12-27 확인). 방문하면 된다는 근거는 찾지 못해서 먼저 물어보게 합니다.
+import { KAKAO_CHAT_URL } from '../consts';
 const VISIT_ITEMS = '신분증, 유심비 1만원, 충전비, 사용할 휴대폰';
 const rows = [
 	{ who: '만 19세 이상 내국인', how: '셀프개통, 약 10분', tone: 'self', need: '신분증, 간편인증 1가지, 안면인증이 되는 휴대폰, 유심 8,800원', href: '/guide/', go: '개통 과정 보기' },
@@ -7,7 +9,9 @@ const rows = [
 	{ who: '미성년자', how: '예약 후 방문, 선불과 후불 각 1회선', tone: 'visit', need: `법정대리인 서류, ${VISIT_ITEMS.replace('신분증, ', '')}`, href: '/blog/foreigner-minor-activation/', go: '필요 서류 보기' },
 	{ who: '앤텔레콤 회선을 이미 1개 사용', how: '예약 후 방문', tone: 'visit', need: VISIT_ITEMS, href: '/visit/#line', go: '방문 안내 보기' },
 	{ who: '간편인증 수단이 없음', how: '예약 후 방문', tone: 'visit', need: VISIT_ITEMS, href: '/visit/#auth', go: '방문 안내 보기' },
-	{ who: '다른 통신사에 미납이 있음', how: '선불은 개통 가능, 알뜰(후불)은 어려움', tone: 'self', need: '선불은 위 기준과 같아요. 내 상황에 맞는 방법으로 진행해요', href: '/blog/unpaid-overdue-activation/', go: '선불과 후불 차이' },
+	{ who: '옮길 번호를 새로 개통하거나, 통신사를 옮기거나, 명의를 바꾼 지 3개월이 안 됨', how: '셀프개통이 안 됨', tone: 'no', need: '방문을 예약하기 전에 카카오톡으로 먼저 물어봐 주세요', href: KAKAO_CHAT_URL, go: '카톡으로 물어보기' },
+	{ who: '앤텔레콤 번호를 해지한 지 30일이 안 됨', how: '새 번호도 셀프개통이 안 됨', tone: 'no', need: '방문을 예약하기 전에 카카오톡으로 먼저 물어봐 주세요', href: KAKAO_CHAT_URL, go: '카톡으로 물어보기' },
+	{ who: '다른 통신사에 미납이 있음', how: '선불은 개통 가능, 알뜰(후불)은 어려움', tone: 'self', need: '선불은 이 표에서 내 상황에 맞는 방법으로 진행해요', href: '/blog/unpaid-overdue-activation/', go: '선불과 후불 차이' },
 	{ who: '앤텔레콤 자체 미납이 있음', how: '개통이 어려움', tone: 'no', need: '개통 전에 상담으로 확인해 주세요', href: '/blog/unpaid-overdue-activation/', go: '자세히 보기' },
 ];
 ---
@@ -22,7 +26,7 @@ const rows = [
 					<th scope="row">{r.who}</th>
 					<td class={`st-how ${r.tone}`}>{r.how}</td>
 					<td>{r.need}</td>
-					<td class="st-go"><a href={r.href}>{r.go}</a></td>
+					<td class="st-go"><a href={r.href} {...(r.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{r.go}</a></td>
 				</tr>
 			))}
 		</tbody>

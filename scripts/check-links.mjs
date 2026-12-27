@@ -1,4 +1,4 @@
-// 빌드한 사이트(dist)에서 깨진 내부 링크와 없는 #앵커를 찾습니다.
+// 빌드한 사이트(dist)에서 깨진 내부 링크와 없는 #앵커, 글에 잘못 그어진 취소선을 찾습니다.
 // 사용: npm run build && npm run check:links   (문제가 있으면 종료 코드 1)
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -37,10 +37,13 @@ const skip = (href) => href.startsWith('/go/') || href.startsWith('/blog/#') || 
 
 const broken = new Set();
 const badAnchor = new Set();
+// 글 한 줄에 물결표(~)를 두 번 쓰면 그 사이 글자에 취소선이 그어집니다. 글에서는 물결표 앞에 역슬래시를 붙여 \~ 로 씁니다. (2026-12-27)
+const struck = [];
 let total = 0;
 for (const file of pages) {
 	const page = '/' + relative(dist, file).replace(/\\/g, '/').replace(/index\.html$/, '');
 	const html = readFileSync(file, 'utf8');
+	if (page.startsWith('/blog/')) for (const m of html.matchAll(/<del>([\s\S]*?)<\/del>/g)) struck.push(`${page} -> ${m[1]}`);
 	for (const m of html.matchAll(/<a\s[^>]*href="(\/[^"/][^"]*|\/)"/g)) {
 		const href = m[1];
 		if (skip(href)) continue;
@@ -64,4 +67,6 @@ console.log(`깨진 링크: ${broken.size}`);
 [...broken].slice(0, 40).forEach((x) => console.log('  ' + x));
 console.log(`없는 앵커: ${badAnchor.size}`);
 [...badAnchor].slice(0, 40).forEach((x) => console.log('  ' + x));
-process.exit(broken.size || badAnchor.size ? 1 : 0);
+console.log(`글에 그어진 취소선: ${struck.length}`);
+struck.slice(0, 40).forEach((x) => console.log('  ' + x));
+process.exit(broken.size || badAnchor.size || struck.length ? 1 : 0);
