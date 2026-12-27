@@ -20,13 +20,18 @@ import { SELF_ACTIVATION_URL, KAKAO_URL, PHONE, PHONE_LINK } from '../consts';
 	<div class="e-result" hidden>
 		<!-- 셀프개통 -->
 		<div class="e-card self" data-res="self" hidden>
-			<span class="e-tag">셀프개통 가능</span>
+			<span class="e-tag">셀프개통</span>
 			<h3>휴대폰으로 약 10분, 셀프개통으로 진행하세요</h3>
 			<ul>
 				<li><b>접수 시간</b> 신규가입 08:00~21:50, 번호이동 10:00~19:50 (번호이동은 일요일과 설, 추석, 신정 당일 제외)</li>
 				<li><b>준비물</b> 신분증, 간편인증 수단 1가지, 안면인증이 되는 휴대폰, 셀프개통이 가능한 유심</li>
 				<li><b>유심</b> 퀵 배송(배송비 무료) 또는 편의점 구매, 유심비 8,800원</li>
 				<li><b>가입제한</b> 2026년 11월 20일 뒤에 다른 휴대폰을 개통한 적이 있다면 <a href="/msafer/">엠세이퍼 가입제한</a>이 걸려 있을 수 있어요. 먼저 확인하고 풀어 주세요.</li>
+			</ul>
+			<p><b>다만 아래 두 경우는 셀프개통이 안 돼요.</b> 먼저 <a href={KAKAO_URL} target="_blank" rel="noopener">카카오톡으로 물어봐 주세요</a>.</p>
+			<ul>
+				<li>번호이동은 옮길 번호를 새로 개통하거나, 통신사를 옮기거나, 명의를 바꾼 지 3개월이 안 됐을 때</li>
+				<li>앤텔레콤 번호를 해지한 지 30일이 안 됐을 때 (새 번호도 안 돼요)</li>
 			</ul>
 			<div class="e-actions">
 				<a class="btn self" href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a>
