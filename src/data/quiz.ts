@@ -3,7 +3,7 @@
 // 문제를 바꾸거나 더할 때도 faqs.ts, guideSteps.ts, 블로그 글처럼 확인된 곳에 있는 내용만 쓰고, QUIZ_CHECKED 날짜를 바꿔 주세요.
 // 문제 수가 바뀌면 홈(index.astro) 개통 절차 칸의 퀴즈 줄 "5문제" 글자도 함께 바꿔 주세요.
 
-export const QUIZ_CHECKED = '2026-12-03';
+export const QUIZ_CHECKED = '2026-12-27';
 
 export interface QuizItem {
 	/** GA에 남는 짧은 이름 */
@@ -27,11 +27,11 @@ export const QUIZ: QuizItem[] = [
 		more: { t: '외국인, 미성년자 개통 안내', href: '/blog/foreigner-minor-activation/' },
 	},
 	{
-		// 근거: 블로그 self-activation-id-card (주민등록증, 운전면허증만 되고 임시신분증은 안 됨, 간편인증 6가지 중 1가지)
-		id: 'temp-id',
-		q: '임시신분증으로도 셀프개통을 할 수 있어요.',
-		answer: 'x',
-		why: '셀프개통 신분증은 주민등록증이나 운전면허증이에요. 임시신분증은 쓸 수 없어요. 간편인증 수단 1가지(카카오, 토스, 네이버, PASS, 국민, 신한 중 하나)도 함께 있어야 해요.',
+		// 근거: 블로그 self-activation-id-card (촬영은 주민등록증과 운전면허증, 임시신분증은 받은 날부터 30일 안이면 개통 가능, 2026-12-27 바로잡음)
+		id: 'temp-id-30',
+		q: '임시신분증만 있어도 받은 날부터 30일 안이면 개통할 수 있어요.',
+		answer: 'o',
+		why: '임시신분증도 받은 날부터 30일 안이면 개통할 수 있어요. 다만 셀프개통의 신분증 촬영 화면은 임시신분증을 받지 않으니, 시작하기 전에 카카오톡으로 먼저 물어봐 주세요.',
 		more: { t: '셀프개통 신분증 안내', href: '/blog/self-activation-id-card/' },
 	},
 	{
