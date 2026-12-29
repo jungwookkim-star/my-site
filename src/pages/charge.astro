@@ -22,6 +22,7 @@ import ShareButton from '../components/ShareButton.astro';
 import AppInstall from '../components/AppInstall.astro';
 import ChargeReminder from '../components/ChargeReminder.astro';
 import { HOURS, KAKAO_URL, PHONE, PHONE_LINK } from '../consts';
+import ChannelAdd from '../components/ChannelAdd.astro';
 
 const CHECKED = '2026년 11월';
 // 고객센터 번호와 상담 시간을 앤텔레콤 공식 홈페이지에서 다시 본 달
@@ -309,6 +310,7 @@ const crumbs = {
 					<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener" data-ask="charge_page"><Icon name="chat" />카카오톡 문의</a>
 					<a class="btn ghost" href={PHONE_LINK}><Icon name="phone" />전화 {PHONE}</a>
 				</div>
+				<div style="margin-top:1rem"><ChannelAdd /></div>
 			</section>
 
 			<section id="faq">

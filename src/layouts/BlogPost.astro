@@ -8,6 +8,7 @@ import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import { getCollection } from 'astro:content';
 import { PHONE, PHONE_LINK, KAKAO_URL, SELF_ACTIVATION_URL } from '../consts';
+import ChannelAdd from '../components/ChannelAdd.astro';
 import { categoryOf } from '../data/blogCategories';
 import ShareButton from '../components/ShareButton.astro';
 import GlossTips from '../components/GlossTips.astro';
@@ -276,6 +277,7 @@ const ld = isPost
 							<a class="kakao" href={KAKAO_URL} target="_blank" rel="noopener"><Icon name="chat" />카카오톡 문의</a>
 						</div>
 					</div>
+					<div style="margin-top:1rem"><ChannelAdd /></div>
 				</div>
 			</article>
 		</main>
