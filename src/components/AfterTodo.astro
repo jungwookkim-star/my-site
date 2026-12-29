@@ -189,7 +189,8 @@ const titleParts = afterTodoHead.title.split(/(?<=,) /);
 				if (v && typeof v === 'object') {
 					const o = v as { done?: unknown; net?: unknown; at?: unknown };
 					const fresh = typeof o.at === 'number' && Date.now() - o.at < KEEP_MS;
-					if (!fresh) { localStorage.removeItem(KEY); return null; }
+					// 지난 기억은 빈 기억으로 바꿔 둡니다. 그냥 지우면, 브라우저가 스스로 되살린 체크가 화면에 남아 다시 저장돼요(2026-12-29).
+					if (!fresh) { localStorage.setItem(KEY, JSON.stringify({ done: [], at: Date.now() })); return { done: [], net: null }; }
 					if (Array.isArray(o.done)) return { done: o.done.map(Number), net: isNet(o.net) ? o.net : null };
 				}
 			} catch { /* 저장소를 못 쓰면 기억만 생략 */ }
@@ -208,7 +209,7 @@ const titleParts = afterTodoHead.title.split(/(?<=,) /);
 			const s = load();
 			if (s) {
 				boxes.forEach((b) => { b.checked = s.done.includes(numOf(b)); });
-				if (s.net) chosen = s.net;
+				chosen = s.net;
 			}
 			// 통신망: 손님이 직접 고른 것이 먼저예요. 없으면 요금제 안내창에서 골라 둔 요금제의 통신망을 눌러만 둡니다(기억하지는 않아요).
 			const pick = chosen ? null : readPick();
@@ -216,8 +217,8 @@ const titleParts = afterTodoHead.title.split(/(?<=,) /);
 			if (want) {
 				radios.forEach((r) => { r.checked = r.value === want; });
 				preset = chosen ? null : want;
-			} else if (preset) {
-				// 눌러만 둔 것이었는데 그 요금제 기억이 지워졌으면 다시 풉니다.
+			} else if (preset || s) {
+				// 눌러만 둔 것이었는데 그 요금제 기억이 지워졌거나, 기억에 통신망이 없으면(14일이 지나 비운 때) 다시 풉니다.
 				radios.forEach((r) => { r.checked = false; });
 				preset = null;
 			}

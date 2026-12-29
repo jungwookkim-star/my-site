@@ -305,6 +305,9 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 			/* 2026-12-07: "이미 쓰고 있어요" 칸이 생겨서 네 칸(2x2)이 됐어요. 요금제 찾기 칸은 이제 한 칸만 차지합니다. */
 			.hb-note { margin: 0.7rem 0 0; font-size: 0.8rem; color: rgb(var(--gray)); }
 			.hb .hb-note { margin-top: 0.7rem; }
+			/* 작은 글 속 링크 세 개: 글줄은 그대로 두고 누르는 곳만 위아래로 넓혀요. 둘째 문장은 줄을 띄워 누르는 곳이 겹치지 않게 합니다. (2026-12-29) */
+			.hb-note a { display: inline-block; padding: 0.4rem 0.2rem; margin: -0.4rem -0.2rem; }
+			.hb-note2 { display: block; margin-top: 0.85rem; }
 			.hb :global(.hours) { display: flex; width: fit-content; max-width: 100%; margin-top: 0.8rem; }
 			.mini-mascot { display: none; }
 			.statswrap :global(.stats) { margin-top: 1.2rem; }
@@ -660,7 +663,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 						<a href="/charge/" data-who="using"><b>이미 쓰고 있어요</b><span>충전, 잔액 조회</span></a>
 					</nav>
 					<HoursBadge />
-					<p class="hb-note"><a href="/about/#verified">앤텔레콤 사전승낙 판매점</a>이에요.<br /><a href="/visit/#foreign">외국인</a>과 <a href="/visit/#minor">미성년자</a>는 예약 후 대면 개통이에요.</p>
+					<p class="hb-note"><a href="/about/#verified">앤텔레콤 사전승낙 판매점</a>이에요.<span class="hb-note2"><a href="/visit/#foreign">외국인</a>과 <a href="/visit/#minor">미성년자</a>는 예약 후 대면 개통이에요.</span></p>
 				</div>
 				<HeroArt />
 				<a class="hero-big" data-ask="mascot_pc" href={KAKAO_URL} target="_blank" rel="noopener" aria-label="궁금한 점 고르고 상담하기">
