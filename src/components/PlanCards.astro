@@ -4,16 +4,21 @@ import { ktPrepaid, lgPrepaid, type PrepaidPlan } from '../data/prepaidPlans';
 import { ktPrepaidMore, lgPrepaidMore } from '../data/morePlans';
 import { KAKAO_URL } from '../consts';
 import { dataShort, gbOf, priceOf, voiceFree, voiceShort, type PlanRow } from '../lib/planMeta';
+import { SIM_FEE as SIM, VISIT_SIM_FEE as VISIT_SIM, ESIM_FEE as ESIM, won } from '../lib/firstMonth';
 
 interface Props {
 	plans?: PrepaidPlan[];
 	/** 넘기면 카드 격자 대신 "한 줄 목록"으로 그립니다. 줄을 누르면 그 아래로 카드 내용이 펼쳐져요. (/plans/, 2026-12-07) */
 	rows?: PlanRow[];
 	compare?: boolean;
+	/** 요금제 이름 → 이름 옆에 붙일 조용한 꼬리표 글자(예: 인증용). 한 줄 목록(rows)에서만 보이고, 넘기지 않으면 아무것도 붙지 않아요. (/plans/, 2026-12-29) */
+	tags?: Record<string, string>;
 }
-const { plans = [], rows, compare = false } = Astro.props;
+const { plans = [], rows, compare = false, tags = {} } = Astro.props;
 const rowMode = !!rows;
 const list: PlanRow[] = rows ?? plans.map((plan) => ({ plan, group: '', label: '' }));
+// 꼬리표는 화면에 보이는 글자일 뿐이에요. 요금제를 찾는 기능(비교함, 링크 복사, 안내창, 문의)은 모두 data 속성에 든 요금제 이름을 써서 꼬리표와 섞이지 않습니다.
+const tagOf = (name: string) => (Object.hasOwn(tags, name) ? tags[name] : '');
 
 // 2026-11-17: 선불 요금제 카드에 "첫 달 영수증"을 붙입니다(후불 요금제에는 붙이지 않음).
 // 사실 근거: 셀프개통 유심 8,800원(편의점, 퀵 배송은 배송비 무료), 방문 개통 유심비 1만원(글 foreigner-minor-activation),
@@ -21,10 +26,8 @@ const list: PlanRow[] = rows ?? plans.map((plan) => ({ plan, group: '', label: '
 // 첫 충전 방식은 요금제마다 다를 수 있다고 안내돼 있어서 "충전 금액"이 아니라 "한 달 요금"으로 적습니다.
 const KT_PRE = new Set([...ktPrepaid, ...ktPrepaidMore].map((p) => p.name));
 const LG_PRE = new Set([...lgPrepaid, ...lgPrepaidMore].map((p) => p.name));
-const SIM = 8800;
-const VISIT_SIM = 10000;
-const ESIM = 2750;
-const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
+// 유심비(SIM), 방문 개통 유심비(VISIT_SIM), eSIM 비용(ESIM) 값과 won 은 src/lib/firstMonth.ts 에 있어요.
+// 홈의 인증용 칸(AuthPlan)이 같은 값을 쓰도록 2026-12-29 에 옮겼고, 값은 그대로예요.
 // 선불 요금제의 통신망. 선불이 아니면 빈 글자(알뜰 요금제에는 "이 요금제로 개통하기" 버튼과 영수증을 붙이지 않습니다).
 const netOf = (p: PrepaidPlan) => (KT_PRE.has(p.name) ? 'KT' : LG_PRE.has(p.name) ? 'LG' : '');
 function receiptOf(p: PrepaidPlan) {
@@ -53,6 +56,7 @@ function dataPct(text: string): number {
 			const p = row.plan;
 			const r = receiptOf(p);
 			const net = netOf(p);
+			const tag = rowMode ? tagOf(p.name) : '';
 			const card = (
 			<article class="plan" data-name={p.name} data-price={p.price} data-voice={p.voice} data-sms={p.sms} data-data={p.data} data-datanote={p.dataNote ?? ""} data-daily={p.daily ?? ""} data-note={p.note ?? ""} data-first={r ? won(r.self) : ""} data-net={net} data-esim={r && r.esim ? won(r.esim) : ""} data-kakao={KAKAO_URL}>
 				{!rowMode && (
@@ -109,7 +113,7 @@ function dataPct(text: string): number {
 			return rowMode ? (
 				<details class="prow" data-g={row.group} data-i={i} data-price={priceOf(p)} data-gb={gbOf(p)} data-uv={voiceFree(p) ? '1' : '0'} data-plan={p.name}>
 					<summary>
-						<h3 class="pr-name">{p.name}{p.badge && <span class="pbadge">{p.badge}</span>}</h3>
+						<h3 class="pr-name">{p.name}{p.badge && <span class="pbadge">{p.badge}</span>}{tag && ' '}{tag && <span class="ptag">{tag}</span>}</h3>
 						<strong class="pr-price">월 {p.price}</strong>
 						<span class="pr-meta">{row.label && <span>{row.label}</span>}<span>데이터 {dataShort(p)}</span><span>통화 {voiceShort(p)}</span></span>
 						<span class="pr-more" aria-hidden="true"><span class="o">자세히</span><span class="c">접기</span></span>
@@ -153,6 +157,9 @@ function dataPct(text: string): number {
 	.prow[open] > summary { color: inherit; }
 	.pr-name { grid-column: 1; grid-row: 1; margin: 0; font-size: 1rem; line-height: 1.35; letter-spacing: -0.01em; }
 	.pr-name .pbadge { display: inline-block; margin-left: 0.4rem; vertical-align: 0.08em; line-height: 1.5; }
+	/* 조용한 꼬리표 (2026-12-29, 예: 인증용): 회색 글씨에 옅은 회색 바탕이에요. 빨간 BEST 표시(.pbadge)보다 눈에 띄지 않게 했어요.
+	   색은 변수라 어두운 화면에서도 같이 바뀌고, 요금제 이름을 손으로 끌어 복사할 때 꼬리표 글자가 딸려 가지 않게 했습니다. */
+	.pr-name .ptag { display: inline-block; margin-left: 0.15rem; padding: 0.05rem 0.5rem; border-radius: 999px; background: rgb(var(--gray-light)); color: rgb(var(--gray)); font-size: 0.7rem; font-weight: 700; line-height: 1.5; letter-spacing: 0; white-space: nowrap; vertical-align: 0.08em; -webkit-user-select: none; user-select: none; }
 	.pr-price { grid-column: 2; grid-row: 1; font-size: 1.05rem; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
 	.pr-meta { grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 0.05rem 0.75rem; font-size: 0.8rem; color: rgb(var(--gray)); }
 	.pr-more { grid-column: 2; grid-row: 2; justify-self: end; font-size: 0.76rem; font-weight: 700; color: var(--accent); white-space: nowrap; }

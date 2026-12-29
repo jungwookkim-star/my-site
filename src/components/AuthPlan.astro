@@ -1,0 +1,86 @@
+---
+// 홈 "인기 요금제" 아래의 인증용 칸 (2026-12-29, 홈페이지 꾸미기 12차)
+// 첫 화면의 "인증용은 월 ○원부터예요. ›" 줄을 누르면 이 칸(#auth-plan)으로 내려와요.
+// 인증 문자만 받을 번호에 맞는 기본1 요금제를 통신망마다 하나씩 모았습니다: KT망 "선불 LTE 기본1", LG망 "L망 선불 기본1".
+// 단추를 누르면 요금제 안내창(PickSheet)이 그 요금제로 열려요. class="pick" 과 data 속성은 PlanCards 의 [이 요금제로 개통하기]와 같고,
+// 누른 수도 안내창이 세는 그대로(pick_open, where 는 이 칸이 들어 있는 featured) 잡힙니다. 그래서 이 파일에는 스크립트가 없어요.
+//
+// 숫자는 여기에 직접 적지 않습니다.
+//   월 요금, 통화, 문자, 데이터: src/data/prepaidPlans.ts 의 두 기본1
+//   유심비와 eSIM 비용: src/lib/firstMonth.ts (PlanCards 의 첫 달 영수증과 같은 값)
+// 두 통신망의 월 요금이나 제공량이 서로 달라지면 한 줄로 묶지 않고 통신망마다 따로 적어요.
+// 두 요금제의 이름은 src/lib/authPlans.ts 한 곳에 있어요(요금제 화면의 "인증용" 꼬리표, 첫 화면 줄이 가는 곳과 함께 써요).
+// 요금제 이름이 바뀌어 자료에서 못 찾으면 그 통신망 단추가 빠지고, 둘 다 못 찾으면 칸이 통째로 빠집니다(그때 첫 화면 줄은 요금제 화면으로 가요).
+// 첫 달 값은 셀프개통 기준이에요(유심 8,800원). 방문 개통은 유심비가 1만원이라 값이 달라서, 요금제 카드의 첫 달 영수증처럼 "셀프개통 기준"이라고 적어요.
+// eSIM 줄에는 다른 곳(요금제 안내창, 첫 달 영수증, /guide/ 의 유심 칸)과 같이 "eSIM이 되는 폰"이라는 조건을 적어요.
+import type { PrepaidPlan } from '../data/prepaidPlans';
+import { priceOf } from '../lib/planMeta';
+import { SIM_FEE, ESIM_FEE, won } from '../lib/firstMonth';
+import { authPlans } from '../lib/authPlans';
+
+const nets = authPlans.map(({ net, plan }) => {
+	const month = priceOf(plan);
+	// 첫 달 = 한 달 요금 + 유심비. eSIM 합계(유심 대신 eSIM 비용)는 LG망에만 있어요. PlanCards 의 첫 달 영수증과 같은 셈입니다.
+	return { net, plan, first: won(month + SIM_FEE), esim: net === 'LG' ? won(month + ESIM_FEE) : '' };
+});
+const facts = (p: PrepaidPlan) => `통화 ${p.voice}, 문자 ${p.sms}, 데이터 ${p.data}`;
+// 두 통신망의 월 요금과 제공량이 같을 때만 한 줄로 묶어 적습니다.
+const same = nets.every((n) => n.plan.price === nets[0].plan.price && facts(n.plan) === facts(nets[0].plan));
+const lg = nets.find((n) => n.net === 'LG');
+---
+
+{nets.length > 0 && (
+	<div class="ap" id="auth-plan">
+		<h3 class="ap-title">인증 문자만 받을 번호라면</h3>
+		{same ? (
+			<>
+				<p class="ap-big">기본1 요금제 <span class="ap-price">월 {nets[0].plan.price}</span></p>
+				<p class="ap-facts">{facts(nets[0].plan)}</p>
+				<p class="ap-first"><b>첫 달 {nets[0].first}</b> (셀프개통 기준, 유심 {won(SIM_FEE)} 포함)</p>
+			</>
+		) : (
+			<>
+				<p class="ap-big">기본1 요금제</p>
+				{nets.map((n) => (
+					<p class="ap-facts"><b>{n.net}망</b> 월 {n.plan.price}, {facts(n.plan)}<br />첫 달 {n.first} (셀프개통 기준, 유심 {won(SIM_FEE)} 포함)</p>
+				))}
+			</>
+		)}
+		<div class="ap-btns">
+			{nets.map((n) => (
+				<button type="button" class="btn pick" data-plan={n.plan.name} data-net={n.net} data-price={n.plan.price} data-first={n.first} data-esim={n.esim}>{n.net}망으로 개통하기</button>
+			))}
+		</div>
+		{lg?.esim && <p class="ap-esim">LG망은 eSIM이 되는 폰이면 유심 없이 첫 달 {lg.esim}이에요.</p>}
+	</div>
+)}
+
+<style>
+	/* 인기 요금제 띠 위의 작은 칸. 요금제 카드보다 조용하게 얇은 테두리와 옅은 그림자만 써요. 바탕과 글씨색은 모두 변수라서 어두운 화면에서도 같이 바뀝니다. */
+	.ap { box-sizing: border-box; max-width: 28rem; margin: 1.4rem auto 0; padding: 1.05rem 1.1rem 1.1rem; border-radius: 18px; background: var(--surface); box-shadow: var(--box-shadow), inset 0 0 0 1px var(--line); text-align: center; scroll-margin-top: 1rem; }
+	/* PC는 위쪽 메뉴가 따라 내려오니 그만큼 띄웁니다(global.css 의 details[id] 와 같은 값). */
+	@media (min-width: 721px) { .ap { scroll-margin-top: 5.5rem; } }
+	/* 첫 화면 줄을 눌러 내려오면(주소 끝이 #auth-plan) 테두리가 한 번 반짝여서 여기라고 알려 줘요.
+	   요금제 링크로 왔을 때 카드가 반짝이는 것(PlanCards 의 planflash)과 같은 방식이고, 동작 줄이기 설정이면 멈춥니다. */
+	.ap:target { animation: ap-flash 2.6s ease; }
+	@keyframes ap-flash {
+		0%, 100% { box-shadow: var(--box-shadow), inset 0 0 0 1px var(--line); }
+		20%, 70% { box-shadow: 0 1px 2px rgba(35, 55, 255, 0.1), 0 10px 28px rgba(35, 55, 255, 0.28), inset 0 0 0 3px var(--accent); }
+	}
+	@media (prefers-reduced-motion: reduce) { .ap:target { animation: none; } }
+
+	.ap-title { margin: 0; font-size: 0.86rem; font-weight: 800; line-height: 1.4; letter-spacing: 0; color: var(--accent); }
+	.ap-big { margin: 0.2rem 0 0; font-size: 1.3rem; font-weight: 800; line-height: 1.35; letter-spacing: -0.01em; color: rgb(var(--black)); }
+	.ap-price { white-space: nowrap; color: var(--accent); }
+	.ap-facts { margin: 0.35rem 0 0; font-size: 0.95rem; line-height: 1.55; color: rgb(var(--gray-dark)); }
+	.ap-first { margin: 0.1rem 0 0; font-size: 0.88rem; line-height: 1.55; color: rgb(var(--gray)); font-variant-numeric: tabular-nums; }
+	.ap-first b { color: rgb(var(--gray-dark)); }
+
+	/* 단추 둘은 나란히 놓고, 칸이 좁으면 위아래로 놓여요. 누르는 곳의 높이는 44px 이상이에요. */
+	.ap-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr)); gap: 0.5rem; margin-top: 0.85rem; }
+	/* 두 단추는 같은 파랑(.btn)이에요. 한쪽 통신망만 눈에 띄지 않게 모양을 똑같이 둡니다(2026-12-25 사장님 말: 한 통신망만 보이면 그 망만 되는 것처럼 읽혀요). PlanCards 의 같은 단추(.pick)는 빨강이지만 그 색은 PlanCards 안에서만 입혀져서 여기에는 묻어오지 않습니다.
+	   파란 그러데이션과 그림자, 눌림 반응은 전체 CSS(global.css)의 .btn 이 입히고, 여기서는 크기와 글씨만 정합니다(홈의 .btn, .btn.ghost 와 같은 색).
+	   고르는 말을 .btn 하나로 짧게 둔 까닭: 앞에 .ap-btns 를 붙이면 전체 CSS 의 그러데이션 규칙과 세기가 같아져서, 어느 쪽이 이길지 CSS 가 놓이는 순서에 달리게 돼요. */
+	.btn { box-sizing: border-box; width: 100%; min-height: 2.9rem; margin: 0; padding: 0.55rem 0.4rem; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-size: 0.92rem; font-weight: 800; line-height: 1.3; text-align: center; cursor: pointer; }
+	.ap-esim { margin: 0.6rem 0 0; font-size: 0.8rem; line-height: 1.5; color: rgb(var(--gray)); text-wrap: balance; }
+</style>

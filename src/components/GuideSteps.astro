@@ -39,6 +39,11 @@ import { KAKAO_URL, KAKAO_CHAT_URL } from '../consts';
 							{s.n === guideSteps.length && (
 								<a class="gs-ch" href={`${KAKAO_URL}/friend`} target="_blank" rel="noopener">카카오 채널 추가하기</a>
 							)}
+							{/* 마지막 단계 카드 끝: 신청을 마친 손님을 "오늘 할 일" 카드(AfterTodo.astro, /guide/ 의 #today-todo)로 보냅니다. (2026-12-29)
+							    이 화면 묶음은 /guide/ 에서만 쓰니 같은 쪽 안 주소로 적어요. #screen-숫자 가 아니라서 아래 스크립트의 fromHash 는 건드리지 않고, 브라우저가 그 자리로 내려갑니다. */}
+							{s.n === guideSteps.length && (
+								<a class="gs-after" href="#today-todo">신청을 마쳤어요. 오늘 할 일 보기 ›</a>
+							)}
 						</div>
 					</li>
 				))
@@ -85,6 +90,9 @@ import { KAKAO_URL, KAKAO_CHAT_URL } from '../consts';
 	.gs-copy:hover { color: var(--accent); }
 	.gs-stuck { background: #fee500; color: #191919; font-size: 0.85rem; font-weight: 800; text-decoration: none; padding: 0.45rem 1rem; border-radius: 999px; }
 	.gs-ch { display: inline-block; margin-top: 0.9rem; background: #fee500; color: #191919; font-weight: 800; text-decoration: none; padding: 0.6rem 1.3rem; border-radius: 999px; }
+	/* 마지막 단계 카드 끝의 "오늘 할 일 보기" 링크 (2026-12-29). 위의 노란 단추와 헷갈리지 않게 흰 바탕에 파란 글씨이고, 한 줄을 따로 써요. 누르는 곳의 높이는 44px 를 넘어요. */
+	.gs-after { display: block; width: fit-content; max-width: 100%; box-sizing: border-box; margin-top: 0.7rem; padding: 0.75rem 1.2rem; border-radius: 999px; background: var(--surface); color: var(--accent); font-size: 0.9rem; font-weight: 800; line-height: 1.5; text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--accent); }
+	.gs-after:hover { background: var(--surface-2); }
 	.gs-nav { display: flex; justify-content: space-between; gap: 0.6rem; padding: 0.8rem 1.2rem 1.1rem; }
 	.gs-nav button { flex: 1; max-width: 200px; border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 800; padding: 0.7rem 1rem; border-radius: 999px; cursor: pointer; }
 	.gs-nav button:last-child { margin-left: auto; }

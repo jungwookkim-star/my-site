@@ -1,7 +1,9 @@
 // 개통 진행 상황 안내(/status/)와 링크 만들기(/status-link/)가 함께 쓰는 단계 목록입니다.
 // 시간과 금액은 사이트 다른 곳과 같은 기준(신규 08:00~21:50, 번호이동 10:00~19:50, 유심비 8,800원, 방문 유심비 1만원)입니다.
 import { LOOKUP_MENU } from '../consts';
-export type StatusStep = { title: string; desc: string; todo: string[]; link?: { t: string; href: string } };
+import { afterTodo } from './afterTodo';
+// link 는 "지금 해야 할 일" 칸의 링크, more 는 그 아래 둘째 링크예요(2026-12-29 에 더함. 있을 때만 보여요).
+export type StatusStep = { title: string; desc: string; todo: string[]; link?: { t: string; href: string }; more?: { t: string; href: string } };
 export type StatusKind = 'self' | 'visit';
 
 export const KIND_LABEL: Record<StatusKind, string> = { self: '셀프개통(비대면)', visit: '방문 개통(대면)' };
@@ -35,7 +37,9 @@ export const STEPS: Record<StatusKind, StatusStep[]> = {
 			title: '개통 완료와 충전',
 			desc: '개통이 끝났어요. 선불 요금제라면 오늘 충전까지 해 주세요.',
 			todo: ['선불 요금제는 개통한 날 충전해야 해요. 충전하지 않으면 다음 날 번호가 정지되거나 해지될 수 있어요.', '충전과 잔액 조회는 앤텔레콤 멤버십 앱에서 할 수 있어요.'],
-			link: { t: '충전 방법 총정리', href: '/blog/prepaid-charge-guide/' },
+			// 첫 링크는 /guide/ 의 "오늘 할 일" 체크 카드(#today-todo, src/components/AfterTodo.astro)예요. 예전 링크(충전 방법 총정리)는 둘째 링크로 남겼어요. (2026-12-29)
+			link: { t: `개통한 날 할 일 ${afterTodo.length}가지 보기`, href: '/guide/#today-todo' },
+			more: { t: '충전 방법 총정리', href: '/blog/prepaid-charge-guide/' },
 		},
 	],
 	visit: [

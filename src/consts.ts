@@ -12,6 +12,7 @@ export const SELF_ACTIVATION_URL = 'https://www.n-telecom.co.kr/connect';
 // 셀프개통을 신청한 뒤 결과를 보는 화면이에요(셀프개통 페이지 메뉴 이름 그대로 적어요).
 // 2026-12-25에 처음 온 휴대폰처럼 열어 봤어요: 통신망(KT, LG), 이름, 인증 전화번호를 넣고 문자로 인증하는 화면이고, 접수번호 칸은 없어요.
 // 앤텔레콤이 주소나 메뉴 이름을 바꾸면 여기를 고치고, 글 두 편(self-activation-check-result, prepaid-activation-day-todo)은 손으로 따로 고쳐요. 바깥 링크라 check:links가 살펴보지 않아요.
+// /guide/ 의 "오늘 할 일" 체크 카드(src/data/afterTodo.ts)도 같이 봐요. 단추 글과 주소는 여기 값을 그대로 쓰지만, 카드의 글은 글 prepaid-activation-day-todo 와 같아야 해서 그 글을 고치면 카드도 고쳐요.
 export const LOOKUP_NAME = '개통내역 조회';
 export const LOOKUP_MENU = `고객센터 → ${LOOKUP_NAME}`;
 export const LOOKUP_URL = `${SELF_ACTIVATION_URL}/view/check/signcheck_selfopen.aspx`;

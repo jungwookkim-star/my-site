@@ -17,6 +17,7 @@ import { ktPrepaid, lgPrepaid } from '../data/prepaidPlans';
 import { postpaidPartners } from '../data/postpaidPlans';
 import { ktPrepaidMore, lgPrepaidMore, lgPostpaid, ktPostpaid } from '../data/morePlans';
 import { priceOf, type PlanRow } from '../lib/planMeta';
+import { authTags } from '../lib/authPlans';
 import { PHONE, PHONE_LINK, KAKAO_URL, SELF_ACTIVATION_URL, PRICES_VERIFIED } from '../consts';
 // 아래 안내 문구의 날짜는 위쪽 VerifiedStamp와 같은 PRICES_VERIFIED(요금제 이름과 월 요금을 공식 페이지와 대조한 날)를 씁니다.
 const [pvY, pvM, pvD] = PRICES_VERIFIED.split('-').map(Number);
@@ -45,6 +46,9 @@ const preRows: PlanRow[] = [
 	...ktPrepaidMore.map((plan) => ({ plan, group: 'kt', label: 'KT망' })),
 	...lgPrepaidMore.map((plan) => ({ plan, group: 'lg', label: 'LG망' })),
 ].sort(byRec);
+// 인증 문자만 받을 번호에 맞는 기본1 두 줄(KT망, LG망)은 이름 옆에 조용한 회색 꼬리표 "인증용"을 붙여요. (2026-12-29)
+// 홈의 인증용 칸(src/components/AuthPlan.astro)이 같은 두 요금제를 씁니다. 두 이름과 꼬리표 글자는 src/lib/authPlans.ts 한 곳에 있어요.
+const preTags = authTags;
 
 // 알뜰(후불): 제휴 요금제는 제휴처마다 5개씩이라, 제휴처를 고르면 그 5개가 한 표처럼 나옵니다. 처음에는 첫 제휴처가 골라져 있어요.
 const POST_FIRST = postpaidPartners[0].key;
@@ -172,7 +176,7 @@ const sorts = [
 					</div>
 				</div>
 				<p class="pcount" role="status" aria-live="polite"></p>
-				<PlanCards rows={preRows} compare />
+				<PlanCards rows={preRows} compare tags={preTags} />
 				<p class="pempty" hidden>조건에 맞는 요금제가 없어요. 조건을 하나 빼 보세요.<button type="button" data-reset>조건 지우기</button></p>
 				<button type="button" class="pmore" hidden></button>
 				<details class="imgs">

@@ -6,7 +6,8 @@
 // 요금을 확인한 날은 src/consts.ts 의 PRICES_VERIFIED(앤텔레콤 공식 요금제 페이지와 대조한 날)를 씁니다.
 import EnLayout from '../../layouts/EnLayout.astro';
 import { EN_PLANS } from '../../lib/enPlans';
-import { KAKAO_URL, PRICES_VERIFIED } from '../../consts';
+// 2026-12-29: 끝의 "Ask on KakaoTalk" 단추는 채널 첫 화면이 아니라 채팅창을 엽니다(KAKAO_CHAT_URL).
+import { KAKAO_CHAT_URL, PRICES_VERIFIED } from '../../consts';
 
 const checked = new Date(`${PRICES_VERIFIED}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const kt = EN_PLANS.filter((p) => p.net === 'KT network');
@@ -78,7 +79,7 @@ const lowest = EN_PLANS.reduce((a, b) => (num(b) < num(a) ? b : a), EN_PLANS[0])
 		<p class="lead">Tell us how much you call and how much data you use, and we suggest a plan when you reserve. A foreign resident can open one line.</p>
 		<div class="en-cta" style="margin-top:0">
 			<a class="btn" href="/en/how-to-reserve/">How to reserve</a>
-			<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener">Ask on KakaoTalk</a>
+			<a class="btn alt" href={KAKAO_CHAT_URL} target="_blank" rel="noopener">Ask on KakaoTalk</a>
 		</div>
 		<p class="en-note" style="text-align:center">More: <a href="/en/what-to-bring/">what to bring</a>, <a href="/en/faq/">FAQ</a>, <a href="/en/">overview</a></p>
 	</section>

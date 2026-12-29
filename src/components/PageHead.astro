@@ -4,14 +4,18 @@ interface Props {
 	title: string;
 	sub?: string;
 	mascot?: boolean;
+	// 좁은 휴대폰에서 제목이 두 줄이 될 때 낱말 하나만 아랫줄에 남지 않게, 줄을 나눠도 되는 덩어리를 적어요.
+	// 이어 붙이면 title 과 같은 글이어야 해요(예: ['선불폰, 알뜰폰', '개통 과정 안내']). 적지 않으면 예전처럼 title 을 그대로 써요.
+	keep?: string[];
 }
-const { title, sub, mascot = true } = Astro.props;
+const { title, sub, mascot = true, keep } = Astro.props;
+const chunks = keep && keep.join(' ') === title ? keep : null;
 ---
 
 <div class:list={['ph', { 'ph-m': mascot }]}>
 	<div class="stars" aria-hidden="true"><i></i><i></i><i></i></div>
 	<div class="ph-in">
-		<h1>{title}</h1>
+		<h1>{chunks ? chunks.map((c, i) => <Fragment>{i > 0 ? ' ' : ''}<span class="ph-keep">{c}</span></Fragment>) : title}</h1>
 		{sub && <p>{sub}</p>}
 		<slot />
 	</div>
@@ -23,6 +27,7 @@ const { title, sub, mascot = true } = Astro.props;
 		background: radial-gradient(640px 280px at 88% 0%, rgba(120, 190, 255, 0.4), transparent 60%), radial-gradient(460px 260px at 4% 100%, rgba(47, 123, 255, 0.45), transparent 65%), linear-gradient(135deg, #0b1d4d 0%, #123f9e 55%, #1c63e0 100%); }
 	.ph-in { position: relative; z-index: 1; }
 	.ph h1 { margin: 0 0 0.4rem; color: #fff; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.25; letter-spacing: -0.02em; }
+	.ph-keep { display: inline-block; }
 	.ph p { margin: 0 auto; max-width: 34rem; color: rgba(255, 255, 255, 0.88); font-size: 0.98rem; }
 	.ph :global(.btn:not(.self):not(.alt):not(.ghost)) { background: #fff; color: #0b1d4d; }
 	.ph-mascot { display: none; }

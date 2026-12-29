@@ -3,8 +3,8 @@
 // 내용은 한국어로 이미 확인된 것만 옮겼어요: src/data/faqs.ts 의 "방문 개통은 어떻게 예약하나요?", "외국인이나 미성년자도 개통할 수 있나요?",
 // "개통 당일에 요금을 충전해야 하나요?", "eSIM으로도 개통할 수 있나요?" 와 src/content/blog/foreigner-minor-activation.md.
 // 외국인에게 필요한 서류는 예약할 때 안내하는 것으로만 적습니다(어떤 서류면 된다고 적지 않아요).
+// 2026-12-29: 끝의 노란 단추는 카카오톡 채널 첫 화면 대신 예약 카드(/en/how-to-reserve/#card)로 갑니다. 카카오톡이 바로 열리지 않으니 글도 "Make my Korean message"(/en/ 첫 단추와 같은 글)로 바꿨어요.
 import EnLayout from '../../layouts/EnLayout.astro';
-import { KAKAO_URL } from '../../consts';
 ---
 
 <EnLayout
@@ -62,7 +62,7 @@ import { KAKAO_URL } from '../../consts';
 		<p class="lead">Our service is in Korean. The reservation card makes a Korean message for you.</p>
 		<div class="en-cta" style="margin-top:0">
 			<a class="btn" href="/en/how-to-reserve/">How to reserve</a>
-			<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener">Reserve on KakaoTalk</a>
+			<a class="btn alt" href="/en/how-to-reserve/#card">Make my Korean message</a>
 		</div>
 		<p class="en-note" style="text-align:center">More: <a href="/en/plans/">plans and prices</a>, <a href="/en/faq/">FAQ</a>, <a href="/en/">overview</a></p>
 	</section>

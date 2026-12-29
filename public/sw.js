@@ -47,7 +47,8 @@ self.addEventListener('fetch', (e) => {
 	}
 
 	// 저장해 둔 이미지, 스크립트, 스타일만 저장본을 먼저 씁니다. 저장된 게 없으면 그대로 인터넷으로 받습니다.
-	if (/^\/(guide|_astro|brand)\//.test(url.pathname)) {
+	// (/real/ 은 2026-12-29 에 더했어요: 개통 안내의 유심 실물 사진. 저장해 두지 않은 손님에게는 예전과 똑같이 인터넷으로 받아요.)
+	if (/^\/(guide|_astro|brand|real)\//.test(url.pathname)) {
 		e.respondWith(
 			(async () => {
 				const cache = await caches.open(CACHE);
@@ -55,7 +56,7 @@ self.addEventListener('fetch', (e) => {
 				const hit = req.cache === 'reload' ? null : await cache.match(req);
 				if (!hit) return fetch(req);
 				// 안내 그림은 이름이 같아도 내용이 바뀔 수 있어서, 저장본을 먼저 보여 주고 뒤에서 새 그림으로 바꿔 둡니다.
-				if (url.pathname.startsWith('/guide/')) {
+				if (url.pathname.startsWith('/guide/') || url.pathname.startsWith('/real/')) {
 					e.waitUntil(
 						fetch(req.url, { cache: 'no-cache' })
 							.then((res) => (res.ok ? cache.put(req, res) : undefined))

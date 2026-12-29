@@ -1,9 +1,10 @@
 ---
 // 영어 쪽의 예약 카드 한 묶음: 고르는 칸(ForeignCard), 복사 버튼, 카카오톡 버튼. /en/ 과 /en/how-to-reserve/ 가 같이 씁니다.
 // 한 쪽에 한 번만 넣습니다(안에서 #en-copy, #en-open, #en-msg 를 써요).
+// 2026-12-29: 카카오톡 버튼은 채널 첫 화면이 아니라 채팅창을 엽니다(한국어 /visit/ 와 같은 주소). 버튼 아래에 세 걸음을 적었어요.
 import ForeignCard from './ForeignCard.astro';
 import { EN_FEATURED, EN_REGIONS } from '../lib/enPlans';
-import { KAKAO_URL } from '../consts';
+import { KAKAO_CHAT_URL } from '../consts';
 ---
 
 <ForeignCard
@@ -13,8 +14,15 @@ import { KAKAO_URL } from '../consts';
 />
 <div class="en-cta" style="margin-top:0">
 	<button type="button" class="en-copy" id="en-copy">Copy message</button>
-	<a class="btn alt" id="en-open" href={KAKAO_URL} target="_blank" rel="noopener" style="padding:0.55rem 1.2rem">Open KakaoTalk</a>
+	<a class="btn alt" id="en-open" href={KAKAO_CHAT_URL} target="_blank" rel="noopener" style="padding:0.55rem 1.2rem">Open KakaoTalk</a>
 </div>
+<p class="en-note en-how"><span>1. Copy the message</span> <span>2. Open KakaoTalk</span> <span>3. Paste it and send</span></p>
+
+<style>
+	/* 버튼 아래 세 걸음: 한 걸음이 중간에서 끊기지 않게 걸음 단위로 줄을 바꿉니다. (세 언어 쪽은 ForeignPage.astro 에 같은 모양이 있어요) */
+	.en-how { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.1rem 1rem; }
+	.en-how span { white-space: nowrap; }
+</style>
 
 <script>
 	const btn = document.getElementById('en-copy');

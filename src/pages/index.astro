@@ -1,6 +1,8 @@
 ---
 import Icon from '../components/Icon.astro';
 import PlanCards from '../components/PlanCards.astro';
+import AuthPlan from '../components/AuthPlan.astro';
+import { authPlans } from '../lib/authPlans';
 import MyPath from '../components/MyPath.astro';
 import AppInstall from '../components/AppInstall.astro';
 import HeroArt from '../components/HeroArt.astro';
@@ -23,11 +25,14 @@ import { ktPrepaid, lgPrepaid } from '../data/prepaidPlans';
 import { postpaidPartners } from '../data/postpaidPlans';
 import { ktPrepaidMore, lgPrepaidMore } from '../data/morePlans';
 import { homeFaqs, faqGroups } from '../data/faqs';
-// 첫 화면 큰 문구 아래 작은 줄과 요금제 칸 아래 안내에 쓰는 선불 요금제의 가장 싼 월 요금입니다.
+// 첫 화면 큰 문구 아래 작은 줄에 쓰는 선불 요금제의 가장 싼 월 요금입니다.
 // (2026-12-05 큰 문구를 "집에서 10분, 선불폰 셀프개통"으로 바꾸면서 선불과 알뜰(후불)을 나눴고, 2026-12-22 사용자 결정으로 알뜰 시작 값은 뺐어요.)
+// (2026-12-29 요금제 칸 아래에 있던 "인증만 필요하시면…" 문장은 인증용 칸(AuthPlan)으로 바꿨고, 첫 화면 작은 줄을 누르면 그 칸으로 내려가요.)
 const minPriceOf = (plans: { price: string }[]) =>
 	Math.min(...plans.map((x) => Number(x.price.replace(/[^0-9]/g, ''))).filter((n) => n > 0)).toLocaleString('ko-KR');
 const heroPrepaidMin = minPriceOf([...ktPrepaid, ...lgPrepaid, ...ktPrepaidMore, ...lgPrepaidMore]);
+// 첫 화면의 인증용 값 줄이 가는 곳: 인증용 칸이 있으면 그 칸(#auth-plan), 요금제 이름이 바뀌어 칸이 빠졌으면 요금제 화면으로 갑니다(갈 곳 없는 링크가 되지 않게).
+const authHref = authPlans.length > 0 ? '#auth-plan' : '/plans/';
 // 2026-12-22 사장님 요청: 첫 화면 작은 줄은 "인증용은 월 ○원부터예요"로 쓰고, 그 아래에 가장 인기 있는 선불 396 요금제를 반짝이는 칸으로 보여 줘요.
 // 요금과 데이터는 요금제 정보(prepaidPlans.ts)에서 그대로 가져와요. KT망과 LG망 396 요금제는 월 요금과 데이터가 같아요.
 // 굵은 줄에 데이터 양(10.3GB)을 같이 써요. 같은 39,600원인 "LTE 선불 396"(300MB)과 이름이 비슷해서, 개통 화면에서 헷갈리지 않게요.
@@ -404,6 +409,16 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 			}
 			@media (min-width: 721px) and (prefers-reduced-motion: reduce) { .hero-big img, .hb-bubble { animation: none; } }
 
+			/* 첫 화면의 "인증용은 월 ○원부터예요. ›" 줄 (2026-12-29): 누르면 아래 인증용 칸(#auth-plan)으로 내려가요.
+			   글씨색은 그 줄의 색을 그대로 따르고(밝은 화면은 회색, 파란 PC 화면과 밤 화면은 흰색) 밑줄만 그어요.
+			   위아래 안쪽 여백은 누르는 곳을 44px 넘게 넓히려는 것이고, 같은 만큼 바깥 여백을 빼서 줄 높이와 아래 칸 자리는 그대로예요. */
+			.hero p .hb-auth, .hero p .hb-auth:hover { color: inherit; }
+			.hb-auth { display: inline-block; padding: 0.65rem 0; margin: -0.65rem 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+			.hb-auth:hover { text-decoration-thickness: 2px; }
+			/* 파란 띠(PC)와 밤 화면에서는 파란 테두리가 묻혀서 흰색으로 (아래 .hpop 과 같아요) */
+			@media (min-width: 721px) { .hb-auth:focus-visible { outline-color: #fff; } }
+			:global(html[data-phase='night']) .hb-auth:focus-visible { outline-color: #fff; }
+
 			/* 첫 화면 반짝이는 인기 요금제 칸 (2026-12-22 사장님 요청 "396 요금제를 반짝반짝 눈에 띄게").
 			   금색 칸에 빛이 한 번씩 지나가고 모서리 별이 깜빡여요. 밝은 화면, 파란 PC 화면, 노을, 밤, 다크 모드 모두 같은 금색이에요. 동작 줄이기 설정이면 멈춰요. */
 			.hpop { position: relative; z-index: 2; display: block; max-width: 500px; margin-top: 1.1rem; border-radius: 16px; text-decoration: none; color: #2a1c00; }
@@ -616,7 +631,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 					<span class="badge">약정 없는 요금제</span>
 					<span class="winter-chip" data-winter hidden>❄ 추운 날엔 매장 안 가도 돼요</span>
 					<h1>집에서 10분,<br />선불폰 셀프개통</h1>
-					<p>인증용은 월 {heroPrepaidMin}원부터예요.</p>
+					<p><a class="hb-auth" href={authHref} data-auth-plan>인증용은 월 {heroPrepaidMin}원부터예요.&nbsp;›</a></p>
 					{heroPopular && (
 						<a class="hpop" href="#featured" data-hero-plan>
 							<span class="hpop-in">
@@ -645,7 +660,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 						<a href="/charge/" data-who="using"><b>이미 쓰고 있어요</b><span>충전, 잔액 조회</span></a>
 					</nav>
 					<HoursBadge />
-					<p class="hb-note"><a href="/about/#verified">앤텔레콤 사전승낙 판매점</a>이에요.<br />외국인과 미성년자는 예약 후 대면 개통이에요.</p>
+					<p class="hb-note"><a href="/about/#verified">앤텔레콤 사전승낙 판매점</a>이에요.<br /><a href="/visit/#foreign">외국인</a>과 <a href="/visit/#minor">미성년자</a>는 예약 후 대면 개통이에요.</p>
 				</div>
 				<HeroArt />
 				<a class="hero-big" data-ask="mascot_pc" href={KAKAO_URL} target="_blank" rel="noopener" aria-label="궁금한 점 고르고 상담하기">
@@ -686,8 +701,8 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 					<div class="who">
 					<div><strong><Icon name="wallet" />미납이나 연체가 있어요</strong><p>다른 통신사에 미납이 있어도 선불폰은 개통할 수 있어요. 앤텔레콤 자체 미납이 있으면 어렵고, 알뜰폰(후불)은 다른 통신사 체납이 있으면 개통할 수 없어요. <a href="/blog/unpaid-overdue-activation/">선불과 후불 차이 보기</a></p></div>
 					<div><strong><Icon name="phone" />휴대폰이 다른 사람 명의예요</strong><p>본인 명의 폰이 아니면 간편인증이 막힐 수 있어요. 그럴 땐 신분증을 가지고 예약 후 방문하시면 본인 명의로 선불폰을 개통해 드려요. <a href="/visit/#auth">방문 개통 보기</a></p></div>
-					<div><strong><Icon name="globe" />외국인이에요</strong><p>외국인은 대면 개통만 가능해요. 가산 사업장은 방문 전에 꼭 예약해야 하고, 전국 대면 사업장은 지역별 안내에서 확인하고 예약해 주세요.</p></div>
-					<div><strong><Icon name="user" />미성년자예요</strong><p>미성년자는 대면 개통만 가능해요. 법정대리인 서류가 필요하고, 방문 전에 꼭 예약해 주세요.</p></div>
+					<div><strong><Icon name="globe" />외국인이에요</strong><p>외국인은 대면 개통만 가능해요. 가산 사업장은 방문 전에 꼭 예약해야 하고, 전국 대면 사업장은 지역별 안내에서 확인하고 예약해 주세요. <a href="/visit/#foreign">방문 예약하기 ›</a></p></div>
+					<div><strong><Icon name="user" />미성년자예요</strong><p>미성년자는 대면 개통만 가능해요. 법정대리인 서류가 필요하고, 방문 전에 꼭 예약해 주세요. <a href="/visit/#minor">방문 예약하기 ›</a></p></div>
 					<div><strong><Icon name="phone" />번호가 하나 더 필요해요</strong><p>업무용이나 인증용 두 번째 번호를 쓰던 번호 그대로 두고 만들 수 있어요. <a href="/second-number/">세컨드 번호 보기</a></p></div>
 					<div><strong><Icon name="badge" />약정이 부담돼요</strong><p>요금제 페이지에 있는 요금제는 약정도, 위약금도 없어요. 필요한 기간만 쓰시면 돼요.</p></div>
 				</div>
@@ -709,7 +724,8 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 					<div class="hs"><PlanCards plans={popularPostpaid} /></div>
 				</div>
 				<p style="text-align:center;margin-top:1.5rem"><a class="btn ghost" href="/plans/">전체 요금제 보기<Icon name="arrow" /></a></p>
-				<p class="sub" style="margin-top:1rem">인증만 필요하시면 선불 월 {heroPrepaidMin}원 요금제도 있어요. 문자 30건, 통화 50분이 들어 있어요.</p>
+				{/* 인증용 칸(#auth-plan, 2026-12-29): 첫 화면의 인증용 값 줄을 누르면 여기로 내려옵니다. 단추는 요금제 안내창(PickSheet)을 열어요. */}
+				<AuthPlan />
 					<p class="sub" style="margin-top:1rem">어떤 게 맞는지 모르겠다면 <a href={KAKAO_URL} target="_blank" rel="noopener">카카오톡</a>이나 <a href={PHONE_LINK}>전화</a>로 물어보세요.</p>
 			</section>
 
@@ -1024,6 +1040,13 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 				if (pre) showTab(pre);
 				const gtag = (window as unknown as { gtag?: (...x: unknown[]) => void }).gtag;
 				if (gtag) gtag('event', 'hero_plan_click', { page_path: location.pathname, target: 'prepaid_396' });
+			});
+
+			// 첫 화면의 "인증용은 월 ○원부터예요. ›" 줄: 아래 인증용 칸(#auth-plan)으로 내려가요. 누른 수를 잽니다.
+			// 인증용 칸은 선불, 알뜰 탭 바깥에 있어서 탭을 바꿀 필요가 없어요. 칸 안의 두 단추는 요금제 안내창(PickSheet)이 pick_open 으로 셉니다.
+			document.querySelector<HTMLAnchorElement>('[data-auth-plan]')?.addEventListener('click', () => {
+				const gtag = (window as unknown as { gtag?: (...x: unknown[]) => void }).gtag;
+				if (gtag) gtag('event', 'auth_plan', { page_path: location.pathname, from: 'hero' });
 			});
 
 			// 데스크톱용 좌우 이동 버튼

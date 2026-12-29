@@ -1,24 +1,8 @@
 ---
 import QRCode from 'qrcode';
 // 앤텔레콤 멤버십 앱 설치 안내. 주소는 앤텔레콤 공식 페이지(info.n-telecom.co.kr)의 QR에서 확인 (2026-11-11)
-const apps = [
-	{
-		key: 'L',
-		name: 'L망 멤버십 앱',
-		color: 'l',
-		android: 'https://play.google.com/store/apps/details?id=nrcom.ntelecomlg.nrcmembershiplg',
-		ios: 'https://apps.apple.com/kr/app/id1568423904',
-		guide: 'https://info.n-telecom.co.kr/ntelecom-asp/products/App_L.asp',
-	},
-	{
-		key: 'K',
-		name: 'K망 멤버십 앱',
-		color: 'k',
-		android: 'https://play.google.com/store/apps/details?id=nrcom.ntelecom.nrcmembership',
-		ios: 'https://apps.apple.com/kr/app/id1295585489',
-		guide: 'https://info.n-telecom.co.kr/ntelecom-asp/products/App_K.asp',
-	},
-];
+// 앱 이름과 설치 주소는 src/data/membershipApps.ts 에 있어요(2026-12-29 에 옮김. /guide/ 의 "오늘 할 일" 카드와 함께 씁니다). 내용과 차례는 그대로예요.
+import { membershipApps as apps } from '../data/membershipApps';
 interface Props {
 	/** 이미 쓰고 있는 손님용 쪽(/charge/)에서는 제목과 개통용 태블릿번호 칸을 빼고 앱 카드만 보여 줍니다 (2026-12-07) */
 	bare?: boolean;

@@ -1,0 +1,155 @@
+---
+// "유심이 아직 없다면" 칸 (2026-12-29, 홈페이지 꾸미기 12차). /guide/ 준비물 구역에 늘 펼쳐 둡니다.
+// 유심을 구하는 세 가지 방법(편의점, 퀵 배송, eSIM)을 한곳에 모았어요.
+// 예전에는 접힌 칸 "편의점 유심은 이렇게 생겼어요"에 AI로 만든 예시 그림(public/cards/sim-photo.webp)이 있었는데,
+// 사장님이 직접 찍은 사진(public/real/sim-kt, sim-lg)으로 바꿨습니다. 사진의 alt 와 이름표는 홈(src/pages/index.astro 의 REAL)과 같은 말이에요.
+//
+// 사실 근거(새로 지어낸 내용 없음):
+//   유심 이름과 파는 곳: 요금제 안내창(PickSheet.astro)과 같은 목록이에요. 바꿀 때는 두 곳을 같이 고쳐요.
+//   유심비 8,800원, eSIM 발급비 2,750원: src/lib/firstMonth.ts 의 값을 그대로 써요(요금제 카드의 첫 달 영수증, 홈의 인증용 칸과 같은 값). 글 usim-delivery 와 esim-vs-usim
+//   퀵 배송: "배송비 무료, 주문 10:00~22:00, 내 지역이 되는지는 문의"까지만 적어요. 걸리는 시간은 약속하지 않아요.
+//   선불 eSIM은 LG망에서만: 글 esim-vs-usim
+// 주소 끝 이름 #get-sim: 맨 위 "지금 할 일" 칸의 둘째 단추(GuideStart.astro), 체크리스트 아래 링크(guide.astro), 요금제 안내창의 "유심이 아직 없어요" 단추(PickSheet.astro)가 여기로 와요.
+//   이름을 바꾸면 세 곳도 같이 고쳐요.
+import Icon from './Icon.astro';
+// 카카오톡 단추는 채널 첫 화면이 아니라 채팅창을 엽니다(사이트의 다른 "카톡으로 물어보기" 단추와 같은 주소).
+import { KAKAO_CHAT_URL } from '../consts';
+import { SIM_FEE as SIM, ESIM_FEE as ESIM, won } from '../lib/firstMonth';
+
+const SIM_FEE = won(SIM);
+const ESIM_FEE = won(ESIM);
+// 작은 사진은 -360.webp(360x450), 눌러서 크게 볼 때는 -640.webp(640x800)를 씁니다.
+// 이름표는 홈과 같은 말("KT망은 바로유심", "LG망은 모두의 유심 원칩")이에요. 좁은 화면에서 두 사진 아래 줄이 서로 맞게, 통신망과 유심 이름을 두 줄로 나눠 보여 줍니다.
+const sims = [
+	{ f: 'sim-kt', net: 'KT망은', name: '바로유심', alt: 'KT 바로유심 포장 앞면 실물 사진', where: 'CU, 이마트24, GS25, 세븐일레븐' },
+	{ f: 'sim-lg', net: 'LG망은', name: '모두의 유심 원칩', alt: 'LG 모두의 유심 원칩 포장 앞면 실물 사진', where: '이마트24, 배민B마트, 스토리웨이 등' },
+];
+---
+
+<div class="sg" id="get-sim">
+	<h3>유심이 아직 없다면</h3>
+	<p class="sg-lead">아래 세 가지 가운데 편한 방법으로 준비하세요.</p>
+
+	<div class="sg-m">
+		<h4>편의점에서 사기</h4>
+		<p>유심비는 <strong>{SIM_FEE}</strong>이에요.</p>
+		<div class="sg-photos">
+			{sims.map((s) => (
+				<figure class="sg-ph">
+					<a class="sg-zoom" href={`/real/${s.f}-640.webp`} aria-label={`${s.alt} 크게 보기`} data-sg-zoom={s.f} data-cap={`${s.net} ${s.name}`}>
+						<img src={`/real/${s.f}-360.webp`} alt={s.alt} width="360" height="450" loading="lazy" decoding="async" />
+						<span class="sg-big" aria-hidden="true">크게 보기</span>
+					</a>
+					<figcaption><b class="sg-t">{s.net} <span>{s.name}</span></b><small class="sg-wl">파는 곳</small><span class="sg-w">{s.where}</span></figcaption>
+				</figure>
+			))}
+		</div>
+		<p class="sg-tip">고른 요금제의 통신망과 같은 유심을 사야 해요. 포장에 적힌 이름을 보고 고르세요.</p>
+		<p class="sg-cap">커넥트모바일이 직접 찍은 사진이에요. 포장 그림은 바뀔 수 있어요.</p>
+	</div>
+
+	<div class="sg-m">
+		<h4>퀵 배송으로 받기</h4>
+		<p>배송비는 무료이고 주문은 10:00~22:00에 받아요. 내 지역이 되는지는 카카오톡으로 물어봐 주세요.</p>
+		<p class="sg-act"><a class="btn alt sm" href={KAKAO_CHAT_URL} target="_blank" rel="noopener" data-sg-kakao><Icon name="chat" />카카오톡으로 퀵 배송 물어보기</a></p>
+	</div>
+
+	<div class="sg-m">
+		<h4>유심 없이 eSIM으로</h4>
+		<p>선불 eSIM은 LG망에서만 되고(KT망 선불은 유심으로 개통해요) 발급비는 <strong>{ESIM_FEE}</strong>이에요. eSIM이 되는 휴대폰인지 먼저 확인해 주세요.</p>
+		<p class="sg-act"><a class="sg-link" href="/blog/esim-vs-usim/">eSIM 접수 순서 보기 ›</a></p>
+	</div>
+
+	{/* 사진을 크게 보는 창. 큰 사진 두 장은 창에서 보여 줄 때에야 받아 옵니다(loading="lazy" 와 hidden). */}
+	<dialog class="sg-dlg" id="sg-dlg" aria-labelledby="sg-dlg-cap">
+		<div class="sg-dlg-in">
+			{sims.map((s) => <img data-sg-big={s.f} src={`/real/${s.f}-640.webp`} alt={s.alt} width="640" height="800" loading="lazy" decoding="async" hidden />)}
+			<p class="sg-dlg-cap" id="sg-dlg-cap"></p>
+			<button type="button" class="sg-dlg-x" data-sg-close>닫기</button>
+		</div>
+	</dialog>
+</div>
+
+<style>
+	/* 바깥 상자는 옆의 준비물 체크리스트 상자(guide.astro 의 .box)와 같은 모양이에요. */
+	.sg { background: var(--surface); border-radius: 14px; box-shadow: var(--box-shadow); padding: 1.2rem 1.3rem; scroll-margin-top: 1rem; }
+	/* PC는 위쪽 메뉴가 따라 내려오니 그만큼 띄웁니다(global.css 의 details[id] 와 같은 값). */
+	@media (min-width: 721px) { .sg { scroll-margin-top: 5.5rem; } }
+	.sg h3 { margin: 0 0 0.3rem; font-size: 1.1rem; }
+	.sg-lead { margin: 0; font-size: 0.9rem; color: rgb(var(--gray)); }
+
+	/* 방법 하나씩: 편의점, 퀵 배송, eSIM */
+	.sg-m { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+	.sg-m h4 { margin: 0 0 0.25rem; font-size: 1rem; line-height: 1.4; }
+	.sg-m p { margin: 0 0 0.6rem; font-size: 0.9rem; }
+	.sg-m > :last-child { margin-bottom: 0; }
+
+	/* 실물 사진 두 장을 나란히. 넓은 화면에서 사진이 너무 커지지 않게 폭을 묶어 둡니다. */
+	.sg-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; max-width: 24rem; margin: 0 0 0.7rem; }
+	.sg-ph { margin: 0; }
+	.sg-zoom { position: relative; display: block; border-radius: 14px; overflow: hidden; background: var(--surface-2); box-shadow: var(--box-shadow); cursor: zoom-in; }
+	.sg-zoom img { display: block; width: 100%; height: auto; margin: 0; border-radius: 0; }
+	/* 사진 위의 작은 표시는 사진 색과 상관없이 읽히게 바탕과 글씨색을 모두 정해 둡니다(어두운 화면에서도 같아요).
+	   오른쪽 위에 둡니다. 아래쪽에 두면 KT 바로유심 포장 아래의 kt 글자를 가려요. */
+	.sg-big { position: absolute; top: 0.4rem; right: 0.4rem; padding: 0.15rem 0.55rem; border-radius: 999px; background: rgba(15, 18, 25, 0.78); color: #fff; font-size: 0.72rem; font-weight: 700; line-height: 1.5; }
+	.sg-ph figcaption { display: flex; flex-direction: column; margin-top: 0.5rem; padding: 0 0.1rem; }
+	.sg-t { font-size: 0.92rem; line-height: 1.35; color: rgb(var(--black)); }
+	.sg-t span { display: block; }
+	.sg-wl { margin-top: 0.3rem; font-size: 0.72rem; font-weight: 800; line-height: 1.4; color: var(--muted); }
+	.sg-w { font-size: 0.82rem; line-height: 1.5; color: rgb(var(--gray-dark)); }
+	/* 두 유심 가운데 아무거나 사도 된다고 읽히지 않게, 사진 바로 아래에 눈에 띄게 둡니다. */
+	.sg-m p.sg-tip { padding: 0.6rem 0.8rem; border-radius: 12px; background: var(--tint-amber); border: 1px solid var(--line-amber); line-height: 1.6; }
+	.sg-m p.sg-cap { font-size: 0.8rem; color: rgb(var(--gray)); }
+
+	/* 단추와 링크: 누르는 곳의 높이가 44px 이상이 되게 합니다. 카카오 노랑은 어두운 화면에서도 같은 색이라 글씨색도 같이 정해 둬요. */
+	.sg-act { display: flex; flex-wrap: wrap; }
+	.sg .btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 44px; max-width: 100%; padding: 0.7rem 1.4rem; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
+	.sg .btn.alt { background: #fee500; color: #191919; }
+	.sg .btn.sm { padding: 0.6rem 1.15rem; font-size: 0.9rem; }
+	/* 누르는 자리는 넉넉하게(위아래 0.7rem) 두되, 눈에 보이는 빈칸은 줄여요(위아래로 0.4rem 씩 당김). */
+	.sg-link { display: inline-block; padding: 0.7rem 0; margin: -0.4rem 0; font-weight: 700; color: var(--accent); text-decoration: none; }
+	.sg-link:hover { text-decoration: underline; }
+
+	/* 사진을 크게 보는 창. 다른 안내창(PickSheet, AskSheet)과 같은 바탕과 그림자를 써요. */
+	.sg-dlg { box-sizing: border-box; border: 0; padding: 0; margin: auto; width: 460px; max-width: calc(100vw - 1.6rem); max-height: calc(100vh - 1.6rem); max-height: calc(100dvh - 1.6rem); overflow: auto; overscroll-behavior: contain; border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 60px rgba(10, 20, 70, 0.35); }
+	/* dialog 를 모르는 오래된 브라우저에서 창 속 사진과 단추가 칸 아래에 그대로 보이지 않게 합니다. */
+	.sg-dlg:not([open]) { display: none; }
+	.sg-dlg::backdrop { background: rgba(8, 16, 50, 0.55); backdrop-filter: blur(2px); }
+	.sg-dlg-in { display: grid; gap: 0.6rem; padding: 0.7rem 0.7rem 0.9rem; }
+	/* 화면이 낮으면(휴대폰을 눕혔을 때) 사진 높이를 줄여서 [닫기]까지 한 화면에 들어오게 해요. */
+	.sg-dlg img { display: block; width: 100%; height: auto; max-height: calc(100vh - 11rem); max-height: calc(100dvh - 11rem); object-fit: contain; margin: 0; border-radius: 12px; }
+	/* 고르지 않은 쪽 사진은 숨깁니다(위의 display: block 이 hidden 을 이기지 않게). */
+	.sg-dlg img[hidden] { display: none; }
+	.sg-dlg-cap { margin: 0; font-size: 1rem; font-weight: 800; line-height: 1.4; text-align: center; color: rgb(var(--black)); }
+	.sg-dlg-x { min-height: 44px; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
+</style>
+
+<script>
+	// 사진을 누르면 이 화면 안에서 크게 보여 줍니다(편의점에서 점원에게 보여 주기 좋게). 바깥을 누르거나 Esc, [닫기]로 닫혀요.
+	// 스크립트가 안 돌거나 안내창(dialog)을 못 쓰는 브라우저에서는 사진 링크가 큰 사진 파일을 그대로 엽니다.
+	const root = document.getElementById('get-sim');
+	const dlg = document.getElementById('sg-dlg') as HTMLDialogElement | null;
+	const cap = document.getElementById('sg-dlg-cap');
+	const track = (act: string) => {
+		const g = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
+		if (g) g('event', 'sim_get', { page_path: location.pathname, act });
+	};
+	root?.addEventListener('click', (e) => {
+		const el = e.target as HTMLElement;
+		if (el.closest('[data-sg-kakao]')) return track('kakao');
+		if (dlg && (el === dlg || el.closest('[data-sg-close]'))) return dlg.close();
+		const a = el.closest<HTMLAnchorElement>('a[data-sg-zoom]');
+		if (!a) return;
+		track('zoom');
+		// Ctrl 같은 키를 누른 채 눌렀으면(새 탭으로 열기) 브라우저에 맡깁니다.
+		if (!dlg || typeof dlg.showModal !== 'function' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		const bigs = [...dlg.querySelectorAll<HTMLImageElement>('img[data-sg-big]')];
+		const which = a.dataset.sgZoom;
+		// 창 속에 그 사진이 없으면 링크가 하던 대로 큰 사진 파일을 엽니다.
+		if (!bigs.some((i) => i.dataset.sgBig === which)) return;
+		e.preventDefault();
+		bigs.forEach((i) => { i.hidden = i.dataset.sgBig !== which; });
+		if (cap) cap.textContent = a.dataset.cap ?? '';
+		if (!dlg.open) dlg.showModal();
+	});
+</script>

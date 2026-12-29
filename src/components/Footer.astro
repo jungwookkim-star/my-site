@@ -181,6 +181,8 @@ const enHref = pairOf(Astro.url.pathname)?.en ?? '/en/';
 		const where = a.closest('.pick-sheet') ? 'pick_sheet' : a.closest('.mypath') ? 'my_path' : a.closest('.qz') ? 'quiz' : a.closest('.today-now') ? 'today_widget' : a.closest('.post-tools') ? 'blog_tools' : a.closest('.elig') ? 'checker' : a.closest('.sv') ? 'calculator' : a.closest('.ask-sheet') ? 'ask_sheet' : a.closest('.sticky-cta') ? 'sticky_bar' : a.closest('.mascot-link') ? 'mascot' : a.closest('.hero') ? 'hero' : a.closest('.final') ? 'bottom' : 'page';
 		if (href.startsWith('/saving')) track('tool_click', { tool: 'calculator', from: where, from_page: location.pathname });
 		else if (href.startsWith('/#check')) track('tool_click', { tool: 'checker', from: where, from_page: location.pathname });
+		// 개통내역 조회 주소는 셀프개통 주소로 시작해서, 먼저 걸러 따로 셉니다(2026-12-29. 그전에는 셀프개통 누름으로 같이 세어졌어요).
+		else if (href.includes('/view/check/signcheck_selfopen')) track('lookup_click', { where });
 		else if (href.startsWith(SELF_ACTIVATION_URL)) track('self_activation_click', { where });
 		else if (href.startsWith(KAKAO_URL)) track('kakao_click', { where });
 		else if (href.includes('blog.naver.com')) track('naver_blog_click', { where: a.dataset.nf ?? where });

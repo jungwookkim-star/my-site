@@ -1,0 +1,75 @@
+---
+// "지금 할 일" 칸 (2026-12-29, 홈페이지 꾸미기 12차). /guide/ 큰 제목 바로 아래에 둡니다.
+// 카페 글 끝의 링크(/go/cafe/g)로 처음 온 손님이 첫 화면에서 한 달 값과 지금 누를 단추를 알 수 있게 했어요.
+// 예전 이 자리에는 단추처럼 생겼지만 눌러도 아무 일이 없는 STEP 카드 네 장이 있었습니다(네 단계는 이 칸 아래 얇은 한 줄로 남겼어요: guide.astro 의 .summary).
+//
+// 사실 근거(새로 지어낸 내용 없음):
+//   한 달 값: 홈 첫 화면의 "인증용은 월 ○원부터예요."와 같은 문장이고, 숫자는 직접 적지 않고 홈과 같은 계산으로 요금제 정보에서 가져와요.
+//   "개통 접수는 앤텔레콤 공식 개통 사이트에서 진행돼요.": VerifySteps.astro 3번과 같은 문장
+//   앤텔레콤 사전승낙 판매점, 승낙서: 홈 첫 화면의 작은 줄과 같은 말이고 주소도 같아요(/about/#verified. 승낙서 그림과 "직접 확인하는 방법 3가지"가 있는 자리).
+// 빨간 셀프개통 단추는 일부러 넣지 않았어요. 준비물 확인을 건너뛰고 바깥 개통 사이트로 가지 않게, 첫 단추는 준비물 체크리스트로 보냅니다.
+//   (체크리스트를 다 체크하면 그 자리에서 "준비 끝! 셀프개통 바로가기"가 나와요.)
+// 두 단추가 가는 곳은 같은 쪽 안이라 이 칸은 /guide/ 에서만 씁니다: #prep(guide.astro 의 "먼저 준비물부터 챙겨요"), #get-sim(SimGet.astro 의 "유심이 아직 없다면").
+//   두 이름을 바꾸면 여기도 같이 고쳐요.
+import { ktPrepaid, lgPrepaid } from '../data/prepaidPlans';
+import { ktPrepaidMore, lgPrepaidMore } from '../data/morePlans';
+
+// 선불 요금제 가운데 가장 싼 월 요금. 홈(src/pages/index.astro)의 heroPrepaidMin 과 같은 계산이라 두 곳의 값이 늘 같아요. 바꿀 때는 두 곳을 같이 고쳐요.
+const minPriceOf = (plans: { price: string }[]) =>
+	Math.min(...plans.map((x) => Number(x.price.replace(/[^0-9]/g, ''))).filter((n) => n > 0)).toLocaleString('ko-KR');
+const prepaidMin = minPriceOf([...ktPrepaid, ...lgPrepaid, ...ktPrepaidMore, ...lgPrepaidMore]);
+---
+
+<section class="gst" aria-labelledby="gst-h">
+	<h2 class="gst-t" id="gst-h">지금 할 일</h2>
+	<p class="gst-price">인증용은 월 <strong>{prepaidMin}원</strong>부터예요. <a class="gst-more" href="/plans/">요금제 보기 ›</a></p>
+	<div class="gst-btns">
+		<a class="btn gst-btn" href="#prep" data-gst-to="prep"><b>유심이 있어요</b> <small>준비물 확인하고 개통하기</small></a>
+		<a class="btn ghost gst-btn" href="#get-sim" data-gst-to="get-sim"><b>유심이 아직 없어요</b> <small>구하는 법 보기</small></a>
+	</div>
+	{/* 셀프개통이 안 되는 분이 유심부터 사지 않게, 단추 바로 아래에 늘 보이는 한 줄(2026-12-29 검토에서 더함). 대상은 /visit/ 의 경우 카드와 같아요. */}
+	<p class="gst-visit">외국인과 미성년자, 앤텔레콤 회선을 이미 쓰는 분은 유심을 사기 전에 방문 개통을 예약해 주세요. <a class="gst-more" href="/visit/">방문 개통 안내 ›</a></p>
+	<p class="gst-trust">개통 접수는 앤텔레콤 공식 개통 사이트에서 진행돼요. 커넥트모바일은 앤텔레콤 사전승낙 판매점이에요. <a class="gst-more" href="/about/#verified">승낙서 보기 ›</a></p>
+</section>
+
+<style>
+	/* 바깥 상자는 아래 준비물 체크리스트 상자(guide.astro 의 .box)와 같은 모양이고, 얇은 테두리 선만 더했어요(바로 가기 알약과 같은 선). */
+	.gst { margin: 0; padding: 1rem 1.1rem 1.05rem; border-radius: 14px; background: var(--surface); box-shadow: var(--box-shadow), inset 0 0 0 1.5px var(--line); }
+	.gst-t { margin: 0; font-size: 0.8rem; font-weight: 800; line-height: 1.4; letter-spacing: 0.02em; color: var(--accent); }
+	.gst-price { margin: 0.2rem 0 0; font-size: 0.95rem; font-weight: 700; line-height: 1.5; color: rgb(var(--gray-dark)); }
+	.gst-price strong { font-weight: 800; color: rgb(var(--black)); }
+	.gst-visit { margin: 0.9rem 0 0; font-size: 0.86rem; line-height: 1.6; color: rgb(var(--gray-dark)); }
+	.gst-trust { margin: 0.9rem 0 0; font-size: 0.82rem; line-height: 1.6; color: rgb(var(--gray)); }
+
+	/* 문장 끝의 작은 링크 두 개(요금제 보기, 승낙서 보기). 글줄 높이는 그대로 두고 누르는 곳만 위아래로 넓혀서 44px 를 넘깁니다:
+	   위아래 패딩(0.8rem)을 준 만큼 바깥 여백을 빼서 글줄 사이가 벌어지지 않아요. 큰 단추와는 그 패딩보다 넓게(0.9rem) 떨어져 있어 누르는 곳이 겹치지 않아요. */
+	.gst-more { display: inline-block; padding: 0.8rem 0; margin: -0.8rem 0; font-weight: 700; color: var(--accent); text-decoration: none; white-space: nowrap; }
+	.gst-more:hover { text-decoration: underline; }
+	.gst-price .gst-more { font-size: 0.86rem; }
+
+	/* 큰 단추 두 개: 큰 글과 작은 글 두 줄이에요(홈의 밤 단추와 같은 짜임). 휴대폰에서는 위아래로, 넓은 화면에서는 나란히 놓여요.
+	   색은 사이트의 파랑 .btn 과 흰 바탕 .btn.ghost 그대로이고, 파랑의 그러데이션과 그림자, 눌림 반응은 global.css 의 .btn 이 입혀요.
+	   그래서 파랑 바탕은 여기서 global.css 보다 세게 정하지 않아요(선택자를 .gst-btn 하나로 둡니다). */
+	.gst-btns { display: grid; gap: 0.55rem; margin-top: 0.9rem; }
+	.gst-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; box-sizing: border-box; min-height: 44px; padding: 0.75rem 1.2rem; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; line-height: 1.3; text-align: center; text-decoration: none; }
+	.gst-btn b { font-size: 1.08rem; font-weight: 800; }
+	.gst-btn small { font-size: 0.84rem; font-weight: 700; opacity: 0.92; }
+	/* 흰 바탕 단추: 바탕과 글씨색을 모두 변수로 정해서 어두운 화면에서도 같이 바뀌어요. */
+	.gst-btn.ghost { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+	.gst-btn.ghost small { color: rgb(var(--gray-dark)); opacity: 1; }
+
+	@media (min-width: 721px) {
+		.gst { padding: 1.2rem 1.3rem; }
+		.gst-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+	}
+</style>
+
+<script>
+	// 큰 단추 두 개를 얼마나 누르는지 잽니다(이름 guide_start, to 는 prep 또는 get-sim). gtag 가 없어도 링크는 그대로 움직여요.
+	document.querySelectorAll<HTMLAnchorElement>('a[data-gst-to]').forEach((a) =>
+		a.addEventListener('click', () => {
+			const g = (window as unknown as { gtag?: (...x: unknown[]) => void }).gtag;
+			if (g) g('event', 'guide_start', { page_path: location.pathname, to: a.dataset.gstTo ?? '' });
+		}),
+	);
+</script>

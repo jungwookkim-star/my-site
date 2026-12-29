@@ -10,7 +10,10 @@ export interface ForeignLang {
 	tag: string;
 	h1: string;
 	lead: string;
-	ctaKakao: string;
+	// 첫 화면의 노란 단추와 그 아래 작은 글입니다(2026-12-29). 단추는 카카오톡 채널이 아니라 같은 쪽의 예약 카드(#reserve)로 내려가요.
+	// 작은 글은 새 말을 짓지 않고, 그 쪽 문답("서비스는 한국어예요")과 예약 방법 칸("아래 예약 카드가 한국어 글을 만들어요")에 이미 있는 낱말로 썼어요.
+	ctaMake: string;
+	ctaNote: string;
 	ctaCall: string;
 	factsTitle: string;
 	facts: { t: string; d: string }[];
@@ -20,6 +23,8 @@ export interface ForeignLang {
 	copied: string;
 	copyManual: string;
 	openKakao: string;
+	// 예약 카드의 버튼 아래에 적는 세 걸음(복사, 카카오톡 열기, 붙여넣고 보내기). 낱말은 위 copy, openKakao 버튼 글과 같게 씁니다.
+	sendSteps: [string, string, string];
 	plansTitle: string;
 	thNet: string;
 	thPlan: string;
@@ -52,7 +57,8 @@ export const zh: ForeignLang = {
 	tag: '面向在韩外国居民',
 	h1: '在韩国办理无合约的预付费手机卡',
 	lead: '可选择KT或LG网络，到店办理预付费手机号。本网站列出的套餐无合约、无解约金。请先预约，再前往办理。',
-	ctaKakao: '用KakaoTalk预约',
+	ctaMake: '生成韩语预约消息',
+	ctaNote: '我们的服务使用韩语。下方的预约卡会为您生成韩语消息。',
 	ctaCall: '拨打电话',
 	factsTitle: '办理前须知',
 	facts: [
@@ -72,6 +78,7 @@ export const zh: ForeignLang = {
 	copied: '已复制！',
 	copyManual: '请按Ctrl+C复制',
 	openKakao: '打开KakaoTalk',
+	sendSteps: ['1. 复制消息', '2. 打开KakaoTalk', '3. 粘贴并发送'],
 	plansTitle: '预付费套餐',
 	thNet: '网络',
 	thPlan: '套餐',
@@ -121,7 +128,8 @@ export const vi: ForeignLang = {
 	tag: 'Dành cho người nước ngoài sống tại Hàn Quốc',
 	h1: 'SIM trả trước không hợp đồng tại Hàn Quốc',
 	lead: 'Mở số trả trước trực tiếp trên mạng KT hoặc LG. Các gói được liệt kê trên trang web này không có hợp đồng, không có phí hủy. Hãy đặt lịch trước rồi mới đến.',
-	ctaKakao: 'Đặt lịch qua KakaoTalk',
+	ctaMake: 'Tạo tin nhắn tiếng Hàn',
+	ctaNote: 'Dịch vụ của chúng tôi bằng tiếng Hàn. Thẻ đặt lịch bên dưới sẽ tạo tin nhắn tiếng Hàn cho bạn.',
 	ctaCall: 'Gọi điện',
 	factsTitle: 'Điều cần biết',
 	facts: [
@@ -141,6 +149,7 @@ export const vi: ForeignLang = {
 	copied: 'Đã sao chép!',
 	copyManual: 'Nhấn Ctrl+C để sao chép',
 	openKakao: 'Mở KakaoTalk',
+	sendSteps: ['1. Sao chép tin nhắn', '2. Mở KakaoTalk', '3. Dán và gửi'],
 	plansTitle: 'Gói cước trả trước',
 	thNet: 'Mạng',
 	thPlan: 'Gói cước',
@@ -190,7 +199,8 @@ export const ja: ForeignLang = {
 	tag: '韓国在住の外国人の方へ',
 	h1: '契約の縛りなしで使える韓国のプリペイドSIM',
 	lead: 'KT回線またはLG回線で、プリペイドの番号を店頭で開通できます。このサイトに載っているプランは、契約の縛りも解約金もありません。まずご予約のうえ、ご来店ください。',
-	ctaKakao: 'KakaoTalkで予約',
+	ctaMake: '韓国語の予約メッセージを作る',
+	ctaNote: 'サービスは韓国語で行っています。下の予約カードで韓国語のメッセージを作成できます。',
 	ctaCall: '電話する',
 	factsTitle: '事前にご確認ください',
 	facts: [
@@ -210,6 +220,7 @@ export const ja: ForeignLang = {
 	copied: 'コピーしました！',
 	copyManual: 'Ctrl+Cでコピーしてください',
 	openKakao: 'KakaoTalkを開く',
+	sendSteps: ['1. メッセージをコピー', '2. KakaoTalkを開く', '3. 貼り付けて送信'],
 	plansTitle: 'プリペイドプラン',
 	thNet: '回線',
 	thPlan: 'プラン',

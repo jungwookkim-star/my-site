@@ -5,7 +5,8 @@
 import EnLayout from '../../layouts/EnLayout.astro';
 import EnReserve from '../../components/EnReserve.astro';
 import { EN_REGIONS } from '../../lib/enPlans';
-import { PHONE, PHONE_LINK, KAKAO_URL } from '../../consts';
+// 2026-12-29: 맨 아래 "Open KakaoTalk" 단추도 예약 카드의 같은 이름 단추처럼 채팅창을 엽니다(KAKAO_CHAT_URL).
+import { PHONE, PHONE_LINK, KAKAO_CHAT_URL } from '../../consts';
 ---
 
 <EnLayout
@@ -82,7 +83,7 @@ import { PHONE, PHONE_LINK, KAKAO_URL } from '../../consts';
 			<a href="/en/faq/"><strong>FAQ</strong><span>eSIM, top-ups, changing plans and cancelling.</span></a>
 		</div>
 		<div class="en-cta">
-			<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener">Open KakaoTalk</a>
+			<a class="btn alt" href={KAKAO_CHAT_URL} target="_blank" rel="noopener">Open KakaoTalk</a>
 		</div>
 	</section>
 </EnLayout>

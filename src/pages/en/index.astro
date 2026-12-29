@@ -1,10 +1,12 @@
 ---
 // 영어 첫 쪽입니다. 머리, 바닥, 모양은 src/layouts/EnLayout.astro, 요금제 설명과 지역 이름은 src/lib/enPlans.ts 에 있어요.
 // 2026-12-04: 자세한 내용을 네 쪽(준비물, 예약 방법, 요금, 자주 묻는 질문)으로 나누고 이 쪽은 한눈에 보는 쪽으로 둡니다.
+// 2026-12-29: 첫 화면의 노란 단추는 카카오톡 채널 첫 화면 대신 아래 예약 카드(#reserve)로 내려갑니다. 상담은 한국어라서, 보낼 한국어 글부터 만들게 해요.
+//   (/en/how-to-reserve/ 의 첫 단추 "Make my message"와 같은 방식. 누른 횟수는 ForeignCard 가 data-make-msg 로 기록합니다.)
 import EnLayout from '../../layouts/EnLayout.astro';
 import EnReserve from '../../components/EnReserve.astro';
 import { EN_FEATURED, EN_PLANS, EN_REGIONS } from '../../lib/enPlans';
-import { PHONE, PHONE_LINK, KAKAO_URL } from '../../consts';
+import { PHONE, PHONE_LINK } from '../../consts';
 
 const planRows = EN_FEATURED;
 
@@ -44,9 +46,10 @@ const site = 'https://connectmobile.kr';
 		<h1>Prepaid phone plans in Korea with no contract</h1>
 		<p>Open a prepaid line in person on the KT or LG network. The plans listed here have no contract and no cancellation fee. Reserve first, then visit.</p>
 		<div class="en-cta">
-			<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener">Reserve on KakaoTalk</a>
+			<a class="btn alt" href="#reserve" data-make-msg="en">Make my Korean message</a>
 			<a class="btn ghost" href={PHONE_LINK}>Call {PHONE}</a>
 		</div>
+		<p class="en-note" style="margin-top:0.7rem">Our service is in Korean. The reservation card below makes a Korean message for you.</p>
 	</section>
 
 	<section class="en-sec">

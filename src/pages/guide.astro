@@ -5,6 +5,9 @@
 //   주소 끝 이름(#prep-list, #screens, #screen-N, #step-N, #help)은 그대로라 예전 링크가 모두 열립니다.
 //   같은 날 저녁: 검색 제목과 설명을 새 순서에 맞추고 "선불폰"을 더했어요(쪽 이름 "알뜰폰 개통 과정 안내"와 큰 제목은 그대로).
 //   2단계의 "퀵 배송은 대부분 2시간 이내"는 뺐습니다. 퀵 배송은 도착 시간을 약속하지 않고 "주문 10:00~22:00, 배송비 무료, 내 지역은 문의"까지만 적어요.
+// 2026-12-29 맨 위를 처음 온 손님에게 맞췄어요(카페 글 끝의 링크 /go/cafe/g 가 이 쪽으로 와요).
+//   화면의 큰 제목만 검색 제목과 같은 말 "선불폰, 알뜰폰 개통 과정 안내"로 바꿨습니다. title 태그와 설명, 공유 단추 제목, 다른 쪽의 링크 글은 그대로예요.
+//   눌러도 아무 일이 없던 STEP 카드 네 장 자리에 "지금 할 일" 칸(GuideStart)을 두고, 네 단계는 그 아래 얇은 한 줄(.summary)로 줄였어요.
 import PageHead from '../components/PageHead.astro';
 import Icon from '../components/Icon.astro';
 import BaseHead from '../components/BaseHead.astro';
@@ -17,6 +20,9 @@ import ChannelAdd from '../components/ChannelAdd.astro';
 import GuideSteps from '../components/GuideSteps.astro';
 import { guideSteps } from '../data/guideSteps';
 import PrepCard from '../components/PrepCard.astro';
+import GuideStart from '../components/GuideStart.astro';
+import SimGet from '../components/SimGet.astro';
+import AfterTodo from '../components/AfterTodo.astro';
 import OfflineGuide from '../components/OfflineGuide.astro';
 import Header from '../components/Header.astro';
 import { PHONE, PHONE_LINK, KAKAO_URL, SELF_ACTIVATION_URL, LOOKUP_NAME, LOOKUP_URL, HOURS, HOLIDAY_NOTE } from '../consts';
@@ -48,12 +54,21 @@ const steps = [
 	},
 ];
 
-const checklist = [
-	'본인 명의 신분증',
-	'유심을 지원하는 휴대폰 (기종은 상담 때 확인)',
-	'안면인증이 가능한 휴대폰과 간편인증 수단',
-	'번호이동이라면 기존 통신사 정보',
-	'유심을 받을 주소와 연락처',
+// 준비물 체크리스트. 화면에는 이 배열 차례대로 보여요.
+// id 는 체크한 줄을 이 휴대폰에 기억하는 번호예요(localStorage "prep-checked"). 한 번 정한 번호는 바꾸지 않고, 줄을 더할 때는 안 쓴 새 번호를 줍니다.
+// 2026-12-29 유심 줄을 신분증 바로 다음에 넣었어요. 번호는 새 번호 5라서, 예전에 체크해 둔 손님의 기억(0~4)은 그대로 맞아요.
+// opt 가 있는 줄은 "(선택)"이고, 나머지를 모두 체크해야 "준비 끝! 셀프개통 바로가기"가 나와요.
+// 유심 줄은 두 유심 가운데 아무거나 사도 된다고 읽히지 않게 통신망마다 이름을 적고, eSIM 손님도 막히지 않게 체크하고 넘어가라고 적어요.
+// "유심을 받을 주소와 연락처"는 퀵 배송으로 받는 손님에게만 필요해서 같은 날 선택 줄로 바꿨어요(유심을 이미 가진 손님이 이 줄 때문에 막히지 않게).
+// sub 는 그 줄 아래 작은 글씨 줄들이에요(한 칸에 한 줄, 체크해도 줄이 그어지지 않아요).
+// 체크 줄 자체는 짧은 이름으로 두고, 유심 이름처럼 긴 설명은 sub 로 내려요(좁은 휴대폰에서 낱말 하나만 다음 줄로 넘어가지 않게).
+const checklist: { id: number; t: string; opt?: boolean; sub?: string[] }[] = [
+	{ id: 0, t: '본인 명의 신분증' },
+	{ id: 5, t: '고른 통신망에 맞는 유심', sub: ['KT망 바로유심, LG망 모두의 유심 원칩', 'LG망 eSIM으로 개통한다면 체크하고 넘어가세요.'] },
+	{ id: 1, t: '유심을 지원하는 휴대폰 (기종은 상담 때 확인)' },
+	{ id: 2, t: '안면인증이 가능한 휴대폰과 간편인증 수단' },
+	{ id: 3, t: '번호이동이라면 기존 통신사 정보', opt: true },
+	{ id: 4, t: '퀵 배송으로 받는다면 유심을 받을 주소와 연락처', opt: true },
 ];
 
 const cases = [
@@ -86,9 +101,12 @@ const howTo = {
 			.head { text-align: center; padding: 2rem 0 1rem; }
 			.head h1 { margin-bottom: 0.5rem; }
 			.head p { color: rgb(var(--gray)); margin: 0; }
-			.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem; margin: 2rem 0 0; padding: 0; list-style: none; }
-			.summary li { background: var(--surface); border-radius: 14px; box-shadow: var(--box-shadow); padding: 0.9rem 1rem; font-size: 0.9rem; }
-			.summary strong { display: block; color: var(--accent); font-size: 0.8rem; }
+			/* 네 단계를 얇은 한 줄로 (2026-12-29). 예전에는 흰 카드 네 장이라 단추처럼 보였는데 눌러도 아무 일이 없었어요. 이제 카드와 그림자 없이 글로만 보여 줍니다.
+			   단계 하나는 가운데에서 끊기지 않고, 휴대폰에서 두 줄이 되면 두 줄의 길이를 비슷하게 맞춰요(text-wrap: balance). 화살표는 꾸밈이에요. */
+			.summary { margin: 0.9rem 0 0; padding: 0; list-style: none; text-align: center; text-wrap: balance; font-size: 0.84rem; color: rgb(var(--gray)); }
+			.summary li { display: inline-block; white-space: nowrap; }
+			.summary b { font-weight: 800; color: rgb(var(--gray-dark)); }
+			.summary span { margin: 0 0.2em; opacity: 0.6; }
 			h2.sec { text-align: center; margin: 3.5rem 0 1.5rem; }
 			h2.sec[id] { scroll-margin-top: 5.5rem; }
 			/* #prep-list(체크리스트)로 바로 들어오면 위의 "먼저 준비물부터 챙겨요" 제목부터 보이게, 제목까지의 높이만큼 위를 비워 둡니다.
@@ -101,16 +119,17 @@ const howTo = {
 			.gnav a:hover { background: var(--surface-2); }
 			@media (max-width: 720px) { .gnav span { flex-basis: 100%; text-align: center; margin: 0; } .gnav a { padding: 0.42rem 0.8rem; font-size: 0.85rem; } }
 			.gsub { text-align: center; margin: -0.7rem auto 1.3rem; max-width: 36rem; font-size: 0.92rem; color: rgb(var(--gray)); }
-			/* 준비물 옆의 접는 칸: 상황별 안내, 유심 사진, 준비물 카드 */
+			/* 준비물 옆의 접는 칸: 상황별 안내, 준비물 카드. (유심 사진은 2026-12-29 에 늘 펼쳐진 칸 "유심이 아직 없다면"(SimGet)으로 옮겼어요) */
 			.pfolds { display: grid; gap: 0.6rem; align-content: start; }
 			.pfold { background: var(--surface); box-shadow: var(--box-shadow); padding: 0.9rem 1.1rem; }
 			.pfold > summary { cursor: pointer; font-weight: 700; font-size: 0.95rem; line-height: 1.45; }
 			.pfold[open] > summary { margin-bottom: 0.8rem; }
-			.pfold .simphoto figcaption { text-align: left; }
 			.pfold .cardgrid { grid-template-columns: 1fr; }
 			.pfold :global(.pc) { box-shadow: none; padding: 0; max-width: none; background: transparent; }
-			.prep-next { margin: 0.5rem 0 0; font-size: 0.88rem; font-weight: 700; }
-			.prep-next a { color: var(--accent); text-decoration: none; }
+			/* 체크리스트 아래 링크 줄: 링크 둘이 한 줄에 있거나 두 줄로 놓여도 잘못 누르지 않게, 링크마다 높이를 44px 넘게 줍니다. */
+			.prep-next { display: flex; flex-wrap: wrap; margin: 0; font-size: 0.88rem; font-weight: 700; }
+			.prep-next a { display: inline-block; padding: 0.7rem 0; margin-right: 1.2rem; color: var(--accent); text-decoration: none; }
+			.prep-next a:last-child { margin-right: 0; }
 			.prep-next a:hover { text-decoration: underline; }
 			.after-link { text-align: center; margin: 1rem 0 0; font-weight: 700; }
 			.after-link a { display: inline-block; padding: 0.6rem 1.2rem; border-radius: 999px; background: var(--surface); color: var(--accent); text-decoration: none; box-shadow: var(--box-shadow), inset 0 0 0 1.5px var(--line); }
@@ -133,12 +152,18 @@ const howTo = {
 			.selfsteps ol { margin: 0.8rem 0 0.4rem; padding-left: 1.3rem; }
 			.selfsteps li { font-size: 0.93rem; margin-bottom: 0.35rem; }
 			.selfsteps p { margin: 0.5rem 0 0; font-size: 0.85rem; color: rgb(var(--gray)); }
-			.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+			/* 준비물 구역 (2026-12-29): 휴대폰에서는 체크리스트, "유심이 아직 없다면"(SimGet), 접는 칸 차례로 한 줄에 하나씩 보여요.
+			   넓은 화면에서는 두 칸이에요. 왼쪽에 체크리스트와 접는 칸, 오른쪽에 "유심이 아직 없다면".
+			   둘째 줄 높이를 1fr 로 둬서, 오른쪽 칸이 길어도 체크리스트와 접는 칸 사이가 벌어지지 않아요. */
+			.two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+			@media (min-width: 721px) {
+				.two { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; align-items: start; }
+				.two > .box { grid-column: 1; grid-row: 1; }
+				.two > .pfolds { grid-column: 1; grid-row: 2; }
+				.two > :global(.sg) { grid-column: 2; grid-row: 1 / span 2; }
+			}
 			.box { background: var(--surface); border-radius: 14px; box-shadow: var(--box-shadow); padding: 1.2rem 1.3rem; }
 			.box h3 { margin: 0 0 0.6rem; font-size: 1.1rem; }
-			.simphoto { margin: 0 auto; max-width: 720px; }
-			.simphoto img { width: 100%; height: auto; border-radius: 14px; box-shadow: var(--box-shadow); margin: 0; }
-			.simphoto figcaption { text-align: center; font-size: 0.88rem; color: rgb(var(--gray)); margin-top: 0.6rem; }
 			.cardgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1rem; }
 			.cardgrid img { width: 100%; height: auto; border-radius: 14px; box-shadow: var(--box-shadow); margin: 0; }
 			.check { list-style: none; margin: 0; padding: 0; }
@@ -149,6 +174,8 @@ const howTo = {
 			.check.tick label:hover { background: var(--surface-3); }
 			.check.tick input { width: 1.25rem; height: 1.25rem; margin: 0.1rem 0 0; accent-color: var(--teal); flex-shrink: 0; }
 			.check.tick input:checked + span { color: rgb(var(--gray)); text-decoration: line-through; }
+			/* 줄 아래 작은 글씨. inline-block 이라 체크했을 때의 줄 긋기가 여기까지 내려오지 않아요. */
+			.check.tick .ck-sub { display: inline-block; width: 100%; margin-top: 0.1rem; font-size: 0.82rem; line-height: 1.5; color: rgb(var(--gray)); }
 			.prep-prog { margin: 0.6rem 0 0; font-size: 0.85rem; font-weight: 700; color: var(--teal); }
 			.prep-go { margin-top: 0.6rem; }
 			.prep-go[hidden] { display: none; }
@@ -184,22 +211,25 @@ const howTo = {
 	<body>
 		<Header />
 		<main id="main" class="wide">
-			<PageHead title="알뜰폰 개통 과정 안내" sub="준비물부터 개통 화면, 개통한 뒤 충전까지 순서대로 확인하세요." />
+			<PageHead title="선불폰, 알뜰폰 개통 과정 안내" keep={['선불폰, 알뜰폰', '개통 과정 안내']} sub="준비물부터 개통 화면, 개통한 뒤 충전까지 순서대로 확인하세요." />
 
 			<div class="today-now" id="today-now" hidden>
 				<p><strong>지금 셀프개통 접수 중이에요</strong>신규가입은 21:50, 번호이동은 19:50까지 접수해요. 번호이동은 일요일과 신정, 설, 추석 당일에는 쉬어요.</p>
+				{/* "준비물 먼저 확인하기" 단추는 2026-12-29에 뺐어요. 바로 아래 "지금 할 일" 칸(GuideStart)의 "유심이 있어요" 단추가 같은 곳(#prep)으로 가서, 큰 단추 네 개가 연달아 쌓였어요. */}
 				<div class="cta">
 					<a class="btn self" href={SELF_ACTIVATION_URL} target="_blank" rel="noopener"><Icon name="rocket" />셀프개통 바로가기</a>
-					<a class="btn" href="#prep-list">준비물 먼저 확인하기</a>
 				</div>
 			</div>
 
-			<ul class="summary">
-				<li><strong>STEP 1</strong>상담·요금제 선택</li>
-				<li><strong>STEP 2</strong>유심 준비</li>
-				<li><strong>STEP 3</strong>셀프개통 (약 10분)</li>
-				<li><strong>STEP 4</strong>유심 장착·사용 시작</li>
-			</ul>
+			<GuideStart />
+
+			{/* 네 단계 한 줄: 눌리지 않는 글이에요. 화면을 읽어 주는 프로그램에는 순서 있는 목록으로 읽히고(list-style 을 없애도 사파리가 목록으로 알게 role 을 적어 둬요), 화살표는 읽지 않아요. */}
+			<ol class="summary" role="list" aria-label="개통 순서">
+				<li><b>1</b> 상담, 요금제 선택</li>
+				<li><span aria-hidden="true">→</span> <b>2</b> 유심 준비</li>
+				<li><span aria-hidden="true">→</span> <b>3</b> 셀프개통 (약 10분)</li>
+				<li><span aria-hidden="true">→</span> <b>4</b> 유심 장착, 사용 시작</li>
+			</ol>
 
 			<nav class="gnav" aria-label="이 화면에서 바로 가기">
 				<span>바로 가기</span>
@@ -215,25 +245,19 @@ const howTo = {
 			<div class="two">
 				<div class="box">
 					<h3>준비물 체크리스트</h3>
-					<ul class="check tick" id="prep-list">{checklist.map((c, i) => <li><label><input type="checkbox" data-i={i} data-opt={c.includes('번호이동') ? '1' : undefined} /><span>{c}{c.includes('번호이동') ? ' (선택)' : ''}</span></label></li>)}</ul>
+					<ul class="check tick" id="prep-list">{checklist.map((c) => <li><label><input type="checkbox" name={`prep-${c.id}`} data-i={c.id} data-opt={c.opt ? '1' : undefined} /><span>{c.t}{c.opt ? ' (선택)' : ''}{c.sub && c.sub.map((s) => <small class="ck-sub">{s}</small>)}</span></label></li>)}</ul>
 						<p class="prep-prog" id="prep-prog" aria-live="polite">준비된 항목을 눌러 체크해 보세요.</p>
 						<a class="btn self sm prep-go" id="prep-go" href={SELF_ACTIVATION_URL} target="_blank" rel="noopener" hidden><Icon name="rocket" />준비 끝! 셀프개통 바로가기</a>
-						<p class="prep-next"><a href="#screens">개통 화면 먼저 보기 ›</a></p>
-					<p style="font-size:0.82rem;color:rgb(var(--gray));margin:0.8rem 0 0">개통 유형에 따라 필요한 서류나 인증 방식이 다를 수 있어, 상담 때 정확히 안내해 드려요.</p>
+						<p class="prep-next"><a href="#get-sim">유심이 아직 없다면 구하는 법 ›</a><a href="#screens">개통 화면 먼저 보기 ›</a></p>
+					<p style="font-size:0.82rem;color:rgb(var(--gray));margin:0.3rem 0 0">개통 유형에 따라 필요한 서류나 인증 방식이 다를 수 있어, 상담 때 정확히 안내해 드려요.</p>
 				</div>
+				<SimGet />
 				<div class="pfolds">
 					<details class="pfold" data-pf="cases">
 						<summary>번호이동, 미납, 외국인, 미성년자, 대면 개통이라면</summary>
 						<dl class="cases">
 							{cases.map((c) => <><dt>{c.t}</dt><dd>{c.d}</dd></>)}
 						</dl>
-					</details>
-					<details class="pfold" data-pf="simphoto">
-						<summary>편의점 유심은 이렇게 생겼어요</summary>
-						<figure class="simphoto">
-							<img src="/cards/sim-photo.webp" alt="편의점 유심 진열대 예시 (AI로 만든 이미지): KT 바로유심 카드 8,800원, LGU+ 모두의 ONE 유심 원칩 8,800원" width="1100" height="825" loading="lazy" />
-							<figcaption>KT 바로유심(왼쪽)과 LG 모두의 유심 원칩(오른쪽). AI로 만든 예시 이미지예요. 구매 전에 포장에 적힌 상품명으로 통신망을 꼭 확인하세요.</figcaption>
-						</figure>
 					</details>
 					<details class="pfold" data-pf="prepcard">
 						<summary>개통하면서 볼 준비물 카드 만들기</summary>
@@ -249,8 +273,6 @@ const howTo = {
 					</details>
 				</div>
 			</div>
-
-			<p class="note" style="text-align:center;margin-top:1.2rem">실물 유심 대신 <strong>eSIM</strong>으로도 개통할 수 있어요. 선불 eSIM은 LG망에서 가능하고 발급비는 2,750원이에요. <a href="/blog/esim-vs-usim/">eSIM 접수 순서 보기</a></p>
 
 			<h2 class="sec" id="flow">단계별로 자세히 볼게요</h2>
 			<ol class="tl">
@@ -290,6 +312,9 @@ const howTo = {
 
 			<h2 class="sec" id="after">개통을 마쳤다면</h2>
 			<p class="gsub">선불 요금제는 개통한 날 충전까지 끝내야 해요.</p>
+			{/* 체크 카드 "오늘 할 일"(2026-12-29, 주소 끝 이름 #today-todo). 신청을 막 끝낸 손님이 먼저 보게 충전 알림 상자보다 위에 둡니다.
+			    오는 길: 개통 화면 20단계의 마지막 카드(GuideSteps), 아래 스크립트의 "모든 단계를 마쳤어요" 줄(gp). 글은 src/data/afterTodo.ts 에 있어요. */}
+			<AfterTodo />
 			<ChargeReminder />
 			<p class="after-link"><a href="/charge/">충전 방법과 잔액 조회 한 번에 보기 ›</a></p>
 			<div style="margin-top:1rem"><ChannelAdd /></div>
@@ -305,6 +330,7 @@ const howTo = {
 				<a href="/blog/usim-number-input/">셀프개통 유심번호 입력 방법</a>
 				<a href="/blog/esim-vs-usim/">eSIM과 실물 유심 차이 비교</a>
 				<a href="/blog/visit-activation-reservation/">방문 개통 예약 방법과 준비물</a>
+				<a href="/blog/prepaid-activation-day-todo/">선불폰 개통 후 당일에 꼭 할 일</a>
 				<a href="/blog/after-activation-checklist/">개통 후 꼭 확인할 체크리스트</a>
 				<a href="/glossary/">알뜰폰·선불폰 용어 설명</a>
 			</div>
@@ -343,7 +369,8 @@ const howTo = {
 				});
 				if (gp) {
 					gp.hidden = stepDone === 0;
-					if (stepDone >= stepBtns.length) { gp.textContent = '모든 단계를 마쳤어요! 사용 중 막히면 아래에서 바로 문의하세요.'; gp.href = '#help'; }
+					// 네 단계를 모두 마쳤으면 "오늘 할 일" 카드(AfterTodo, #today-todo)로 보냅니다. (2026-12-29. 예전에는 "막힐 때" 칸으로 보냈어요)
+					if (stepDone >= stepBtns.length) { gp.textContent = '모든 단계를 마쳤어요! 선불폰이라면 오늘 할 일을 확인하세요 ›'; gp.href = '#today-todo'; }
 					else if (stepDone > 0) { gp.textContent = `지금 ${stepDone}단계까지 마쳤어요. ${stepDone + 1}단계로 이동 ›`; gp.href = `#step-${stepDone + 1}`; }
 				}
 			}
@@ -359,14 +386,23 @@ const howTo = {
 			const prog = document.getElementById('prep-prog');
 			const go = document.getElementById('prep-go');
 			const KEY = 'prep-checked';
-			let saved: number[] = [];
-			try { saved = JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { /* 저장소를 못 쓰면 체크 기억만 생략 */ }
-			boxes.forEach((b) => { b.checked = saved.includes(Number(b.dataset.i)); });
+			// 기억해 둔 체크를 칸에 옮깁니다. 줄마다 정해 둔 번호(data-i)로 기억하니, 화면 차례가 바뀌어도 다른 줄이 체크되지 않아요.
+			// 기억해 둔 것이 없거나 저장소를 못 쓰면 칸은 그대로 둡니다.
+			function restore() {
+				try {
+					const raw = localStorage.getItem(KEY);
+					const saved: unknown = raw === null ? null : JSON.parse(raw);
+					if (Array.isArray(saved)) boxes.forEach((b) => { b.checked = saved.includes(Number(b.dataset.i)); });
+				} catch { /* 저장소를 못 쓰면 체크 기억만 생략 */ }
+			}
+			restore();
 			let done = false;
 			function update(fromUser: boolean) {
 				const req = boxes.filter((b) => !b.dataset.opt);
 				const n = req.filter((b) => b.checked).length;
-				if (prog) prog.textContent = n === 0 ? '준비된 항목을 눌러 체크해 보세요.' : n === req.length ? '모두 준비됐어요!' : `${n}/${req.length} 준비됐어요`;
+				const text = n === 0 ? '준비된 항목을 눌러 체크해 보세요.' : n === req.length ? '모두 준비됐어요!' : `${n}/${req.length} 준비됐어요`;
+				// 글이 달라졌을 때만 다시 씁니다. 같은 글을 다시 쓰면 화면을 읽어 주는 프로그램이 한 번 더 읽어요.
+				if (prog && prog.textContent !== text) prog.textContent = text;
 				if (go) go.hidden = n !== req.length;
 				if (fromUser && n === req.length && !done) {
 					const g = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
@@ -379,6 +415,10 @@ const howTo = {
 				update(true);
 			}));
 			update(false);
+			// 다른 쪽에 갔다가 뒤로 오면 브라우저가 체크 칸을 제 기억대로 되살리고 알려 주지 않아요. 쪽이 다 열리면 기억해 둔 체크로 다시 맞추고 글도 다시 씁니다.
+			// 혹시 브라우저가 칸을 조금 늦게 되살려도 맞도록, 잠깐 뒤에 한 번 더 맞춥니다(내 개통 노트 쪽과 같은 방식).
+			const resync = () => { restore(); update(false); };
+			window.addEventListener('pageshow', () => { resync(); setTimeout(resync, 200); });
 
 			// 주소 끝에 자리 이름을 달고 들어온 경우(예: /guide/#screens, /guide/#prep-list).
 			// 글꼴이 늦게 바뀌면 위쪽 글의 줄 수가 줄어서, 처음 잰 자리보다 더 내려가 멈춥니다(휴대폰에서 많게는 160px쯤).

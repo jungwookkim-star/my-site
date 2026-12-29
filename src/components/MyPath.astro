@@ -366,13 +366,14 @@ const rows: PlanRow[] = items.map((i) => ({
 		const optsOf = (k: StepKey): Opt[] => (k === 'who' ? WHO : k === 'auth' ? AUTH : k === 'flags' ? FLAGS.filter((f) => f.v !== 'line' || adult(ans.who)) : k === 'usage' ? USAGE : BUDGET);
 
 		// 개통 방식: 외국인, 미성년자, 앤텔레콤 회선을 이미 씀, 본인 확인 수단 없음이면 방문. 수단을 모르면 상담. (EligibilityCheck 와 같은 차례)
-		function routeOf(a: Ans): { route: Route; why: string } | null {
+		// at 은 방문으로 안내한 까닭에 맞는 /visit/ 쪽 카드 이름이에요(그 쪽 visitCases 의 id: foreign, minor, line, auth). 결과의 "방문 개통 예약 자세히"가 그 카드로 바로 갑니다. (2026-12-29)
+		function routeOf(a: Ans): { route: Route; why: string; at?: 'foreign' | 'minor' | 'line' | 'auth' } | null {
 			if (!a.who) return null;
-			if (a.who === 'foreigner') return { route: 'visit', why: '외국인은 구비서류를 직접 확인해야 해서 대면 개통만 가능해요. 외국인은 1회선까지 개통할 수 있어요.' };
-			if (a.who === 'minor') return { route: 'visit', why: '미성년자는 대면 개통만 가능해요. 선불과 후불 각 1회선까지 개통할 수 있고, 법정대리인 서류가 필요해요.' };
+			if (a.who === 'foreigner') return { route: 'visit', at: 'foreign', why: '외국인은 구비서류를 직접 확인해야 해서 대면 개통만 가능해요. 외국인은 1회선까지 개통할 수 있어요.' };
+			if (a.who === 'minor') return { route: 'visit', at: 'minor', why: '미성년자는 대면 개통만 가능해요. 선불과 후불 각 1회선까지 개통할 수 있고, 법정대리인 서류가 필요해요.' };
 			if (!a.auth) return null;
-			if (a.flags?.includes('line')) return { route: 'visit', why: '앤텔레콤 회선을 이미 쓰고 계시면 셀프개통이 아니라 방문 개통으로 진행해요.' };
-			if (a.auth === 'no') return { route: 'visit', why: '간편인증 같은 본인 확인 수단이 없으면 셀프개통이 어려워 방문 개통으로 진행해요.' };
+			if (a.flags?.includes('line')) return { route: 'visit', at: 'line', why: '앤텔레콤 회선을 이미 쓰고 계시면 셀프개통이 아니라 방문 개통으로 진행해요.' };
+			if (a.auth === 'no') return { route: 'visit', at: 'auth', why: '간편인증 같은 본인 확인 수단이 없으면 셀프개통이 어려워 방문 개통으로 진행해요.' };
 			if (!a.flags) return null;
 			return { route: a.auth === 'unsure' ? 'ask' : 'self', why: '' };
 		}
@@ -558,6 +559,9 @@ const rows: PlanRow[] = items.map((i) => ({
 				if (el.closest('.mp-plans')) return;
 				el.hidden = !(match(el.dataset.route, r.route) && match(el.dataset.who, who) && match(el.dataset.unpaid, up) && match(el.dataset.usage, ans.usage ?? ''));
 			});
+			// "방문 개통 예약 자세히": 방문으로 안내한 까닭에 맞는 카드로 바로 갑니다(/visit/#foreign 같은 주소. 그 쪽이 그 카드를 강조하고 예약 상황도 골라 둬요).
+			// 까닭이 따로 없으면 원래 주소(/visit/) 그대로예요. 스크립트가 꺼져 있어도 링크는 /visit/ 로 갑니다.
+			result.querySelectorAll<HTMLAnchorElement>('a[data-mp-link="visit"]').forEach((el) => el.setAttribute('href', r.at ? `/visit/#${r.at}` : '/visit/'));
 
 			// 요금제: 예산 안에서 사용 단계가 가까운 순, 인기 표시(BEST)가 있는 것 먼저, 그다음 요금(많이 쓰는 분은 데이터 많은 순).
 			const usage = Number(ans.usage);

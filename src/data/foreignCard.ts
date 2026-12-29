@@ -18,9 +18,14 @@ export interface ForeignCardText {
 	phoneYes: string;
 	phoneNo: string;
 	id: string;
-	yes: string;
-	no: string;
-	notSure: string;
+	// 신분증 질문에서 고를 것 다섯 가지입니다(2026-12-29). 어떤 서류면 된다는 뜻이 아니라, 손님이 가진 것을 한국어 글로 전하려는 칸이에요.
+	// 한국어 글에 들어가는 값(여권, 외국인 등록증, 여권과 외국인 등록증, 없어요, 잘 모르겠어요)은 ForeignCard.astro 에 있고,
+	// 한국어 /visit/ 준비 카드의 같은 질문도 같은 다섯 가지를 씁니다.
+	idPassport: string;
+	idArc: string;
+	idBoth: string;
+	idNeither: string;
+	idNotSure: string;
 	idNote: string;
 	fee: string;
 	preview: string;
@@ -46,9 +51,11 @@ export const FOREIGN_CARD: Record<'en' | 'zh' | 'vi' | 'ja', ForeignCardText> = 
 		phoneYes: 'I can bring it',
 		phoneNo: 'I do not have one yet',
 		id: 'Do you have a passport or Alien Registration Card?',
-		yes: 'Yes',
-		no: 'No',
-		notSure: 'Not sure',
+		idPassport: 'Passport',
+		idArc: 'Alien Registration Card',
+		idBoth: 'Both',
+		idNeither: 'Neither',
+		idNotSure: 'Not sure',
 		idNote: 'We tell you which documents you need when you reserve. Please do not send document numbers or photos in advance.',
 		fee: 'I understand I need the SIM fee (10,000 KRW) and a top-up on the activation day.',
 		preview: 'Message to send (Korean)',
@@ -72,9 +79,11 @@ export const FOREIGN_CARD: Record<'en' | 'zh' | 'vi' | 'ja', ForeignCardText> = 
 		phoneYes: '可以带来',
 		phoneNo: '还没有手机',
 		id: '您有护照或外国人登录证吗？',
-		yes: '有',
-		no: '没有',
-		notSure: '不确定',
+		idPassport: '护照',
+		idArc: '外国人登录证',
+		idBoth: '两者都有',
+		idNeither: '都没有',
+		idNotSure: '不确定',
 		idNote: '预约时我们会告知所需证件。请勿提前发送证件号码或照片。',
 		fee: '我已了解需要准备SIM卡费10,000韩元和开通当天的充值费用。',
 		preview: '要发送的消息（韩语）',
@@ -98,9 +107,11 @@ export const FOREIGN_CARD: Record<'en' | 'zh' | 'vi' | 'ja', ForeignCardText> = 
 		phoneYes: 'Tôi có thể mang theo',
 		phoneNo: 'Tôi chưa có điện thoại',
 		id: 'Bạn có hộ chiếu hoặc thẻ đăng ký người nước ngoài không?',
-		yes: 'Có',
-		no: 'Không',
-		notSure: 'Không chắc',
+		idPassport: 'Hộ chiếu',
+		idArc: 'Thẻ đăng ký người nước ngoài',
+		idBoth: 'Cả hai',
+		idNeither: 'Không có',
+		idNotSure: 'Không chắc',
 		idNote: 'Chúng tôi sẽ cho biết giấy tờ cần thiết khi đặt lịch. Vui lòng không gửi trước số giấy tờ hoặc ảnh.',
 		fee: 'Tôi đã biết cần phí SIM 10.000 won và tiền nạp trong ngày kích hoạt.',
 		preview: 'Tin nhắn sẽ gửi (tiếng Hàn)',
@@ -124,9 +135,11 @@ export const FOREIGN_CARD: Record<'en' | 'zh' | 'vi' | 'ja', ForeignCardText> = 
 		phoneYes: '持参できます',
 		phoneNo: 'まだ持っていません',
 		id: 'パスポートまたは外国人登録証をお持ちですか？',
-		yes: 'はい',
-		no: 'いいえ',
-		notSure: 'わかりません',
+		idPassport: 'パスポート',
+		idArc: '外国人登録証',
+		idBoth: '両方',
+		idNeither: 'どちらもありません',
+		idNotSure: 'わかりません',
 		idNote: '必要な書類はご予約時にご案内します。書類の番号や写真を事前に送らないでください。',
 		fee: 'SIM料金1万ウォンと開通当日のチャージが必要なことを確認しました。',
 		preview: '送信するメッセージ（韓国語）',

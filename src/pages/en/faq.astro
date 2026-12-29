@@ -3,7 +3,8 @@
 // 답은 모두 한국어 자주 묻는 질문(src/data/faqs.ts)과 외국인 개통 글(src/content/blog/foreigner-minor-activation.md)에 있는 내용을 옮긴 것입니다.
 // 새 사실을 더하지 않아요. 한국어 답이 바뀌면 여기도 같이 고쳐 주세요.
 import EnLayout from '../../layouts/EnLayout.astro';
-import { PHONE, PHONE_LINK, KAKAO_URL } from '../../consts';
+// 2026-12-29: 끝의 "Ask on KakaoTalk" 단추는 채널 첫 화면이 아니라 채팅창을 엽니다(KAKAO_CHAT_URL).
+import { PHONE, PHONE_LINK, KAKAO_CHAT_URL } from '../../consts';
 
 const groups = [
 	{
@@ -73,7 +74,7 @@ const faqSchema = {
 		<h2>Still have a question?</h2>
 		<p class="lead">Our service is in Korean. You can leave a KakaoTalk message at any time, and we answer from 09:00 to 22:00 every day.</p>
 		<div class="en-cta" style="margin-top:0">
-			<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener">Ask on KakaoTalk</a>
+			<a class="btn alt" href={KAKAO_CHAT_URL} target="_blank" rel="noopener">Ask on KakaoTalk</a>
 			<a class="btn ghost" href={PHONE_LINK}>Call {PHONE}</a>
 		</div>
 		<div class="en-more" style="margin-top:1.4rem">

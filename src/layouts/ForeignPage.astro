@@ -4,7 +4,7 @@ import ForeignCard from '../components/ForeignCard.astro';
 import { items } from '../lib/planItems';
 import { REGIONS } from '../data/regions';
 import { FOREIGN_LANGS, type ForeignLang } from '../data/foreignLang';
-import { PHONE, PHONE_LINK, KAKAO_URL, REPRESENTATIVE, BIZ_ADDRESS } from '../consts';
+import { PHONE, PHONE_LINK, KAKAO_CHAT_URL, REPRESENTATIVE, BIZ_ADDRESS } from '../consts';
 
 interface Props {
 	lang: ForeignLang;
@@ -79,6 +79,9 @@ const alternates = [
 					.en-note { font-size: 0.85rem; color: rgb(var(--gray)); margin: 0.8rem 0 0; }
 					.en-msg { background: var(--surface-3); border: 1px dashed var(--line); border-radius: 14px; padding: 1rem 1.2rem; font-size: 0.95rem; white-space: pre-line; margin: 0 0 0.8rem; }
 					.en-copy { font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 0.55rem 1.2rem; background: var(--accent); color: #fff; cursor: pointer; }
+					/* 예약 카드 버튼 아래 세 걸음: 한 걸음이 중간에서 끊기지 않게 걸음 단위로 줄을 바꿉니다. (영어 쪽은 EnReserve.astro 에 같은 모양이 있어요) */
+					.en-how { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.1rem 1rem; }
+					.en-how span { white-space: nowrap; }
 					.en-regions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 0.8rem; }
 					.en-regions a { padding: 0.35rem 0.9rem; border-radius: 999px; background: var(--surface); box-shadow: var(--box-shadow); font-size: 0.88rem; font-weight: 700; text-decoration: none; color: rgb(var(--gray-dark)); }
 					.en details { background: var(--surface); border-radius: 14px; box-shadow: var(--box-shadow); padding: 0.85rem 1.2rem; margin-bottom: 0.7rem; }
@@ -105,10 +108,12 @@ const alternates = [
 				<span class="tag">{t.tag}</span>
 				<h1>{t.h1}</h1>
 				<p>{t.lead}</p>
+				{/* 2026-12-29: 노란 단추는 카카오톡 채널 첫 화면 대신 아래 예약 카드(#reserve)로 내려갑니다. 상담은 한국어라서, 보낼 한국어 글부터 만들게 해요. 누른 횟수는 ForeignCard 가 기록합니다. */}
 				<div class="en-cta">
-					<a class="btn alt" href={KAKAO_URL} target="_blank" rel="noopener">{t.ctaKakao}</a>
+					<a class="btn alt" href="#reserve" data-make-msg={t.code}>{t.ctaMake}</a>
 					<a class="btn ghost" href={PHONE_LINK}>{t.ctaCall} {PHONE}</a>
 				</div>
+				<p class="en-note" style="margin-top:0.7rem">{t.ctaNote}</p>
 			</section>
 
 			<section class="en-sec">
@@ -125,7 +130,7 @@ const alternates = [
 				</ol>
 			</section>
 
-			<section class="en-sec">
+			<section class="en-sec" id="reserve">
 				<ForeignCard
 					lang={t.code as 'zh' | 'vi' | 'ja'}
 					regions={withCenter.map((r) => ({ ko: r.name, label: t.regionNames[r.slug] ?? r.name }))}
@@ -133,8 +138,10 @@ const alternates = [
 				/>
 				<div class="en-cta" style="margin-top:0">
 					<button type="button" class="en-copy" id="en-copy" data-copy={t.copy} data-copied={t.copied} data-manual={t.copyManual}>{t.copy}</button>
-					<a class="btn alt" id="en-open" href={KAKAO_URL} target="_blank" rel="noopener" style="padding:0.55rem 1.2rem">{t.openKakao}</a>
+					{/* 채널 첫 화면이 아니라 채팅창을 엽니다(한국어 /visit/ 와 같은 주소). */}
+					<a class="btn alt" id="en-open" href={KAKAO_CHAT_URL} target="_blank" rel="noopener" style="padding:0.55rem 1.2rem">{t.openKakao}</a>
 				</div>
+				<p class="en-note en-how">{t.sendSteps.map((x) => <Fragment><span>{x}</span>{' '}</Fragment>)}</p>
 			</section>
 
 			<section class="en-sec">
