@@ -33,7 +33,7 @@ export const PRECON_CERT_URL = 'https://info.n-telecom.co.kr/ntelecom-asp/custom
 export const PRICES_VERIFIED = '2026-12-22';
 
 // 월간 소식 글의 최신 주소(매달 새 소식을 올릴 때 이 값을 바꿉니다)
-export const LATEST_NEWS = '/blog/news-2026-11/';
+export const LATEST_NEWS = '/blog/news-2026-12/';
 export const GA_ID = 'G-ESSXNKWHDS';
 export const NAVER_WA_ID = '12264ddd1f1df90';
 export const ACTIVATION_CODE = '2936849';
