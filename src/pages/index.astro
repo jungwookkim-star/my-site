@@ -376,6 +376,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 
 			/* PC 첫 화면: 브랜드 파랑 히어로 + 큰 마스코트 */
 			.hero-big { display: none; }
+			.hb-sign { display: none; }
 			@media (min-width: 721px) {
 				:global(html), :global(body) { overflow-x: clip; }
 				.hb { position: relative; padding: 3.2rem 0 5.2rem; min-height: 470px; grid-template-columns: 1.1fr 0.9fr; }
@@ -411,6 +412,23 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 				.hb-bubble::after { right: 26px; bottom: -8px; }
 			}
 			@media (min-width: 721px) and (prefers-reduced-motion: reduce) { .hero-big img, .hb-bubble { animation: none; } }
+			/* 토끼 위 빈 하늘의 필기체 글씨(초승달이 C). 꾸밈이라 누를 수 없고, 자리가 넉넉한 가로 1000px 이상에서만 그림을 불러와요.
+			   휴대폰과 좁은 창은 그림을 받지 않게, 그림 주소는 꼭 이 미디어쿼리 안에만 써요. 그림 비율은 1371:610.
+			   background 첫 줄(그림 한 장)은 사이트를 만들 때 빠지고 image-set 두 줄만 남아요(astro.config.mjs의 cssTarget 때문). 그래도 지우지 않기: 자리와 크기(center top / contain no-repeat)를 이 줄이 정해요. image-set을 모르는 아주 오래된 브라우저에서는 그림 없이 하늘만 보여요.
+			   --s는 글씨 폭: 가장 크게 580px, 창이 1180px보다 좁으면 창 폭 - 600px, 브라우저 글자 크기를 작게 쓰는 분은 위쪽 메뉴에 닿지 않게 세 번째 값이 줄여요.
+			   아래 끝은 첫 화면 위에서 14.67rem에 묶여서(낮에 토끼 칸 위쪽에서 81.6px 위) 낮, 저녁, 밤 모두 같은 자리예요. 밤에는 왼쪽 글이 길어져 토끼만 아래로 내려가요.
+			   --m은 글씨가 쓸 수 있는 높이예요. 왼쪽 글이 짧아져 토끼가 올라오면 이 값이 글씨를 줄여서 뛰는 귀와 닿지 않게 해요(330px * 640 / 371 = 토끼 칸 높이, 81.6px = 뛰어오를 자리).
+			   절반보다 작아져야 할 만큼 자리가 없으면(브라우저 글자 크기를 아주 작게 쓸 때) 아예 숨겨요.
+			   겨울 낮 화면이 이 한계에 딱 맞춰져 있어서, 왼쪽 칸에서 줄을 빼면 글씨도 그만큼 작아져요(3월부터는 겨울 알약이 빠져 4px쯤 작아짐). 왼쪽 칸을 바꾸면 PC 화면을 다시 찍어 보기. */
+			@media (min-width: 1000px) {
+				.hb-sign { display: block; position: absolute; z-index: 0; pointer-events: none; --s: min(580px, calc(100vw - 600px), calc((14.67rem + 24px) * 1371 / 610)); --h: calc(var(--s) * 610 / 1371); --m: calc(100% - 14.67rem + var(--h) - 330px * 640 / 371 - 81.6px); width: var(--s); height: var(--h); max-height: min(var(--m), calc((var(--m) - var(--h) / 2) * 999)); top: calc(14.67rem - var(--h)); right: calc((100% - 1.5rem) * 0.225 - var(--s) / 2);
+					background: url('/brand/moon-wordmark-580.webp') center top / contain no-repeat;
+					background-image: image-set(url('/brand/moon-wordmark-580.webp') 1x, url('/brand/moon-wordmark-870.webp') 1.5x, url('/brand/moon-wordmark-1160.webp') 2x); }
+				/* 블로그, 카톡, 명함 링크로 오신 분께 뜨는 환영 줄(Welcome)이 있으면 달 윗부분이 그 줄에 걸쳐요. 그 줄이 떠 있는 동안만 글씨를 줄여서 줄 아래로 내려요. */
+				:global(.welcome:not([hidden])) ~ .hb .hb-sign { --s: min(480px, calc(100vw - 600px), calc((14.67rem - 21px) * 1371 / 610)); }
+				/* 번역기로 큰 제목이 길어져도 달 위에 겹치지 않게 해요. 지금 제목은 이보다 훨씬 좁아서 달라지는 것이 없어요. */
+				.hb h1 { max-width: 450px; }
+			}
 
 			/* 첫 화면의 "인증용은 월 ○원부터예요. ›" 줄 (2026-12-29): 누르면 아래 인증용 칸(#auth-plan)으로 내려가요.
 			   글씨색은 그 줄의 색을 그대로 따르고(밝은 화면은 회색, 파란 PC 화면과 밤 화면은 흰색) 밑줄만 그어요.
@@ -534,6 +552,9 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 					:global(html[data-phase]) .orb-lg { width: 100%; }
 				}
 			}
+			/* 밤에는 필기체 글씨가 보이는 폭(1000px 이상)에서 토끼 뒤 보름달을 빼요. 초승달 글씨와 달이 둘이 되지 않게요. 더 좁은 창과 휴대폰의 달, 저녁 해는 그대로예요.
+			   브라우저 글자 크기를 아주 작게(11px쯤 아래) 쓰는 분은 글씨가 숨는데 보름달도 빠져서 밤하늘에 달이 없어요. 드문 경우라 그대로 둬요. */
+			@media (min-width: 1000px) { :global(html[data-phase='night']) .hero-big .orb-lg { display: none; } }
 			@media (prefers-reduced-motion: reduce) { .nsky::after { animation: none; } }
 
 			/* ③ 실물 사진 (개통 절차 안) */
@@ -625,6 +646,7 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 		<main id="main" class="wide">
 			<Welcome />
 			<div class="hero hb hc">
+				<div class="hb-sign" aria-hidden="true"></div>
 				<div class="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 				<span class="nsky" aria-hidden="true"></span>
 				<WinterSnow />
