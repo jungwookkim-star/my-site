@@ -412,8 +412,9 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 				.hb-bubble::after { right: 26px; bottom: -8px; }
 			}
 			@media (min-width: 721px) and (prefers-reduced-motion: reduce) { .hero-big img, .hb-bubble { animation: none; } }
-			/* 토끼 위 빈 하늘의 필기체 글씨(초승달이 C). 꾸밈이라 누를 수 없고, 자리가 넉넉한 가로 1000px 이상에서만 그림을 불러와요.
+			/* 토끼 위 빈 하늘의 필기체 글씨예요. 초승달이 C이고, 달 안에 절구 찧는 작은 토끼가 앉아 있어요(귀 안쪽은 아래 큰 토끼와 같은 파랑). 꾸밈이라 누를 수 없고, 자리가 넉넉한 가로 1000px 이상에서만 그림을 불러와요.
 			   휴대폰과 좁은 창은 그림을 받지 않게, 그림 주소는 꼭 이 미디어쿼리 안에만 써요. 그림 비율은 1371:610.
+			   그림을 같은 이름으로 바꿔 올릴 때는 주소 끝의 ?v= 값도 네 군데 모두 같이 바꿔요(그전과 다르기만 하면 돼요. 같은 날 또 바꾸면 20261230b처럼 써요). /brand/ 그림은 브라우저가 4시간 동안 예전 것을 그대로 쓰기 때문이에요. 이 4시간은 저장소에 적힌 값이 아니라 호스팅 쪽에서 붙는 값이에요(2026-12-30에 실제 사이트 응답으로 확인).
 			   background 첫 줄(그림 한 장)은 사이트를 만들 때 빠지고 image-set 두 줄만 남아요(astro.config.mjs의 cssTarget 때문). 그래도 지우지 않기: 자리와 크기(center top / contain no-repeat)를 이 줄이 정해요. image-set을 모르는 아주 오래된 브라우저에서는 그림 없이 하늘만 보여요.
 			   --s는 글씨 폭: 가장 크게 580px, 창이 1180px보다 좁으면 창 폭 - 600px, 브라우저 글자 크기를 작게 쓰는 분은 위쪽 메뉴에 닿지 않게 세 번째 값이 줄여요.
 			   아래 끝은 첫 화면 위에서 14.67rem에 묶여서(낮에 토끼 칸 위쪽에서 81.6px 위) 낮, 저녁, 밤 모두 같은 자리예요. 밤에는 왼쪽 글이 길어져 토끼만 아래로 내려가요.
@@ -422,8 +423,8 @@ const ring = ([cx, cy, rx, ry]: number[]) => {
 			   겨울 낮 화면이 이 한계에 딱 맞춰져 있어서, 왼쪽 칸에서 줄을 빼면 글씨도 그만큼 작아져요(3월부터는 겨울 알약이 빠져 4px쯤 작아짐). 왼쪽 칸을 바꾸면 PC 화면을 다시 찍어 보기. */
 			@media (min-width: 1000px) {
 				.hb-sign { display: block; position: absolute; z-index: 0; pointer-events: none; --s: min(580px, calc(100vw - 600px), calc((14.67rem + 24px) * 1371 / 610)); --h: calc(var(--s) * 610 / 1371); --m: calc(100% - 14.67rem + var(--h) - 330px * 640 / 371 - 81.6px); width: var(--s); height: var(--h); max-height: min(var(--m), calc((var(--m) - var(--h) / 2) * 999)); top: calc(14.67rem - var(--h)); right: calc((100% - 1.5rem) * 0.225 - var(--s) / 2);
-					background: url('/brand/moon-wordmark-580.webp') center top / contain no-repeat;
-					background-image: image-set(url('/brand/moon-wordmark-580.webp') 1x, url('/brand/moon-wordmark-870.webp') 1.5x, url('/brand/moon-wordmark-1160.webp') 2x); }
+					background: url('/brand/moon-wordmark-580.webp?v=20261230') center top / contain no-repeat;
+					background-image: image-set(url('/brand/moon-wordmark-580.webp?v=20261230') 1x, url('/brand/moon-wordmark-870.webp?v=20261230') 1.5x, url('/brand/moon-wordmark-1160.webp?v=20261230') 2x); }
 				/* 블로그, 카톡, 명함 링크로 오신 분께 뜨는 환영 줄(Welcome)이 있으면 달 윗부분이 그 줄에 걸쳐요. 그 줄이 떠 있는 동안만 글씨를 줄여서 줄 아래로 내려요. */
 				:global(.welcome:not([hidden])) ~ .hb .hb-sign { --s: min(480px, calc(100vw - 600px), calc((14.67rem - 21px) * 1371 / 610)); }
 				/* 번역기로 큰 제목이 길어져도 달 위에 겹치지 않게 해요. 지금 제목은 이보다 훨씬 좁아서 달라지는 것이 없어요. */
