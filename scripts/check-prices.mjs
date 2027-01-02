@@ -17,7 +17,7 @@ const norm = (s) => s.toLowerCase().replace(/\s+/g, '').replace(/[()·_\-+]/g, '
 
 function parseOfficial(html, net) {
 	// 화면에 보이지 않는 주석 처리된 요금제는 제외합니다.
-	const parts = html.replace(/<!--[sS]*?-->/g, '').split('<div class="plan-item"').slice(1);
+	const parts = html.replace(/<!--[\s\S]*?-->/g, '').split('<div class="plan-item"').slice(1);
 	return parts.map((p) => {
 		const cat = (p.match(/data-category="([^"]*)"/) || [])[1] || '';
 		const nameBlock = (p.match(/<div class="plan-name">([\s\S]*?)<\/div>\s*<div class="plan-specs"/) || [])[1] || '';
